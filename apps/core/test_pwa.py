@@ -62,6 +62,15 @@ class ServiceWorkerTests(TestCase):
         self.assertEqual(len(recursos), len(pwa.RECURSOS_PRECARGADOS))
         self.assertIn('const OFFLINE_URL = "/offline/"', self.contenido(response))
 
+    def test_precarga_bootstrap_y_htmx_propios(self):
+        with patch("apps.core.pwa.static", side_effect=static_con_hash):
+            response = self.client.get(self.url)
+
+        recursos = self.recursos(response)
+        self.assertIn("/static/vendor/bootstrap/bootstrap.min.3f9a1c.css", recursos)
+        self.assertIn("/static/vendor/bootstrap/bootstrap.bundle.min.3f9a1c.js", recursos)
+        self.assertIn("/static/vendor/htmx/htmx.min.3f9a1c.js", recursos)
+
     def test_todos_los_recursos_precargados_existen(self):
         from django.contrib.staticfiles import finders
 
