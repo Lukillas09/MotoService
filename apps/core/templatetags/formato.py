@@ -52,18 +52,6 @@ def mantenimiento_badge(estado):
 
 
 @register.filter
-def mantenimiento_tono(estado):
-    valor = getattr(estado, "value", estado)
-    return {
-        "VENCIDO": "danger",
-        "PROXIMO": "warning",
-        "AL_DIA": "success",
-        "SIN_REGISTRO": "secondary",
-        "DATOS_INSUFICIENTES": "secondary",
-    }.get(valor, "secondary")
-
-
-@register.filter
 def seguimiento_badge(estado):
     valor = getattr(estado, "value", estado)
     return {

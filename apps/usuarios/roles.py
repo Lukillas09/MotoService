@@ -38,14 +38,6 @@ def propietarios_activos():
     )
 
 
-def es_ultimo_propietario_activo(usuario):
-    return (
-        usuario.is_active
-        and es_propietario(usuario)
-        and not propietarios_activos().exclude(pk=usuario.pk).exists()
-    )
-
-
 def puede_modificar_usuario(actor, objetivo):
     if not es_propietario(actor):
         return False
