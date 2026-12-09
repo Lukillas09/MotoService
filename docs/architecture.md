@@ -26,7 +26,11 @@ La versión oficial de la aplicación se define explícitamente en `config/versi
 
 La arquitectura evita Redis, Celery, servicios adicionales y frontend separado mientras no exista una necesidad concreta. Esto reduce costos, complejidad operativa y mantenimiento.
 
-Las vistas privadas usan Django Auth. Los listados y filtros conservan un fallback HTTP normal y HTMX se limita a reemplazar resultados o mostrar el contexto de la moto seleccionada. Clientes, motos, servicios y alertas se paginan con `Paginator.get_page` (`LISTADO_POR_PAGINA`, 25 por defecto); cada QuerySet tiene orden explícito con desempate por PK y las alertas, calculadas en memoria, se paginan después de filtrar y ordenar sin alterar los conteos del encabezado ni del dashboard. HTMX no conserva historial en `localStorage`: volver atrás recarga la página completa desde el servidor.
+Las vistas privadas usan Django Auth.
+
+Toda vista exige sesión por defecto: `LoginRequeridoPorDefecto` (`apps/core/middleware.py`) deja pasar sin iniciar sesión sólo a las vistas marcadas con `@login_not_required` (login, recuperación de contraseña, cierre de sesión, `/healthz/`, `/offline/` y el service worker), así que una vista nueva a la que se le olvide `@login_required` nace privada. Consulta esa marca antes que `request.user` para no cargar la sesión en las rutas públicas (el healthcheck y el login siguen respondiendo si la base cae) y exceptúa el admin, que autentica con su propio login. `tests/test_acceso.py` recorre todas las rutas y falla si alguna queda pública sin figurar en su lista cerrada.
+
+Los listados y filtros conservan un fallback HTTP normal y HTMX se limita a reemplazar resultados o mostrar el contexto de la moto seleccionada. Clientes, motos, servicios y alertas se paginan con `Paginator.get_page` (`LISTADO_POR_PAGINA`, 25 por defecto); cada QuerySet tiene orden explícito con desempate por PK y las alertas, calculadas en memoria, se paginan después de filtrar y ordenar sin alterar los conteos del encabezado ni del dashboard. HTMX no conserva historial en `localStorage`: volver atrás recarga la página completa desde el servidor.
 
 ### Arranque en Render (plan free)
 
