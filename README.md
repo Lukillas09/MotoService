@@ -55,13 +55,13 @@ La patente se guarda en mayúsculas y sin espacios ni guiones. El kilometraje de
 
 ### Estado técnico y seguimiento humano
 
-El estado técnico de un mantenimiento se deriva al consultar la aplicación a partir del último servicio válido, la fecha, el kilometraje registrado y la regla configurable. Puede ser `AL_DIA`, `PROXIMO`, `VENCIDO`, `SIN_REGISTRO`, `DATOS_INSUFICIENTES` o `NO_CONFIGURADO`; las alertas no se guardan en la base.
+El estado técnico de un mantenimiento se deriva al consultar la aplicación a partir del último servicio válido, la fecha, el kilometraje registrado y la regla configurable. Puede ser `AL_DIA`, `PROXIMO`, `VENCIDO`, `SIN_REGISTRO` o `DATOS_INSUFICIENTES`; las alertas no se guardan en la base. El cálculo define además `NO_CONFIGURADO` para una regla inactiva o sin recordatorio, pero la aplicación solo evalúa reglas activas con recordatorio, por lo que la interfaz nunca lo muestra.
 
 El seguimiento humano sí se persiste y puede estar `PENDIENTE`, `CONTACTADO`, `POSPUESTO`, `TURNO_ACORDADO` o `NO_INTERESADO`. Contactar o posponer a un cliente no modifica el vencimiento técnico. Cada acción queda asociada al ciclo de mantenimiento y al propietario correspondiente.
 
 ## Requisitos
 
-- Python 3.12 o una versión compatible con Django 5
+- Python 3.13 (la versión del CI y de Render) o una compatible con Django 5.1/5.2
 - PostgreSQL para desarrollo real o Supabase PostgreSQL en producción
 
 Si `DATABASE_URL` está vacío, la configuración de desarrollo usa SQLite como comodidad local. Los tests usan SQLite en memoria por defecto y nunca toman `DATABASE_URL`. Para probar locks reales puede definirse exclusivamente `TEST_DATABASE_URL` contra una instancia PostgreSQL descartable con permiso para crear la base de test; nunca debe apuntar a producción ni a Supabase productivo.
@@ -253,9 +253,10 @@ postgresql://postgres.<project-ref>:<contraseña>@aws-0-<región>.pooler.supabas
    BREVO_API_KEY=<clave de Brevo>
    BREVO_FROM_EMAIL=servicemoto09@gmail.com
    BREVO_FROM_NAME=MotoService
+   TALLER_NOMBRE=<nombre del taller; puede quedar vacío>
    ```
 
-   Opcionales, desde Environment en el dashboard: `TALLER_NOMBRE`, `WHATSAPP_DEFAULT_COUNTRY_CODE`, `LOG_LEVEL`, `LISTADO_POR_PAGINA`, `AUTH_RATE_LIMIT_CLIENT_IP_HEADER`, `GUNICORN_TIMEOUT`, `GUNICORN_GRACEFUL_TIMEOUT`, `PASSWORD_RESET_TIMEOUT` y los límites `AUTH_LOGIN_*` / `PASSWORD_RESET_*`.
+   Opcionales, desde Environment en el dashboard: `WHATSAPP_DEFAULT_COUNTRY_CODE`, `LOG_LEVEL`, `LISTADO_POR_PAGINA`, `AUTH_RATE_LIMIT_CLIENT_IP_HEADER`, `GUNICORN_TIMEOUT`, `GUNICORN_GRACEFUL_TIMEOUT`, `PASSWORD_RESET_TIMEOUT` y los límites `AUTH_LOGIN_*` / `PASSWORD_RESET_*`.
 5. **Apply**. El primer deploy construye, migra y arranca. Verificá `https://<app>.onrender.com/healthz/`: tiene que responder `{"status": "ok", "database": "ok"}`.
 6. Creá el primer Propietario desde tu PC, porque Render free no tiene shell: con `DATABASE_URL` del Session pooler definida sólo en esa terminal (nunca en un archivo versionado), corré `python manage.py createsuperuser`.
 
