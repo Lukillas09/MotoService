@@ -100,10 +100,11 @@
                 <summary class="fw-bold">Posponer seguimiento</summary>
                 <form class="mt-3" method="post" action="{% url 'notificaciones:posponer' tecnica.moto.pk tecnica.tipo_mantenimiento.pk %}">
                   {% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}">
-                  <label class="visually-hidden" for="plazo-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Plazo</label>
-                  <select class="form-select mb-2" id="plazo-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="plazo"><option value="7">7 días</option><option value="15">15 días</option><option value="30">30 días</option><option value="personalizada">Fecha personalizada</option></select>
+                  <label class="visually-hidden" for="plazo-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Recordar</label>
+                  <select class="form-select mb-2" id="plazo-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="plazo">{% for valor, etiqueta in plazos_posposicion %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}</select>
                   <input class="form-control mb-2" name="fecha_personalizada" type="date" aria-label="Fecha personalizada">
-                  <textarea class="form-control mb-2" name="nota" rows="2" placeholder="Nota opcional"></textarea>
+                  <label class="visually-hidden" for="posponer-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Nota opcional</label>
+                  <textarea class="form-control mb-2" id="posponer-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="nota" rows="2" placeholder="Nota opcional"></textarea>
                   <button class="btn btn-outline-primary w-100" type="submit">Guardar posposición</button>
                 </form>
               </details>
@@ -114,7 +115,8 @@
                   {% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}">
                   <label class="form-label" for="turno-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Fecha y hora</label>
                   <input class="form-control mb-2" id="turno-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="turno_para" type="datetime-local" required>
-                  <textarea class="form-control mb-2" name="nota" rows="2" placeholder="Nota opcional"></textarea>
+                  <label class="visually-hidden" for="turno-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Nota opcional</label>
+                  <textarea class="form-control mb-2" id="turno-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="nota" rows="2" placeholder="Nota opcional"></textarea>
                   <button class="btn btn-outline-primary w-100" type="submit">Registrar turno</button>
                 </form>
               </details>
@@ -123,10 +125,10 @@
                 <summary class="fw-bold">Otras acciones</summary>
                 <form class="mt-3" method="post" action="{% url 'notificaciones:no_interesado' tecnica.moto.pk tecnica.tipo_mantenimiento.pk %}" data-confirm-title="¿Marcar como no interesado?" data-confirm-message="El cliente sale de la lista de atención para este ciclo de mantenimiento. La alerta técnica no cambia y podés reabrir el seguimiento cuando quieras." data-confirm-button="Marcar no interesado" data-confirm-tone="warning">
                   {% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}">
-                  <label class="form-label">No interesado</label><textarea class="form-control mb-2" name="nota" rows="2" placeholder="Motivo opcional"></textarea><button class="btn btn-outline-secondary w-100" type="submit">Marcar no interesado</button>
+                  <label class="form-label" for="no-interesado-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">No interesado</label><textarea class="form-control mb-2" id="no-interesado-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="nota" rows="2" placeholder="Motivo opcional"></textarea><button class="btn btn-outline-secondary w-100" type="submit">Marcar no interesado</button>
                 </form>
-                {% if seguimiento and seguimiento.estado != 'PENDIENTE' %}<hr><form method="post" action="{% url 'notificaciones:reabrir' tecnica.moto.pk tecnica.tipo_mantenimiento.pk %}">{% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}"><label class="form-label">Reabrir seguimiento</label><textarea class="form-control mb-2" name="nota" rows="2" placeholder="Nota opcional"></textarea><button class="btn btn-outline-primary w-100" type="submit">Reabrir como pendiente</button></form>{% endif %}
-                <hr><form method="post" action="{% url 'notificaciones:nota' tecnica.moto.pk tecnica.tipo_mantenimiento.pk %}">{% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}"><label class="form-label">Agregar nota</label><textarea class="form-control mb-2" name="nota" rows="2" required></textarea><button class="btn btn-outline-secondary w-100" type="submit">Guardar nota</button></form>
+                {% if seguimiento and seguimiento.estado != 'PENDIENTE' %}<hr><form method="post" action="{% url 'notificaciones:reabrir' tecnica.moto.pk tecnica.tipo_mantenimiento.pk %}">{% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}"><label class="form-label" for="reabrir-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Reabrir seguimiento</label><textarea class="form-control mb-2" id="reabrir-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="nota" rows="2" placeholder="Nota opcional"></textarea><button class="btn btn-outline-primary w-100" type="submit">Reabrir como pendiente</button></form>{% endif %}
+                <hr><form method="post" action="{% url 'notificaciones:nota' tecnica.moto.pk tecnica.tipo_mantenimiento.pk %}">{% csrf_token %}<input name="mantenimiento_base" type="hidden" value="{{ tecnica.ultimo_mantenimiento.pk }}"><label class="form-label" for="agregar-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Agregar nota</label><textarea class="form-control mb-2" id="agregar-nota-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" name="nota" rows="2" required></textarea><button class="btn btn-outline-secondary w-100" type="submit">Guardar nota</button></form>
               </details>
             </div>
           </div>

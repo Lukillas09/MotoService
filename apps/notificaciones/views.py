@@ -138,6 +138,7 @@ def alerta_list(request):
         "page_obj": pagina,
         "resumen": resumen,
         "filtros": filtros,
+        "plazos_posposicion": PosponerForm.base_fields["plazo"].choices,
         "hay_filtros": any(
             request.GET.get(campo) for campo in ("q", "estado", "tipo")
         )
