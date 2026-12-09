@@ -1,6 +1,5 @@
 {% load formato %}
 <div class="moto-context-card" role="status">
-  {% include "shared/moto_visual.html" with moto=moto compact=True %}
   <div class="min-width-0 flex-grow-1">
     <strong class="d-block">{{ moto.marca }} {{ moto.modelo }}</strong>
     <span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span>

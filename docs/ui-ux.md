@@ -47,7 +47,7 @@ Los KPIs usan una grilla 4×1 en escritorio y 2×2 en anchos menores. Las filas 
 
 ## Motos sin fotos
 
-`static/images/moto-generic.png` es la representación estándar en dashboard, listados, ficha, contexto de servicio y paneles de seguimiento. Conserva transparencia y proporciones mediante `object-fit: contain`; no cambia según marca, modelo o color. No hay modelos para fotos, almacenamiento media, logos de fabricantes, scraping ni solicitudes a servicios externos.
+Las motos no tienen foto ni ilustración genérica: en dashboard, listados, ficha, contexto de servicio y paneles de seguimiento se identifican con marca, modelo y patente (`plate-chip`), acompañados del icono `moto-solid` cuando hace falta (`.moto-identity`). No hay modelos para fotos, almacenamiento media, logos de fabricantes, scraping ni solicitudes a servicios externos.
 
 El brand mark de MotoService vive en `static/icons/motoservice-mark.png`. La interfaz carga una variante optimizada de 96 px y favicon/PWA usan derivados del mismo master. Los iconos oficiales `moto-solid` y `service-gear` forman parte del sprite `static/icons/ui.svg`, heredan `currentColor` y mantienen el mismo viewBox. Cada uno conserva una sola geometría para navegación, KPIs, hero, botones y estados vacíos; el tamaño y la opacidad cambian únicamente mediante CSS.
 
@@ -79,9 +79,9 @@ El tema oscuro sólo redefine tokens en `:root[data-bs-theme="dark"]`; ninguna r
 
 Las sombras pasan a negro con más opacidad, el anillo de foco (`--focus-ring`) se aclara y el resplandor del fondo (`--page-glow`) se ajusta. Las barras translúcidas (sidebar, topbar, navegación inferior) usan `color-mix()` sobre `--surface`.
 
-Quedan con colores fijos, porque ya son superficies oscuras de marca y se leen igual en ambos temas: el hero del dashboard, el panel azul del login, el botón central de la navegación móvil, el pie de la moto ilustrada y el bloque de comandos de backup.
+Quedan con colores fijos, porque ya son superficies oscuras de marca y se leen igual en ambos temas: el hero del dashboard, el panel azul del login, el botón central de la navegación móvil y el bloque de comandos de backup.
 
-La moto ilustrada es oscura, así que en el tema oscuro se apoya sobre un panel claro atenuado (`--moto-visual-bg`) en lugar de un fondo oscuro donde se perderían las ruedas. Los iconos SVG heredan `currentColor` y siguen al texto. Las capturas WebP de la guía siguen claras, pero `--screenshot-border` usa el borde fuerte para separarlas del fondo.
+Los iconos SVG heredan `currentColor` y siguen al texto. Las capturas WebP de la guía siguen claras, pero `--screenshot-border` usa el borde fuerte para separarlas del fondo.
 
 Las páginas autocontenidas (errores 4xx/5xx y offline) no cargan el CSS ni el JavaScript de la app: siguen el tema del sistema con una media query en sus estilos inline.
 

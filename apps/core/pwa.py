@@ -27,7 +27,6 @@ RECURSOS_PRECARGADOS = (
     "icons/ui.svg",
     "icons/motoservice-mark-96.png",
     "icons/favicon-32.png",
-    "images/moto-generic.png",
     "icons/icon-192.png",
     "icons/icon-512.png",
     "icons/icon-maskable-192.png",

@@ -317,56 +317,17 @@ legend {
   height: 0.9rem;
 }
 
-.moto-visual {
-  position: relative;
-  display: grid;
-  min-height: 8.5rem;
-  overflow: hidden;
-  place-items: center;
-  background: var(--moto-visual-bg);
-  border: 1px solid var(--moto-visual-border);
-  border-radius: var(--radius-md);
+.moto-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: var(--color-ink);
 }
 
-.moto-visual img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.moto-visual-compact {
-  width: 7.5rem;
-  min-width: 7.5rem;
-  min-height: 5.5rem;
-  height: 5.5rem;
-}
-
-.moto-visual-hero {
-  min-height: 16.5rem;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-}
-
-.moto-visual-caption {
-  position: absolute;
-  right: 0.8rem;
-  bottom: 0.8rem;
-  left: 0.8rem;
-  display: grid;
-  padding: 0.7rem 0.8rem;
-  color: #fff;
-  background: rgba(10, 38, 72, 0.82);
-  border-radius: 0.65rem;
-  backdrop-filter: blur(8px);
-}
-
-.moto-visual-caption span {
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 0.75rem;
+.moto-identity .ui-icon {
+  color: var(--color-primary);
 }
 
 .moto-card-body {

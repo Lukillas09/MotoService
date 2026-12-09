@@ -47,7 +47,7 @@ Versión actual: **v1.0.2**.
 - interfaz final responsive con sidebar y topbar en escritorio;
 - modo oscuro con tres modos (Automático, Claro, Oscuro), elegible en Mi cuenta y en el menú “Más”;
 - navegación inferior y menú contextual en móvil;
-- representación visual genérica de motos sin fotos ni almacenamiento multimedia;
+- motos identificadas por marca, modelo y patente, sin fotos, ilustraciones ni almacenamiento multimedia;
 - PWA instalable con iconos PNG, icono maskable y caché exclusiva de recursos estáticos;
 - guía de uso integrada, privada y responsive, con búsqueda local, tutoriales y preguntas frecuentes.
 
@@ -115,7 +115,7 @@ No existe registro público. Un Propietario crea cada cuenta desde `/usuarios/`;
 
 La interfaz prioriza alertas accionables, búsqueda y registro rápido de servicios. En escritorio utiliza una navegación lateral estable y una barra superior; por debajo de 992 px utiliza una cabecera compacta, navegación inferior y un offcanvas “Más”. Los listados se convierten en cards cuando el ancho no permite conservar una fila legible.
 
-Las motos se representan con `static/images/moto-generic.png`, un asset optimizado propio de MotoService. La identidad usa un brand mark local y variantes específicas para interfaz, favicon y PWA. No existe un campo de foto, carga de archivos ni dependencia de imágenes externas. El criterio visual y los estados reutilizables están documentados en [docs/ui-ux.md](docs/ui-ux.md).
+Las motos no tienen foto ni ilustración: se identifican por marca, modelo y patente. La identidad usa un brand mark local y variantes específicas para interfaz, favicon y PWA. No existe un campo de foto, carga de archivos ni dependencia de imágenes externas. El criterio visual y los estados reutilizables están documentados en [docs/ui-ux.md](docs/ui-ux.md).
 
 La guía de uso vive dentro de la aplicación, requiere iniciar sesión y se mantiene junto con el código, sin modelos ni CMS. Incluye tutoriales del flujo operativo, ayuda contextual y capturas generadas sobre una base local aislada con datos ficticios. El inventario de capturas está en [docs/guia.md](docs/guia.md).
 
