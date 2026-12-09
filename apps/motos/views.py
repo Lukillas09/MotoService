@@ -58,11 +58,15 @@ def moto_detail(request, pk):
     estados_mantenimiento = superponer_estados_moto(
         obtener_estados_moto(moto)
     )
+    # Solo una alerta que todavía requiere contacto: ofrecer el mensaje de una
+    # ya rechazada, pospuesta o con turno invita a contactar de nuevo al cliente.
     whatsapp_url = next(
         (
             item.alerta_seguimiento.whatsapp_url
             for item in estados_mantenimiento
-            if item.alerta_seguimiento and item.alerta_seguimiento.whatsapp_url
+            if item.alerta_seguimiento
+            and item.alerta_seguimiento.es_accionable
+            and item.alerta_seguimiento.whatsapp_url
         ),
         None,
     )
