@@ -524,19 +524,23 @@ def _escribir_tabla(workbook, tabla):
         celda.alignment = Alignment(vertical="center")
         hoja.column_dimensions[get_column_letter(indice)].width = columna.ancho
 
+    # Crear un Alignment por celda y consultar hoja.max_row (recorre todas las
+    # celdas ya escritas) en cada fila hacía el Excel superlineal: se reutilizan
+    # dos instancias y la fila se cuenta.
+    alineaciones = {
+        envolver: Alignment(vertical="top", wrap_text=envolver)
+        for envolver in (False, True)
+    }
     cantidad = 0
     for fila in tabla.obtener_filas():
         hoja.append(tuple(valor_excel(valor) for valor in fila))
         cantidad += 1
-        fila_excel = hoja.max_row
+        fila_excel = cantidad + 1  # la fila 1 son los encabezados
         for indice, columna in enumerate(tabla.columnas, start=1):
             celda = hoja.cell(row=fila_excel, column=indice)
             if columna.formato and celda.value != "":
                 celda.number_format = columna.formato
-            celda.alignment = Alignment(
-                vertical="top",
-                wrap_text=columna.envolver,
-            )
+            celda.alignment = alineaciones[columna.envolver]
 
     ultima_columna = get_column_letter(len(tabla.columnas))
     hoja.auto_filter.ref = f"A1:{ultima_columna}{hoja.max_row}"

@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
 from apps.clientes.models import Cliente
-from apps.exportaciones.services import crear_excel_completo
+from apps.exportaciones.services import TABLAS_EXPORTACION, crear_excel_completo
 from apps.mantenimientos.models import MantenimientoRealizado, TipoMantenimiento
 from apps.motos.models import Moto
 from apps.notificaciones.models import (
@@ -147,6 +147,31 @@ class ExcelCompletoTests(TestCase):
         esperado = timezone.localtime(self.turno_para).replace(tzinfo=None)
         self.assertEqual(seguimiento["Turno para"], esperado)
         self.assertIsNone(seguimiento["Turno para"].tzinfo)
+
+    def test_excel_aplica_formato_y_alineacion_de_cada_columna_en_todas_las_filas(self):
+        workbook = self._workbook()
+
+        for tabla in TABLAS_EXPORTACION.values():
+            hoja = workbook[tabla.hoja]
+            filas = list(tabla.obtener_filas())
+            self.assertGreater(len(filas), 0, tabla.hoja)
+            self.assertEqual(hoja.max_row, len(filas) + 1, tabla.hoja)
+            ultima_columna = get_column_letter(len(tabla.columnas))
+            self.assertEqual(
+                hoja.auto_filter.ref, f"A1:{ultima_columna}{len(filas) + 1}"
+            )
+            for fila in hoja.iter_rows(min_row=2):
+                for celda, columna in zip(fila, tabla.columnas, strict=True):
+                    with self.subTest(hoja=tabla.hoja, celda=celda.coordinate):
+                        con_formato = columna.formato and celda.value not in ("", None)
+                        self.assertEqual(
+                            celda.number_format,
+                            columna.formato if con_formato else "General",
+                        )
+                        self.assertEqual(celda.alignment.vertical, "top")
+                        self.assertEqual(
+                            bool(celda.alignment.wrap_text), columna.envolver
+                        )
 
     def test_excel_aplica_formato_legible_sin_expandir_textos_largos(self):
         workbook = self._workbook()
