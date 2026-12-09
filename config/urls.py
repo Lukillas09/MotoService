@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
 
 from apps.core import views as core_views
@@ -18,7 +19,13 @@ urlpatterns = [
         usuarios_views.IniciarSesionView.as_view(),
         name="login",
     ),
-    path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    # Pública a propósito: con la sesión vencida, "Salir" no debe mandar al login
+    # con ?next=/accounts/logout/ (el logout es POST y al volver daría 405).
+    path(
+        "accounts/logout/",
+        login_not_required(auth_views.LogoutView.as_view()),
+        name="logout",
+    ),
     path(
         "accounts/password-reset/",
         usuarios_views.RecuperarContrasenaView.as_view(),
