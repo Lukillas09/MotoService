@@ -50,7 +50,7 @@
                     <time class="small text-secondary" datetime="{{ servicio.fecha|date:'Y-m-d' }}">{{ servicio.fecha|date:"d/m/Y" }}</time>
                     <span class="plate-chip">{{ servicio.moto.patente|default:"Sin patente" }}</span>
                   </div>
-                  <h3 class="h6 fw-bold mb-1">{{ servicio.moto.marca }} {{ servicio.moto.modelo }} · {{ servicio.cliente.nombre_completo }}</h3>
+                  <h3 class="h6 fw-bold mb-1">{{ servicio.moto.marca }} {{ servicio.moto.modelo }} · {{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} <small class="fw-normal text-secondary">(cliente histórico)</small>{% endif %}</h3>
                   <p class="text-secondary small mb-0">{% for realizado in servicio.mantenimientos_realizados.all %}{% if not forloop.first %} · {% endif %}{{ realizado.tipo_mantenimiento.nombre }}{% empty %}{{ servicio.trabajos_adicionales|truncatechars:90|default:"Sin trabajos detallados" }}{% endfor %}</p>
                 </div>
                 <a class="btn btn-outline-primary" href="{% url 'servicios:detail' servicio.pk %}">Ver</a>

@@ -128,7 +128,7 @@
             </div>
             <div class="service-history-main">
               <strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong>
-              <small>{{ servicio.cliente.nombre_completo }} · {{ servicio.moto.patente|default:"Sin patente" }}</small>
+              <small>{{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} (cliente histórico){% endif %} · {{ servicio.moto.patente|default:"Sin patente" }}</small>
             </div>
             <div>
               <span class="service-cell-label">Trabajo</span>
