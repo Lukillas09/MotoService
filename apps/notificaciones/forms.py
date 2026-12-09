@@ -87,7 +87,7 @@ class PosponerForm(SeguimientoBaseForm):
     fecha_personalizada = forms.DateField(
         label="Fecha personalizada",
         required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
     nota = forms.CharField(
         label="Nota opcional",

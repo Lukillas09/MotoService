@@ -327,3 +327,34 @@ class ServicioViewTests(TestCase):
         self.assertEqual(alta.status_code, 200)
         self.assertEqual(edicion.status_code, 200)
         self.assertContains(edicion, "Mantenimientos realizados")
+
+    def test_inputs_de_fecha_usan_formato_iso_para_el_navegador(self):
+        # <input type="date"> sólo acepta yyyy-mm-dd: con el formato regional
+        # (dd/mm/aaaa) el navegador muestra el campo vacío y la edición falla.
+        servicio = self.crear_servicio(fecha=date(2026, 3, 7))
+
+        edicion = self.client.get(reverse("servicios:update", args=[servicio.pk]))
+        alta = self.client.get(reverse("servicios:create"))
+        filtro = self.client.get(
+            reverse("servicios:list"), {"desde": "2026-01-02", "hasta": "2026-02-03"}
+        )
+
+        self.assertContains(edicion, 'name="fecha" value="2026-03-07"')
+        self.assertContains(alta, f'name="fecha" value="{date.today().isoformat()}"')
+        self.assertContains(filtro, 'name="desde" value="2026-01-02"')
+        self.assertContains(filtro, 'name="hasta" value="2026-02-03"')
+
+    def test_historial_y_dashboard_muestran_todos_los_mantenimientos(self):
+        servicio = self.crear_servicio()
+        MantenimientoRealizado.objects.create(
+            servicio=servicio, tipo_mantenimiento=self.aceite
+        )
+        MantenimientoRealizado.objects.create(
+            servicio=servicio, tipo_mantenimiento=self.filtro
+        )
+
+        ficha = self.client.get(reverse("motos:detail", args=[self.moto.pk]))
+        dashboard = self.client.get(reverse("core:dashboard"))
+
+        self.assertContains(ficha, "Cambio de aceite · Filtro de aceite")
+        self.assertContains(dashboard, "+1 más")
