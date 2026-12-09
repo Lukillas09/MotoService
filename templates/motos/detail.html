@@ -9,7 +9,6 @@
 
   <section class="card moto-profile-hero mb-4" aria-labelledby="moto-title">
     <div class="moto-profile-grid">
-      {% include "shared/moto_visual.html" with moto=moto hero=True %}
       <div class="moto-profile-content">
         <div class="d-flex flex-wrap align-items-center gap-2">
           {% if moto.activo %}<span class="status-badge status-success">Activa</span>{% else %}<span class="status-badge status-neutral">Archivada</span>{% endif %}

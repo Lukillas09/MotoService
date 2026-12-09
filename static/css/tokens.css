@@ -58,8 +58,6 @@
   --border-accent: #b9d2f5;
   --border-accent-strong: #8db7ef;
   --focus-ring: rgba(7, 94, 229, 0.58);
-  --moto-visual-bg: linear-gradient(145deg, #eef7ff, #dcecff);
-  --moto-visual-border: #d7e7f8;
   --page-glow: rgba(7, 94, 229, 0.055);
   --screenshot-border: var(--border-color);
 
@@ -135,9 +133,6 @@
   --border-accent: #3f6fb5;
   --border-accent-strong: #5f8fd8;
   --focus-ring: rgba(124, 178, 255, 0.85);
-  /* La moto ilustrada es oscura: se apoya sobre un panel claro atenuado para que se lea. */
-  --moto-visual-bg: linear-gradient(145deg, #dfe8f4, #c4d3e8);
-  --moto-visual-border: #3a4d6c;
   --page-glow: rgba(124, 178, 255, 0.06);
   /* Las capturas de la guía son claras: un borde visible las separa del fondo. */
   --screenshot-border: var(--border-strong);

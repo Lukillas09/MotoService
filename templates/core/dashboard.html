@@ -62,7 +62,6 @@
         {% for alerta in alertas_prioritarias %}
           {% with tecnica=alerta.alerta_tecnica %}
           <article class="attention-card {% if tecnica.estado.value == 'VENCIDO' %}attention-card-danger{% endif %}">
-            {% include "shared/moto_visual.html" with moto=tecnica.moto compact=True %}
             <div class="d-flex flex-wrap gap-2">
               <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
               <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>

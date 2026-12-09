@@ -5,7 +5,6 @@
       <div class="col-12 col-md-6 col-xl-4">
         <article class="card record-card h-100">
           <div class="moto-card-body">
-            {% include "shared/moto_visual.html" with moto=moto compact=True %}
             <div class="moto-card-copy">
               <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span>

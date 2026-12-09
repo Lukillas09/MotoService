@@ -122,9 +122,9 @@ class DashboardTests(TestCase):
         self.assertGreaterEqual(contenido.count("icons/ui.svg#service-gear"), 3)
         self.assertNotIn("icons/ui.svg#motorcycle", contenido)
         self.assertNotIn("icons/ui.svg#tools", contenido)
-        self.assertTrue(
-            (settings.BASE_DIR / "static" / "images" / "moto-generic.png").is_file()
-        )
+        # Las motos no llevan foto ni ilustración genérica.
+        self.assertNotIn("moto-generic", contenido)
+        self.assertFalse((settings.BASE_DIR / "static" / "images").exists())
         self.assertContains(response, "icons/motoservice-mark-96.png")
 
     def test_busqueda_global_encuentra_clientes_y_motos(self):
@@ -405,7 +405,6 @@ class ProductionReadinessTests(TestCase):
         assets = {
             "master": static_dir / "icons" / "motoservice-mark.png",
             "interfaz": static_dir / "icons" / "motoservice-mark-96.png",
-            "moto": static_dir / "images" / "moto-generic.png",
             "sprite": static_dir / "icons" / "ui.svg",
         }
         for asset in assets.values():
@@ -414,7 +413,6 @@ class ProductionReadinessTests(TestCase):
         for nombre, dimensiones in {
             "master": (1024, 1024),
             "interfaz": (96, 96),
-            "moto": (1200, 668),
         }.items():
             contenido = assets[nombre].read_bytes()
             self.assertEqual(contenido[:8], b"\x89PNG\r\n\x1a\n")
@@ -427,7 +425,6 @@ class ProductionReadinessTests(TestCase):
             )
 
         self.assertLess(assets["master"].stat().st_size, 1_000_000)
-        self.assertLess(assets["moto"].stat().st_size, 1_000_000)
         sprite = assets["sprite"].read_text(encoding="utf-8")
         self.assertIn('id="moto-solid"', sprite)
         self.assertIn('id="service-gear"', sprite)
