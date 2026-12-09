@@ -63,7 +63,7 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
             ),
         }
         widgets = {
-            "fecha": forms.DateInput(attrs={"type": "date"}),
+            "fecha": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "kilometraje": forms.NumberInput(
                 attrs={"inputmode": "numeric", "min": 0}
             ),
@@ -154,12 +154,12 @@ class ServicioFiltroForm(BootstrapFormMixin, forms.Form):
     desde = forms.DateField(
         label="Desde",
         required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
     hasta = forms.DateField(
         label="Hasta",
         required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
     )
 
     def clean(self):

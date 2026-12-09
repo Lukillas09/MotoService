@@ -134,7 +134,7 @@
             <div>
               <span class="service-cell-label">Trabajo</span>
               {% for realizado in servicio.mantenimientos_realizados.all %}
-                {% if forloop.first %}<strong>{{ realizado.tipo_mantenimiento.nombre }}</strong>{% endif %}
+                {% if forloop.first %}<strong>{{ realizado.tipo_mantenimiento.nombre }}</strong>{% elif forloop.counter == 2 %}<small class="text-secondary"> +{{ forloop.revcounter }} más</small>{% endif %}
               {% empty %}
                 <span>{{ servicio.trabajos_adicionales|truncatechars:45|default:"Sin detalle" }}</span>
               {% endfor %}

@@ -14,6 +14,19 @@
   }
 }
 
+/* Con sidebar, las seis columnas de una alerta no entran por debajo de ~1600 px:
+   las acciones pasan a su propia fila alineadas a la derecha. */
+@media (min-width: 1200px) and (max-width: 1599.98px) {
+  .maintenance-alert-grid {
+    grid-template-columns: minmax(12rem, 1.35fr) minmax(8rem, 0.8fr) minmax(7rem, 0.7fr) minmax(7rem, 0.75fr) minmax(8rem, 0.85fr);
+    row-gap: 0.75rem;
+  }
+
+  .alert-actions {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1199.98px) {
   :root {
     --sidebar-width: 14rem;
