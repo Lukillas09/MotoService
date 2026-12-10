@@ -19,7 +19,6 @@ from .forms import (
     TurnoForm,
 )
 from .services import (
-    ESTADO_POR_FILTRO,
     AccionSeguimientoInvalida,
     AlertaNoOperativa,
     AlertaObsoleta,
@@ -74,19 +73,6 @@ def _coincide_busqueda(alerta, termino):
     return True
 
 
-def _filtrar_seguimiento(alertas, filtro):
-    if filtro == "todos":
-        return alertas
-    estado = ESTADO_POR_FILTRO.get(filtro)
-    if estado is None:
-        return [alerta for alerta in alertas if alerta.es_accionable]
-    return [
-        alerta
-        for alerta in alertas
-        if alerta.estado_seguimiento == estado
-    ]
-
-
 @login_required
 def alerta_list(request):
     resumen = obtener_resumen_seguimientos()
@@ -100,6 +86,11 @@ def alerta_list(request):
     alertas = list(resumen.alertas)
     if filtros.is_valid():
         datos = filtros.cleaned_data
+        # Cada valor de "seguimiento" es un campo de ResumenSeguimientos ("todos"
+        # es ``alertas``); las tuplas conservan el orden, así que los demás filtros
+        # se aplican igual sobre ese grupo.
+        grupo = datos.get("seguimiento") or "accionables"
+        alertas = list(getattr(resumen, "alertas" if grupo == "todos" else grupo))
         if datos.get("estado"):
             alertas = [
                 alerta
@@ -118,10 +109,6 @@ def alerta_list(request):
                 for alerta in alertas
                 if _coincide_busqueda(alerta, datos["q"])
             ]
-        alertas = _filtrar_seguimiento(
-            alertas,
-            datos.get("seguimiento") or "accionables",
-        )
 
     # El cálculo de alertas es en memoria: se pagina la lista ya filtrada y
     # ordenada, mientras los conteos del encabezado siguen usando ``resumen``.

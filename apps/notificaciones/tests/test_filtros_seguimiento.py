@@ -92,6 +92,15 @@ class FiltroSeguimientoTests(TestCase):
                 datos = {"seguimiento": filtro} if filtro else {}
                 self.assertEqual(self.nombres(**datos), nombres)
 
+    def test_un_seguimiento_invalido_no_aplica_ningun_filtro(self):
+        # Con el formulario inválido el listado muestra todo, sin filtrar nada.
+        for valor in ("inexistente", ""):
+            with self.subTest(seguimiento=valor):
+                self.assertEqual(
+                    self.nombres(seguimiento=valor, tipo=str(self.tipos["turno"].pk)),
+                    set(ESTADOS),
+                )
+
     def test_el_filtro_de_seguimiento_respeta_los_otros_filtros(self):
         tipo = self.tipos["pospuesto"]
 
