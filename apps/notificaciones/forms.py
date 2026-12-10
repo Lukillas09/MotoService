@@ -60,12 +60,16 @@ class SeguimientoBaseForm(BootstrapFormMixin, forms.Form):
     )
 
 
-class ContactoForm(SeguimientoBaseForm):
+class NotaOpcionalForm(SeguimientoBaseForm):
     nota = forms.CharField(
         label="Nota opcional",
         required=False,
         widget=forms.Textarea(attrs={"rows": 2}),
     )
+
+
+class ContactoForm(NotaOpcionalForm):
+    pass
 
 
 class PosponerForm(SeguimientoBaseForm):
@@ -168,12 +172,8 @@ class NoInteresadoForm(SeguimientoBaseForm):
     )
 
 
-class ReabrirForm(SeguimientoBaseForm):
-    nota = forms.CharField(
-        label="Nota opcional",
-        required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
-    )
+class ReabrirForm(NotaOpcionalForm):
+    pass
 
 
 class NotaForm(SeguimientoBaseForm):
