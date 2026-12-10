@@ -26,6 +26,19 @@ class EmailUnicoMixin:
         return email
 
 
+def exigir_contrasena_para_cambiar_correo(form, usuario):
+    """Cambiar el propio correo exige la contraseña actual de ``usuario``."""
+    nuevo_email = normalizar_email(form.cleaned_data.get("email"))
+    if nuevo_email == normalizar_email(form.instance.email):
+        return
+    password = form.cleaned_data.get("contrasena_actual")
+    if not password or not usuario.check_password(password):
+        form.add_error(
+            "contrasena_actual",
+            "Ingresá tu contraseña actual para cambiar el correo.",
+        )
+
+
 class UsuarioBaseForm(EmailUnicoMixin, BootstrapFormMixin, forms.ModelForm):
     ROL_CHOICES = (
         (ROL_USUARIO, "Usuario"),
@@ -97,14 +110,7 @@ class UsuarioUpdateForm(UsuarioBaseForm):
     def clean(self):
         cleaned_data = super().clean()
         if self.actor and self.actor.pk == self.instance.pk:
-            nuevo_email = normalizar_email(cleaned_data.get("email"))
-            if nuevo_email != normalizar_email(self.instance.email):
-                password = cleaned_data.get("contrasena_actual")
-                if not password or not self.actor.check_password(password):
-                    self.add_error(
-                        "contrasena_actual",
-                        "Ingresá tu contraseña actual para cambiar el correo.",
-                    )
+            exigir_contrasena_para_cambiar_correo(self, self.actor)
         return cleaned_data
 
 
@@ -133,14 +139,7 @@ class MiCuentaForm(EmailUnicoMixin, BootstrapFormMixin, forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        nuevo_email = normalizar_email(cleaned_data.get("email"))
-        if nuevo_email != normalizar_email(self.instance.email):
-            password = cleaned_data.get("contrasena_actual")
-            if not password or not self.instance.check_password(password):
-                self.add_error(
-                    "contrasena_actual",
-                    "Ingresá tu contraseña actual para cambiar el correo.",
-                )
+        exigir_contrasena_para_cambiar_correo(self, self.instance)
         return cleaned_data
 
 
