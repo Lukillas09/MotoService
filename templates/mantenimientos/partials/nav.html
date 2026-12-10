@@ -1,4 +1,6 @@
+{% if es_propietario_actual %}
 <nav class="nav nav-pills gap-2 mb-4" aria-label="Secciones de mantenimiento">
   <a class="nav-link {% if request.resolver_match.namespace == 'notificaciones' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}">Alertas</a>
   <a class="nav-link {% if request.resolver_match.namespace == 'mantenimientos' %}active{% endif %}" href="{% url 'mantenimientos:configuracion' %}">Configuración</a>
 </nav>
+{% endif %}

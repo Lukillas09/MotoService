@@ -35,7 +35,7 @@ TEMAS = (
     {
         "slug": "mantenimientos",
         "titulo": "Mantenimientos",
-        "descripcion": "Configurá reglas y entendé cuándo corresponde volver.",
+        "descripcion": "Entendé cuándo corresponde volver y cómo funcionan las reglas.",
         "icono": "wrench",
         "keywords": (
             "alerta vencido próximo al día sin registro datos insuficientes "

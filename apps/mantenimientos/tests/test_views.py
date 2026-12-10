@@ -19,6 +19,12 @@ class MantenimientoViewTests(TestCase):
             username="mecanico",
             password="clave-segura",
         )
+        # La configuración de reglas es del Propietario (ver test_permisos.py).
+        cls.propietario = get_user_model().objects.create_superuser(
+            username="dueno",
+            password="clave-segura",
+            email="dueno@example.test",
+        )
         cls.tipo_vencido = TipoMantenimiento.objects.get(
             nombre="Cambio de aceite"
         )
@@ -193,6 +199,7 @@ class MantenimientoViewTests(TestCase):
         self.assertContains(normal, "<!doctype html>")
 
     def test_configuracion_muestra_reglas_y_estado(self):
+        self.client.force_login(self.propietario)
         response = self.client.get(reverse("mantenimientos:configuracion"))
 
         self.assertContains(response, "Cambio de aceite")
@@ -200,6 +207,7 @@ class MantenimientoViewTests(TestCase):
         self.assertContains(response, "Con alertas", count=2)
 
     def test_crea_tipo_desde_la_aplicacion(self):
+        self.client.force_login(self.propietario)
         response = self.client.post(
             reverse("mantenimientos:tipo_create"),
             self.datos_tipo(),
@@ -214,6 +222,7 @@ class MantenimientoViewTests(TestCase):
         self.assertEqual(tipo.intervalo_km, 6000)
 
     def test_creacion_invalida_muestra_errores(self):
+        self.client.force_login(self.propietario)
         response = self.client.post(
             reverse("mantenimientos:tipo_create"),
             self.datos_tipo(intervalo_meses="", intervalo_km=""),
@@ -223,6 +232,7 @@ class MantenimientoViewTests(TestCase):
         self.assertIn("genera_recordatorio", response.context["form"].errors)
 
     def test_edita_tipo_y_recalcula_configuracion(self):
+        self.client.force_login(self.propietario)
         response = self.client.post(
             reverse(
                 "mantenimientos:tipo_update",
@@ -242,6 +252,7 @@ class MantenimientoViewTests(TestCase):
         self.assertEqual(self.tipo_proximo.intervalo_km, 7000)
 
     def test_desactivar_y_restaurar_solo_admiten_post(self):
+        self.client.force_login(self.propietario)
         archive_url = reverse(
             "mantenimientos:tipo_archive",
             args=(self.tipo_vencido.pk,),
@@ -262,6 +273,7 @@ class MantenimientoViewTests(TestCase):
         self.assertTrue(self.tipo_vencido.activo)
 
     def test_estado_vacio_distingue_falta_de_reglas(self):
+        self.client.force_login(self.propietario)
         TipoMantenimiento.objects.update(genera_recordatorio=False)
 
         response = self.client.get(reverse("notificaciones:alertas"))

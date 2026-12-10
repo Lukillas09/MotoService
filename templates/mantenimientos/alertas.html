@@ -12,7 +12,7 @@
       {% include "guia/_context_link.html" with slug="seguimiento" anchor="estados" texto="¿Qué significa este estado de seguimiento?" %}
     </div>
     <div class="page-actions">
-      <a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">{% include "shared/icon.html" with name="settings" %}Configurar reglas</a>
+      {% if es_propietario_actual %}<a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">{% include "shared/icon.html" with name="settings" %}Configurar reglas</a>{% endif %}
       <a class="btn btn-primary" href="{% url 'servicios:create' %}">{% include "shared/icon.html" with name="plus" %}Registrar servicio</a>
     </div>
   </header>
