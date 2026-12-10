@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -37,12 +38,22 @@ def tipo_create(request):
 
 @login_required
 def tipo_update(request, pk):
-    tipo = get_object_or_404(TipoMantenimiento, pk=pk)
-    form = TipoMantenimientoForm(request.POST or None, instance=tipo)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Configuración de mantenimiento actualizada.")
-        return redirect("mantenimientos:configuracion")
+    if request.method == "POST":
+        with transaction.atomic():
+            tipo = get_object_or_404(
+                TipoMantenimiento.objects.select_for_update(no_key=True),
+                pk=pk,
+            )
+            form = TipoMantenimientoForm(request.POST or None, instance=tipo)
+            if form.is_valid():
+                form.save()
+                messages.success(
+                    request, "Configuración de mantenimiento actualizada."
+                )
+                return redirect("mantenimientos:configuracion")
+    else:
+        tipo = get_object_or_404(TipoMantenimiento, pk=pk)
+        form = TipoMantenimientoForm(instance=tipo)
     return render(
         request,
         "mantenimientos/form.html",
@@ -57,8 +68,13 @@ def tipo_update(request, pk):
 
 @login_required
 @require_POST
+@transaction.atomic
 def tipo_archive(request, pk):
-    tipo = get_object_or_404(TipoMantenimiento, pk=pk, activo=True)
+    tipo = get_object_or_404(
+        TipoMantenimiento.objects.select_for_update(no_key=True),
+        pk=pk,
+        activo=True,
+    )
     tipo.activo = False
     tipo.save(update_fields=("activo", "actualizado_en"))
     messages.success(request, "Tipo de mantenimiento desactivado.")
@@ -67,8 +83,13 @@ def tipo_archive(request, pk):
 
 @login_required
 @require_POST
+@transaction.atomic
 def tipo_restore(request, pk):
-    tipo = get_object_or_404(TipoMantenimiento, pk=pk, activo=False)
+    tipo = get_object_or_404(
+        TipoMantenimiento.objects.select_for_update(no_key=True),
+        pk=pk,
+        activo=False,
+    )
     tipo.activo = True
     tipo.save(update_fields=("activo", "actualizado_en"))
     messages.success(request, "Tipo de mantenimiento restaurado.")
