@@ -71,6 +71,15 @@ class AlertaConSeguimiento:
         ]
 
 
+# Cada filtro del listado de alertas (y su tupla en ResumenSeguimientos) es un estado.
+ESTADO_POR_FILTRO = {
+    "contactados": SeguimientoMantenimiento.Estado.CONTACTADO,
+    "pospuestos": SeguimientoMantenimiento.Estado.POSPUESTO,
+    "turnos": SeguimientoMantenimiento.Estado.TURNO_ACORDADO,
+    "no_interesados": SeguimientoMantenimiento.Estado.NO_INTERESADO,
+}
+
+
 @dataclass(frozen=True, slots=True)
 class ResumenSeguimientos:
     resumen_tecnico: ResumenAlertas
@@ -263,30 +272,12 @@ def obtener_resumen_seguimientos(*, hoy=None, ahora=None):
         resumen_tecnico=resumen_tecnico,
         alertas=alertas,
         accionables=tuple(alerta for alerta in alertas if alerta.es_accionable),
-        contactados=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.CONTACTADO
-        ),
-        pospuestos=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.POSPUESTO
-        ),
-        turnos=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.TURNO_ACORDADO
-        ),
-        no_interesados=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.NO_INTERESADO
-        ),
+        **{
+            filtro: tuple(
+                alerta for alerta in alertas if alerta.estado_seguimiento == estado
+            )
+            for filtro, estado in ESTADO_POR_FILTRO.items()
+        },
     )
 
 

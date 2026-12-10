@@ -18,8 +18,8 @@ from .forms import (
     ReabrirForm,
     TurnoForm,
 )
-from .models import SeguimientoMantenimiento
 from .services import (
+    ESTADO_POR_FILTRO,
     AccionSeguimientoInvalida,
     AlertaNoOperativa,
     AlertaObsoleta,
@@ -77,15 +77,8 @@ def _coincide_busqueda(alerta, termino):
 def _filtrar_seguimiento(alertas, filtro):
     if filtro == "todos":
         return alertas
-    if filtro == "contactados":
-        estado = SeguimientoMantenimiento.Estado.CONTACTADO
-    elif filtro == "pospuestos":
-        estado = SeguimientoMantenimiento.Estado.POSPUESTO
-    elif filtro == "turnos":
-        estado = SeguimientoMantenimiento.Estado.TURNO_ACORDADO
-    elif filtro == "no_interesados":
-        estado = SeguimientoMantenimiento.Estado.NO_INTERESADO
-    else:
+    estado = ESTADO_POR_FILTRO.get(filtro)
+    if estado is None:
         return [alerta for alerta in alertas if alerta.es_accionable]
     return [
         alerta
