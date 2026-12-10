@@ -4,6 +4,7 @@ from django.contrib import admin
 from apps.mantenimientos.models import MantenimientoRealizado
 
 from .models import Servicio
+from .services import kilometraje_menor_sin_confirmar
 
 
 class ServicioAdminForm(forms.ModelForm):
@@ -20,17 +21,11 @@ class ServicioAdminForm(forms.ModelForm):
     def clean(self):
         datos = super().clean()
         moto = datos.get("moto") or getattr(self.instance, "moto", None)
-        kilometraje = datos.get("kilometraje")
-        kilometraje_cambio = not self.instance.pk or (
-            kilometraje != self.instance.kilometraje
-        )
-        if (
-            moto
-            and kilometraje is not None
-            and moto.kilometraje_actual is not None
-            and kilometraje < moto.kilometraje_actual
-            and kilometraje_cambio
-            and not datos.get("confirmar_kilometraje_menor")
+        if kilometraje_menor_sin_confirmar(
+            self.instance,
+            moto,
+            datos.get("kilometraje"),
+            datos.get("confirmar_kilometraje_menor"),
         ):
             self.add_error(
                 "confirmar_kilometraje_menor",

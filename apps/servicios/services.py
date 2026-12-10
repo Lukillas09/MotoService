@@ -4,6 +4,18 @@ from django.db import transaction
 from apps.mantenimientos.models import MantenimientoRealizado
 
 
+def kilometraje_menor_sin_confirmar(servicio, moto, kilometraje, confirmado):
+    """Un kilometraje menor al último de la moto exige confirmación explícita.
+
+    Al editar, sólo cuenta si el kilometraje del servicio cambió: un valor
+    histórico que ya estaba guardado no se vuelve a confirmar.
+    """
+    if not moto or kilometraje is None or moto.kilometraje_actual is None:
+        return False
+    cambio = not servicio.pk or kilometraje != servicio.kilometraje
+    return bool(kilometraje < moto.kilometraje_actual and cambio and not confirmado)
+
+
 @transaction.atomic
 def guardar_servicio_y_mantenimientos(
     servicio,

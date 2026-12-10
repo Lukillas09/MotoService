@@ -8,6 +8,7 @@ from apps.mantenimientos.models import TipoMantenimiento
 from apps.motos.models import Moto
 
 from .models import Servicio
+from .services import kilometraje_menor_sin_confirmar
 
 
 class MotoServicioChoiceField(forms.ModelChoiceField):
@@ -112,19 +113,11 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
     def clean(self):
         datos = super().clean()
         moto = self.instance.moto if self.instance.pk else datos.get("moto")
-        kilometraje = datos.get("kilometraje")
-        confirmado = datos.get("confirmar_kilometraje_menor")
-
-        kilometraje_cambio = not self.instance.pk or (
-            kilometraje != self.instance.kilometraje
-        )
-        if (
-            moto
-            and kilometraje is not None
-            and moto.kilometraje_actual is not None
-            and kilometraje < moto.kilometraje_actual
-            and kilometraje_cambio
-            and not confirmado
+        if kilometraje_menor_sin_confirmar(
+            self.instance,
+            moto,
+            datos.get("kilometraje"),
+            datos.get("confirmar_kilometraje_menor"),
         ):
             self.add_error(
                 "confirmar_kilometraje_menor",
