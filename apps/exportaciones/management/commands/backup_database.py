@@ -57,6 +57,6 @@ class Command(BaseCommand):
         self.stdout.write(f"SHA-256: {resultado.sha256}")
         self.stdout.write(f"Checksum: {resultado.checksum_archivo}")
         self.stdout.write(
-            "Al restaurar en una base nueva, ejecutá antes en ella: "
+            "Al restaurar en una base nueva, ejecutá después en ella: "
             "CREATE EXTENSION IF NOT EXISTS unaccent;  (el dump no incluye extensiones)."
         )
