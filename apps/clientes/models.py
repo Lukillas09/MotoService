@@ -69,6 +69,12 @@ class Cliente(models.Model):
         ordering = ("apellido", "nombre", "pk")
         verbose_name = "cliente"
         verbose_name_plural = "clientes"
+        constraints = (
+            models.CheckConstraint(
+                condition=~Q(nombre=""),
+                name="cliente_nombre_no_vacio",
+            ),
+        )
 
     @property
     def nombre_completo(self):

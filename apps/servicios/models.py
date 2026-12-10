@@ -134,6 +134,12 @@ class Servicio(models.Model):
                 condition=Q(precio_total__isnull=True) | Q(precio_total__gte=0),
                 name="servicio_precio_total_no_negativo",
             ),
+            # Valores literales: Meta no ve ``Estado``. Un estado nuevo exige
+            # actualizar esta restricción (lo vigila RestriccionesDeLaBaseTests).
+            models.CheckConstraint(
+                condition=Q(estado__in=("ABIERTO", "FINALIZADO", "CANCELADO")),
+                name="servicio_estado_valido",
+            ),
         )
 
     def clean(self):
