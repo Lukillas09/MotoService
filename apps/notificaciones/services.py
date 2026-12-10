@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.clientes.models import Cliente
 from apps.core.contacto import normalizar_numero_whatsapp
+from apps.core.numeros import formatear_miles
 from apps.mantenimientos.models import TipoMantenimiento
 from apps.mantenimientos.services import (
     EstadoMantenimiento,
@@ -107,10 +108,6 @@ class EstadoMotoConSeguimiento:
         return self.estado_tecnico.estado
 
 
-def _formatear_km(valor):
-    return f"{int(valor):,}".replace(",", ".")
-
-
 def construir_mensaje_whatsapp(alerta_tecnica, *, taller_nombre=None):
     cliente = alerta_tecnica.moto.cliente
     moto = alerta_tecnica.moto
@@ -152,7 +149,7 @@ def construir_mensaje_whatsapp(alerta_tecnica, *, taller_nombre=None):
     if alerta_tecnica.proximo_km is not None:
         referencias.append(
             "Referencia de mantenimiento: "
-            f"{_formatear_km(alerta_tecnica.proximo_km)} km."
+            f"{formatear_miles(alerta_tecnica.proximo_km)} km."
         )
     if referencias:
         lineas.extend(("", *referencias))

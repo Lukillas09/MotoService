@@ -3,6 +3,7 @@ from django.db.models import Q
 from django.urls import reverse
 
 from apps.core.forms import BootstrapFormMixin
+from apps.core.numeros import formatear_miles
 from apps.mantenimientos.models import TipoMantenimiento
 from apps.motos.models import Moto
 
@@ -129,8 +130,8 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
                 "confirmar_kilometraje_menor",
                 (
                     "Confirmá el kilometraje menor para guardar este servicio. "
-                    f"El último registrado es {moto.kilometraje_actual:,} km."
-                ).replace(",", "."),
+                    f"El último registrado es {formatear_miles(moto.kilometraje_actual)} km."
+                ),
             )
         return datos
 
