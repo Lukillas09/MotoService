@@ -12,6 +12,7 @@ from apps.clientes.models import (
     normalizar_espacios,
     normalizar_telefono_busqueda,
 )
+from apps.core.busqueda import texto_contiene
 
 
 def normalizar_patente(valor):
@@ -45,10 +46,10 @@ class MotoQuerySet(models.QuerySet):
         filtros = Q()
         for parte in termino.split():
             filtro_parte = (
-                Q(marca__icontains=parte)
-                | Q(modelo__icontains=parte)
-                | Q(cliente__nombre__icontains=parte)
-                | Q(cliente__apellido__icontains=parte)
+                texto_contiene("marca", parte)
+                | texto_contiene("modelo", parte)
+                | texto_contiene("cliente__nombre", parte)
+                | texto_contiene("cliente__apellido", parte)
                 | Q(cliente__telefono__icontains=parte)
             )
             patente = normalizar_patente(parte)

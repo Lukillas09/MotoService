@@ -156,6 +156,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Aporta el lookup unaccent (búsqueda sin tildes en PostgreSQL); no usa modelos.
+    "django.contrib.postgres",
     "apps.core",
     "apps.clientes",
     "apps.motos",

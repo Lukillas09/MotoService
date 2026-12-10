@@ -12,6 +12,7 @@ from apps.clientes.models import (
     expresion_telefono_normalizado,
     normalizar_telefono_busqueda,
 )
+from apps.core.busqueda import texto_contiene
 from apps.motos.models import Moto, normalizar_patente
 from apps.motos.services import (
     PropietarioMotoCambioDuranteBloqueo,
@@ -44,16 +45,16 @@ class ServicioQuerySet(models.QuerySet):
         filtros = Q()
         for parte in termino.split():
             filtro_parte = (
-                Q(moto__marca__icontains=parte)
-                | Q(moto__modelo__icontains=parte)
-                | Q(cliente__nombre__icontains=parte)
-                | Q(cliente__apellido__icontains=parte)
+                texto_contiene("moto__marca", parte)
+                | texto_contiene("moto__modelo", parte)
+                | texto_contiene("cliente__nombre", parte)
+                | texto_contiene("cliente__apellido", parte)
                 | Q(cliente__telefono__icontains=parte)
-                | Q(
-                    mantenimientos_realizados__tipo_mantenimiento__nombre__icontains=parte
+                | texto_contiene(
+                    "mantenimientos_realizados__tipo_mantenimiento__nombre", parte
                 )
-                | Q(trabajos_adicionales__icontains=parte)
-                | Q(observaciones__icontains=parte)
+                | texto_contiene("trabajos_adicionales", parte)
+                | texto_contiene("observaciones", parte)
             )
             patente = normalizar_patente(parte)
             if patente:
