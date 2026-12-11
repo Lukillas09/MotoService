@@ -12,7 +12,7 @@ Cliente → Moto → Servicio → Mantenimiento → Alerta → Contacto
 
 ## Versión
 
-Versión actual: **v1.0.2**.
+Versión actual: **v1.1.0**.
 
 `config/version.py` es la fuente de verdad de la versión de la aplicación. Los tags Git y releases deben coincidir con el valor definido en ese archivo, usando el prefijo `v`.
 
@@ -333,6 +333,10 @@ No se ejecuta desde el navegador ni en Render: se corre desde una PC controlada 
 
 ## Licencia
 
-MotoService es software propietario. Todos los derechos reservados.
+MotoService™ es software propietario. © 2026 Lucas Martínez. Todos los derechos reservados.
 
-Consultá el archivo LICENSE para conocer las condiciones de uso.
+Los derechos sobre el código, el diseño de interfaz y de experiencia de uso, la estructura de datos, la documentación y el nombre y el logo pertenecen al titular. Que el repositorio sea público no concede ninguna licencia de uso, copia ni distribución.
+
+- [`LICENSE`](LICENSE): condiciones completas.
+- [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): componentes de terceros y sus licencias.
+- [`docs/licencia-cliente.md`](docs/licencia-cliente.md): plantilla de acuerdo de uso para un taller.

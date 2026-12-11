@@ -60,7 +60,7 @@ Bootstrap y HTMX se sirven desde `static/vendor/`, no desde un CDN. Así ningún
 | `vendor/bootstrap/bootstrap.bundle.min.js` | 5.3.3 | `cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js` | `sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz` | MIT |
 | `vendor/htmx/htmx.min.js` | 1.9.12 | `unpkg.com/htmx.org@1.9.12/dist/htmx.min.js` | `sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2` | 0BSD |
 
-Cada librería lleva su `LICENSE` en su carpeta. Los hashes coinciden con el SRI que publican los proyectos (Bootstrap: `hugo.yml` del tag `v5.3.3`; HTMX: la documentación de la versión 1.x) y los archivos son idénticos, byte a byte, a los del paquete publicado en npm.
+Cada librería lleva su `LICENSE` en su carpeta, y el inventario completo de terceros (incluidas las dependencias de Python) está en [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). Los hashes coinciden con el SRI que publican los proyectos (Bootstrap: `hugo.yml` del tag `v5.3.3`; HTMX: la documentación de la versión 1.x) y los archivos son idénticos, byte a byte, a los del paquete publicado en npm.
 
 A los dos archivos de Bootstrap se les quitó **únicamente la última línea** (`sourceMappingURL`): con `ManifestStaticFilesStorage`, Django exige que exista el `.map` que un archivo cite y `collectstatic` falla si falta.
 

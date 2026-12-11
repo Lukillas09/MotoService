@@ -15,5 +15,6 @@
     {% if anterior %}<a class="btn btn-outline-primary" href="{% url 'core:guia_tema' anterior.slug %}">{% include "shared/icon.html" with name="chevron-left" %} Anterior: {{ anterior.titulo }}</a>{% endif %}
     {% if siguiente %}<a class="btn btn-outline-primary ms-auto" href="{% url 'core:guia_tema' siguiente.slug %}">Siguiente: {{ siguiente.titulo }} {% include "shared/icon.html" with name="chevron-right" %}</a>{% endif %}
   </nav>
+  {% include "shared/aviso_derechos.html" %}
 </article>
 {% endblock %}
