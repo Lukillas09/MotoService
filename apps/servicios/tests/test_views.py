@@ -83,6 +83,7 @@ class ServicioViewTests(TestCase):
             ("get", reverse("servicios:update", args=(servicio.pk,)), {}),
             ("post", reverse("servicios:cancel", args=(servicio.pk,)), {}),
             ("get", reverse("servicios:moto_context"), {"moto": self.moto.pk}),
+            ("get", reverse("servicios:buscar_motos"), {"q": "honda"}),
         )
 
         for metodo, url, datos in solicitudes:
