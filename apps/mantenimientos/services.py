@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import Enum
 
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 from django.utils import timezone
 
 from apps.motos.models import Moto
@@ -179,6 +181,11 @@ def obtener_ultimos_mantenimientos(motos, tipos_mantenimiento, *, hoy=None):
     if not motos_ids or not tipos_ids:
         return {}
 
+    # La base devuelve una sola fila por (moto, tipo): la más reciente, con
+    # desempate estable por servicio y por id. Antes se traía todo el historial y
+    # se descartaba en Python, así que el costo crecía con los años de servicios.
+    # Sólo se cargan servicio y tipo: es lo único que leen el cálculo y el
+    # seguimiento (moto y cliente llegan por separado).
     realizados = (
         MantenimientoRealizado.objects.filter(
             servicio__moto_id__in=motos_ids,
@@ -186,26 +193,25 @@ def obtener_ultimos_mantenimientos(motos, tipos_mantenimiento, *, hoy=None):
             servicio__estado=Servicio.Estado.FINALIZADO,
             servicio__fecha__lte=hoy,
         )
-        .select_related(
-            "servicio",
-            "servicio__moto",
-            "servicio__cliente",
-            "tipo_mantenimiento",
+        .annotate(
+            posicion=Window(
+                RowNumber(),
+                partition_by=[F("servicio__moto_id"), F("tipo_mantenimiento_id")],
+                order_by=[
+                    F("servicio__fecha").desc(),
+                    F("servicio_id").desc(),
+                    F("pk").desc(),
+                ],
+            )
         )
-        .order_by(
-            "servicio__moto_id",
-            "tipo_mantenimiento_id",
-            "-servicio__fecha",
-            "-servicio_id",
-            "-pk",
-        )
+        .filter(posicion=1)
+        .select_related("servicio", "tipo_mantenimiento")
     )
 
-    ultimos = {}
-    for realizado in realizados:
-        clave = (realizado.servicio.moto_id, realizado.tipo_mantenimiento_id)
-        ultimos.setdefault(clave, realizado)
-    return ultimos
+    return {
+        (realizado.servicio.moto_id, realizado.tipo_mantenimiento_id): realizado
+        for realizado in realizados
+    }
 
 
 def construir_estados(motos, tipos_mantenimiento, *, hoy=None):
