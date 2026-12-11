@@ -30,7 +30,10 @@ TEMAS = (
         "titulo": "Servicios",
         "descripcion": "Registrá trabajos, kilómetros y mantenimientos realizados.",
         "icono": "service-gear",
-        "keywords": "service nuevo abierto finalizado cancelado precio aceite historial",
+        "keywords": (
+            "service nuevo abierto finalizado cancelado precio aceite historial "
+            "buscar moto patente cliente sugerencias"
+        ),
     },
     {
         "slug": "mantenimientos",
@@ -111,7 +114,7 @@ CAPTURAS = {
     ),
     "servicios": (
         "05-servicio-nuevo.webp",
-        "Formulario Nuevo servicio con fecha, estado y kilometraje de ejemplo.",
+        "Formulario Nuevo servicio con el buscador de moto mostrando sugerencias por patente y cliente.",
     ),
     "mantenimientos": (
         "06-mantenimientos.webp",

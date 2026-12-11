@@ -12,7 +12,7 @@ Cliente → Moto → Servicio → Mantenimiento → Alerta → Contacto
 
 ## Versión
 
-Versión actual: **v1.1.0**.
+Versión actual: **v1.2.0**.
 
 `config/version.py` es la fuente de verdad de la versión de la aplicación. Los tags Git y releases deben coincidir con el valor definido en ese archivo, usando el prefijo `v`.
 
@@ -34,6 +34,7 @@ Versión actual: **v1.1.0**.
 - alta, edición, búsqueda y archivado/restauración de clientes y motos;
 - búsqueda global por cliente, teléfono, patente, marca y modelo;
 - servicios con fecha, estado, kilometraje, trabajos, precio y observaciones;
+- buscador de moto en Nuevo servicio con sugerencias (combobox): por patente con o sin guion, por cliente, marca, modelo o teléfono, hasta 8 resultados agrupados por cliente, con teclado (↑/↓, Enter, Esc), accesible con lector de pantalla y con alternativa sin JavaScript (`/servicios/buscar-motos/`);
 - historial completo por moto y conservación del propietario histórico;
 - catálogo de mantenimientos con intervalos configurables por meses y kilómetros;
 - cálculo centralizado de próximos mantenimientos y vencimientos;
@@ -98,6 +99,7 @@ Rutas principales:
 - `http://127.0.0.1:8000/clientes/`
 - `http://127.0.0.1:8000/motos/`
 - `http://127.0.0.1:8000/servicios/`
+- `http://127.0.0.1:8000/servicios/buscar-motos/` (buscador de moto de Nuevo servicio; también funciona sin JavaScript)
 - `http://127.0.0.1:8000/mantenimientos/`
 - `http://127.0.0.1:8000/mantenimientos/configuracion/` (solo Propietario)
 - `http://127.0.0.1:8000/exportaciones/` (solo Propietario)
