@@ -18,6 +18,7 @@
 </dl>
 {% include "guia/_screenshot.html" with captura=capturas.mantenimientos %}
 <h2 id="reglas">Configurar una regla</h2>
+{% if es_propietario_actual %}
 <ol class="guide-steps">
   {% include "guia/_step.html" with numero=1 titulo="Entrá en Mantenimientos" texto="Tocá Configurar reglas para abrir Reglas de mantenimiento." %}
   {% include "guia/_step.html" with numero=2 titulo="Tocá Editar en el mantenimiento" texto="Si necesitás otro trabajo, podés agregarlo con Nuevo tipo." %}
@@ -27,7 +28,10 @@
   {% include "guia/_step.html" with numero=6 titulo="Tocá Guardar configuración" texto="Si estás creando un tipo nuevo, el botón se llama Crear mantenimiento." %}
 </ol>
 {% include "guia/_screenshot.html" with captura=capturas.configuracion %}
+{% else %}
+<p>Solo el Propietario puede crear, editar o desactivar las reglas de mantenimiento. Si necesitás cambiar un intervalo o agregar un trabajo nuevo, pedíselo.</p>
+{% endif %}
 <h2 id="sin-alerta">Si no aparece una alerta</h2>
 <p>Revisá que el cliente y la moto estén activos, que la regla participe en alertas y que exista un servicio Finalizado con ese mantenimiento y fecha no futura. Comprobá también el kilometraje y los filtros del listado.</p>
 <p>La lista de alertas reúne estados Próximo y Vencido. Para consultar también los otros estados, abrí la ficha de la moto. Si una alerta está pospuesta o tiene un turno futuro, buscala con el filtro de seguimiento <strong>Todos</strong>.</p>
-<a class="btn btn-primary" href="{% url 'mantenimientos:configuracion' %}">Ir a Configurar reglas</a>
+{% if es_propietario_actual %}<a class="btn btn-primary" href="{% url 'mantenimientos:configuracion' %}">Ir a Configurar reglas</a>{% endif %}

@@ -99,7 +99,7 @@ Rutas principales:
 - `http://127.0.0.1:8000/motos/`
 - `http://127.0.0.1:8000/servicios/`
 - `http://127.0.0.1:8000/mantenimientos/`
-- `http://127.0.0.1:8000/mantenimientos/configuracion/`
+- `http://127.0.0.1:8000/mantenimientos/configuracion/` (solo Propietario)
 - `http://127.0.0.1:8000/exportaciones/` (solo Propietario)
 - `http://127.0.0.1:8000/guia/`
 - `http://127.0.0.1:8000/cuenta/`

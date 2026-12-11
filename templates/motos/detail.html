@@ -65,7 +65,7 @@
     <div class="card-body p-4">
       <div class="section-heading">
         <div class="d-flex align-items-center gap-2"><span class="section-icon">{% include "shared/icon.html" with name="wrench" %}</span><div><h2 id="estado-mantenimientos" class="h5">Estado de mantenimientos</h2><p>Estado técnico y seguimiento humano se muestran por separado.</p></div></div>
-        <a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'mantenimientos:configuracion' %}">Configurar reglas</a>
+        {% if es_propietario_actual %}<a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'mantenimientos:configuracion' %}">Configurar reglas</a>{% endif %}
       </div>
 
       {% if estados_mantenimiento %}
@@ -105,8 +105,12 @@
           <div class="card-body p-4 text-center">
             <span class="empty-state-icon">{% include "shared/icon.html" with name="settings" %}</span>
             <h2 class="h5 fw-bold mt-3">No hay reglas de mantenimiento activas.</h2>
-            <p class="text-secondary mb-3">Configurá intervalos para ver el estado de esta moto.</p>
-            <a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">Configurar mantenimientos</a>
+            {% if es_propietario_actual %}
+              <p class="text-secondary mb-3">Configurá intervalos para ver el estado de esta moto.</p>
+              <a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">Configurar mantenimientos</a>
+            {% else %}
+              <p class="text-secondary mb-0">Pedile al Propietario que configure las reglas para ver el estado de esta moto.</p>
+            {% endif %}
           </div>
         </div>
       {% endif %}
