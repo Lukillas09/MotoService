@@ -11,10 +11,11 @@ from unittest import skipUnless
 from unittest.mock import patch
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 from django.urls import reverse
 
-from config.settings.base import env_bool
+from config.settings.base import env_bool, env_strict_bool
 
 
 class DevelopmentStaticFilesTests(SimpleTestCase):
@@ -30,6 +31,29 @@ class DevelopmentStaticFilesTests(SimpleTestCase):
             with self.subTest(value=value, default=default):
                 with patch.dict(os.environ, {"TEST_BOOLEAN_SETTING": value}):
                     self.assertEqual(env_bool("TEST_BOOLEAN_SETTING", default), expected)
+
+    def test_booleano_estricto_rechaza_valores_irreconocibles(self):
+        for value, default, expected in (
+            (" True ", False, True),
+            ("on", False, True),
+            ("off", True, False),
+            ("0", True, False),
+            ("", True, True),
+            ("   ", False, False),
+        ):
+            with self.subTest(value=value):
+                with patch.dict(os.environ, {"TEST_BOOLEAN_SETTING": value}):
+                    self.assertEqual(env_strict_bool("TEST_BOOLEAN_SETTING", default), expected)
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("TEST_BOOLEAN_SETTING", None)
+            self.assertTrue(env_strict_bool("TEST_BOOLEAN_SETTING", True))
+        for value in ("ture", "si", "2"):
+            with self.subTest(value=value):
+                with patch.dict(os.environ, {"TEST_BOOLEAN_SETTING": value}):
+                    with self.assertRaisesMessage(
+                        ImproperlyConfigured, "TEST_BOOLEAN_SETTING must be a boolean"
+                    ):
+                        env_strict_bool("TEST_BOOLEAN_SETTING")
 
     def test_desarrollo_siempre_admite_hosts_locales(self):
         environment = os.environ.copy()
@@ -396,6 +420,9 @@ print(json.dumps({
     'conn_max_age': settings.DATABASES['default']['CONN_MAX_AGE'],
     'conn_health_checks': settings.DATABASES['default']['CONN_HEALTH_CHECKS'],
     'client_ip_header': settings.AUTH_RATE_LIMIT_CLIENT_IP_HEADER,
+    'hsts_seconds': settings.SECURE_HSTS_SECONDS,
+    'hsts_subdomains': settings.SECURE_HSTS_INCLUDE_SUBDOMAINS,
+    'hsts_preload': settings.SECURE_HSTS_PRELOAD,
 }))
 """,
             ],
@@ -474,6 +501,98 @@ print(json.dumps({
         )
 
         self.assertEqual(int(produccion["connect_timeout"]), 3)
+
+
+    URL_BASE = "postgresql://test:test@localhost:5432/test"
+
+    def arrancar_produccion(self, **extra):
+        return subprocess.run(
+            [sys.executable, "-c", "import django; django.setup()"],
+            cwd=Path(settings.BASE_DIR),
+            env=self.entorno_produccion(self.URL_BASE, **extra),
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+
+    def avisos_de_despliegue(self, **extra):
+        # Como el CI: con una SECRET_KEY larga, para que no aparezca W009.
+        extra.setdefault("SECRET_KEY", "check-deploy-only-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz")
+        resultado = subprocess.run(
+            [sys.executable, "manage.py", "check", "--deploy"],
+            cwd=Path(settings.BASE_DIR),
+            env=self.entorno_produccion(self.URL_BASE, **extra),
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+        return resultado.stdout + resultado.stderr
+
+    def test_hsts_viene_apagado_por_defecto(self):
+        produccion = self.probe_production_settings(self.URL_BASE)
+
+        self.assertEqual(produccion["hsts_seconds"], 0)
+        self.assertFalse(produccion["hsts_subdomains"])
+        self.assertFalse(produccion["hsts_preload"])
+
+    def test_hsts_se_configura_desde_el_entorno(self):
+        produccion = self.probe_production_settings(
+            self.URL_BASE,
+            SECURE_HSTS_SECONDS="3600",
+            SECURE_HSTS_INCLUDE_SUBDOMAINS="true",
+            SECURE_HSTS_PRELOAD="1",
+        )
+
+        self.assertEqual(produccion["hsts_seconds"], 3600)
+        self.assertTrue(produccion["hsts_subdomains"])
+        self.assertTrue(produccion["hsts_preload"])
+
+    def test_hsts_vacio_equivale_a_no_configurado(self):
+        # Render crea las variables sync:false vacías hasta que se completan.
+        produccion = self.probe_production_settings(
+            self.URL_BASE,
+            SECURE_HSTS_SECONDS="",
+            SECURE_HSTS_INCLUDE_SUBDOMAINS="",
+            SECURE_HSTS_PRELOAD="",
+        )
+
+        self.assertEqual(produccion["hsts_seconds"], 0)
+
+    def test_hsts_rechaza_valores_invalidos(self):
+        for variable, valor, mensaje in (
+            ("SECURE_HSTS_SECONDS", "una hora", "SECURE_HSTS_SECONDS must be an integer"),
+            ("SECURE_HSTS_SECONDS", "-1", "SECURE_HSTS_SECONDS must be zero or greater"),
+            ("SECURE_HSTS_INCLUDE_SUBDOMAINS", "ture", "must be a boolean"),
+            ("SECURE_HSTS_PRELOAD", "2", "must be a boolean"),
+        ):
+            with self.subTest(variable=variable, valor=valor):
+                resultado = self.arrancar_produccion(**{variable: valor})
+
+                self.assertNotEqual(resultado.returncode, 0)
+                self.assertIn(mensaje, resultado.stderr)
+
+    def test_check_deploy_solo_avisa_de_hsts_si_esta_apagado(self):
+        avisos = self.avisos_de_despliegue()
+
+        self.assertIn("security.W004", avisos)
+        self.assertEqual(avisos.count("(security."), 1)
+
+    def test_check_deploy_sin_avisos_con_hsts_completo(self):
+        # Con SECURE_HSTS_SECONDS solo, Django sigue pidiendo W005 (subdominios)
+        # y W021 (preload): son directivas del mismo encabezado.
+        solo_segundos = self.avisos_de_despliegue(SECURE_HSTS_SECONDS="3600")
+        completo = self.avisos_de_despliegue(
+            SECURE_HSTS_SECONDS="3600",
+            SECURE_HSTS_INCLUDE_SUBDOMAINS="true",
+            SECURE_HSTS_PRELOAD="true",
+        )
+
+        self.assertNotIn("security.W004", solo_segundos)
+        self.assertIn("security.W005", solo_segundos)
+        self.assertIn("security.W021", solo_segundos)
+        self.assertIn("no issues", completo)
 
 
 class GunicornConfigTests(SimpleTestCase):

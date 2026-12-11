@@ -84,3 +84,12 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+# HSTS: apagado por defecto. Una vez que el dominio definitivo sirva todo por
+# HTTPS, subirlo de a poco (3600, luego 86400 y recién después 31536000): un
+# navegador que lo recibió no vuelve a HTTP hasta que venza. Ver README.
+SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0)  # noqa: F405
+if SECURE_HSTS_SECONDS < 0:
+    raise ImproperlyConfigured("SECURE_HSTS_SECONDS must be zero or greater.")  # noqa: F405
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_strict_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)  # noqa: F405
+SECURE_HSTS_PRELOAD = env_strict_bool("SECURE_HSTS_PRELOAD", False)  # noqa: F405

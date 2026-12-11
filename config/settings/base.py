@@ -24,6 +24,22 @@ def env_bool(name, default=False):
     return default
 
 
+def env_strict_bool(name, default=False):
+    """Como env_bool, pero un valor irreconocible es un error y no el default.
+
+    Para opciones donde un typo silencioso deja algo apagado sin que se note.
+    """
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    value = value.strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    raise ImproperlyConfigured(f"{name} must be a boolean (true/false).")
+
+
 def env_list(name, default=""):
     value = os.getenv(name, default)
     return [item.strip() for item in value.split(",") if item.strip()]
