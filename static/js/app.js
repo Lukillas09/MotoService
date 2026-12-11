@@ -223,6 +223,163 @@ document.querySelectorAll("[data-revelar-si-menor]").forEach((aviso) => {
   actualizar();
 });
 
+// Nuevo servicio: buscador de moto con sugerencias (combobox). Sin JavaScript el campo
+// envía un GET a la página de búsqueda y cada opción es un enlace que recarga el formulario.
+document.querySelectorAll("[data-moto-buscador]").forEach((buscador) => {
+  const moto = buscador.querySelector('input[name="moto"]');
+  const entrada = buscador.querySelector("#moto-buscar");
+  const popup = buscador.querySelector("#moto-sugerencias");
+  const estado = buscador.querySelector("#moto-buscador-estado");
+  const elegida = buscador.querySelector("[data-moto-elegida]");
+  const resumen = buscador.querySelector("[data-moto-resumen]");
+  const campo = buscador.querySelector("[data-moto-campo]");
+  const cambiar = buscador.querySelector("[data-moto-cambiar]");
+  if (!moto || !entrada || !popup || !estado || !elegida || !resumen || !campo || !cambiar) return;
+
+  let activa = -1;
+  // Se decide por el DOM: tras un POST con error el campo oculto conserva un valor crudo inválido.
+  const hayElegida = () => !elegida.hidden;
+  const opciones = () => popup.querySelectorAll('[role="option"]');
+
+  const limpiarActiva = () => {
+    opciones().forEach((opcion) => opcion.setAttribute("aria-selected", "false"));
+    entrada.removeAttribute("aria-activedescendant");
+    activa = -1;
+  };
+
+  const activar = (indice) => {
+    const lista = opciones();
+    lista.forEach((opcion, i) => opcion.setAttribute("aria-selected", String(i === indice)));
+    activa = indice;
+    entrada.setAttribute("aria-activedescendant", lista[indice].id);
+    lista[indice].scrollIntoView({ block: "nearest" });
+  };
+
+  // Con solo avisos ("sin resultados") la lista se muestra pero no hay nada para recorrer.
+  const abrir = () => {
+    if (!popup.childElementCount) return;
+    popup.hidden = false;
+    entrada.setAttribute("aria-expanded", String(opciones().length > 0));
+  };
+
+  const cerrar = () => {
+    popup.hidden = true;
+    entrada.setAttribute("aria-expanded", "false");
+    limpiarActiva();
+  };
+
+  // Circular: pasado el último vuelve al primero.
+  const mover = (paso) => {
+    const total = opciones().length;
+    if (!total) return;
+    if (popup.hidden) abrir();
+    activar(activa < 0 ? (paso > 0 ? 0 : total - 1) : (activa + paso + total) % total);
+  };
+
+  const elegir = (opcion) => {
+    // Corta una búsqueda en vuelo: su respuesta ya no tiene dónde mostrarse.
+    window.htmx?.trigger(entrada, "htmx:abort");
+    moto.value = opcion.dataset.motoId;
+    // Un campo oculto no dispara "change" solo: esto activa el hx-get que carga #moto-contexto.
+    moto.dispatchEvent(new Event("change", { bubbles: true }));
+    resumen.replaceChildren(opcion.querySelector(".moto-resumen").cloneNode(true));
+    elegida.hidden = false;
+    // El foco pasa a "Cambiar" antes de ocultar el campo, así no cae al <body>.
+    cambiar.focus();
+    campo.hidden = true;
+    cerrar();
+    popup.innerHTML = "";
+    entrada.value = "";
+    estado.textContent = `Moto elegida: ${resumen.textContent.replace(/\s+/g, " ").trim()}`;
+    buscador.querySelector("#moto-error")?.remove();
+    entrada.removeAttribute("aria-invalid");
+    entrada.setAttribute("aria-describedby", "moto-ayuda");
+  };
+
+  document.body.addEventListener("htmx:afterSwap", (event) => {
+    if (event.target !== popup) return;
+    // Si el foco ya salió del buscador, la respuesta tardía no debe reabrir la lista.
+    if (!hayElegida() && popup.childElementCount && buscador.contains(document.activeElement)) {
+      limpiarActiva();
+      abrir();
+    } else {
+      cerrar();
+    }
+  });
+
+  // Con una moto ya elegida, ni se envía ni se muestra una búsqueda tardía. Sin
+  // stopPropagation la barra de carga global ya estaría prendida y nunca se apagaría.
+  entrada.addEventListener("htmx:beforeRequest", (event) => {
+    if (!hayElegida()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+
+  document.body.addEventListener("htmx:beforeSwap", (event) => {
+    if (event.detail.target === popup && hayElegida()) event.detail.shouldSwap = false;
+  });
+
+  entrada.addEventListener("input", () => {
+    if (entrada.value.trim().length >= 2) return;
+    cerrar();
+    popup.innerHTML = "";
+  });
+
+  entrada.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      mover(event.key === "ArrowDown" ? 1 : -1);
+    } else if (event.key === "Enter") {
+      // Siempre: el campo pertenece al formulario GET de la página sin JavaScript.
+      event.preventDefault();
+      const opcion = opciones()[activa];
+      if (opcion) elegir(opcion);
+    } else if (event.key === "Escape") {
+      if (popup.hidden) return;
+      // En type=search, Chromium borra el texto con Esc.
+      event.preventDefault();
+      event.stopPropagation();
+      cerrar();
+    } else if (event.key === "Tab") {
+      cerrar();
+    }
+  });
+
+  // Sin esto el campo pierde el foco al apretar y el focusout cierra la lista antes del clic.
+  popup.addEventListener("mousedown", (event) => event.preventDefault());
+  popup.addEventListener("click", (event) => {
+    const opcion = event.target.closest('[role="option"]');
+    if (!opcion) return;
+    event.preventDefault();
+    elegir(opcion);
+  });
+
+  buscador.addEventListener("focusout", (event) => {
+    if (!buscador.contains(event.relatedTarget)) cerrar();
+  });
+
+  cambiar.addEventListener("click", (event) => {
+    event.preventDefault();
+    moto.value = "";
+    // El endpoint devuelve vacío para un id vacío: limpia #moto-contexto y el aviso de km.
+    moto.dispatchEvent(new Event("change", { bubbles: true }));
+    resumen.replaceChildren();
+    campo.hidden = false;
+    entrada.value = "";
+    popup.innerHTML = "";
+    cerrar();
+    estado.textContent = "Moto quitada. Buscá otra.";
+    entrada.focus();
+    elegida.hidden = true;
+  });
+
+  // En el celular, el teclado virtual no debe tapar la lista de sugerencias.
+  entrada.addEventListener("focus", () => {
+    if (window.matchMedia("(max-width: 767.98px)").matches) entrada.scrollIntoView({ block: "start" });
+  });
+});
+
 document.body.addEventListener("htmx:beforeRequest", () => {
   loadingBar?.classList.add("is-visible");
 });

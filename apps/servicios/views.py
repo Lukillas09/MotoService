@@ -10,7 +10,7 @@ from apps.motos.models import Moto
 
 from .forms import ServicioFiltroForm, ServicioForm
 from .models import Servicio
-from .services import guardar_servicio_y_mantenimientos
+from .services import buscar_motos_para_servicio, guardar_servicio_y_mantenimientos
 
 
 def _moto_inicial(moto_id):
@@ -180,3 +180,19 @@ def moto_context(request):
         cliente__activo=True,
     )
     return render(request, "servicios/partials/moto_contexto.html", {"moto": moto})
+
+
+@login_required
+@require_GET
+def buscar_motos(request):
+    termino = request.GET.get("q", "")
+    es_htmx = request.headers.get("HX-Request") == "true"
+    contexto = {
+        "resultado": buscar_motos_para_servicio(termino),
+        "termino": termino,
+        "htmx": es_htmx,
+        "combobox": es_htmx,
+    }
+    if es_htmx:
+        return render(request, "servicios/partials/sugerencias_moto.html", contexto)
+    return render(request, "servicios/buscar_motos.html", contexto)

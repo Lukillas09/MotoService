@@ -3,7 +3,7 @@ import re
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
-from django.db.models import F, Q
+from django.db.models import Case, F, IntegerField, Q, When
 from django.utils import timezone
 
 from apps.clientes.models import (
@@ -65,6 +65,23 @@ class MotoQuerySet(models.QuerySet):
             filtros &= filtro_parte
 
         return queryset.filter(filtros)
+
+    def ordenar_para_sugerencias(self, termino):
+        """Primero las coincidencias por patente; después por cliente.
+
+        El ``cliente_id`` evita mezclar a dos clientes con el mismo nombre.
+        """
+        orden = ["cliente__apellido", "cliente__nombre", "cliente_id", "patente", "pk"]
+        patente = normalizar_patente(termino)
+        if patente is None:
+            return self.order_by(*orden)
+        return self.annotate(
+            rango_patente=Case(
+                When(patente__icontains=patente, then=0),
+                default=1,
+                output_field=IntegerField(),
+            )
+        ).order_by("rango_patente", *orden)
 
 
 class Moto(models.Model):

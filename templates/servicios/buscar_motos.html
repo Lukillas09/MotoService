@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Elegí la moto | MotoService{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <a class="back-link mb-3" href="{% url 'servicios:create' %}">{% include "shared/icon.html" with name="chevron-left" %} Volver</a>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Elegí la moto</h1>
+      <p class="page-subtitle">Buscá por patente, moto o cliente para registrar el servicio.</p>
+    </div>
+  </header>
+
+  <form method="get" action="{% url 'servicios:buscar_motos' %}" role="search" class="mb-4">
+    <label class="form-label" for="buscar-moto-q">Buscá por patente o cliente</label>
+    <div class="input-group">
+      <input class="form-control" type="search" name="q" id="buscar-moto-q" value="{{ termino }}" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Buscar</button>
+    </div>
+  </form>
+
+  {% include "servicios/partials/sugerencias_moto.html" with combobox=False %}
+  {% if resultado is None and termino %}<p class="text-secondary">Escribí al menos 2 caracteres.</p>{% endif %}
+</div>
+{% endblock %}

@@ -479,6 +479,13 @@
   .login-form-panel {
     padding: 1.5rem;
   }
+
+  /* Buscador de moto: la lista queda en el flujo de la página para que el teclado no la tape. */
+  .moto-sugerencias {
+    position: static;
+    margin-top: 0.5rem;
+    box-shadow: none;
+  }
 }
 
 @media (max-width: 575.98px) {
