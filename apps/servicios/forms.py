@@ -141,7 +141,7 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
         ):
             self.add_error(
                 "trabajos_adicionales",
-                "Contá qué trabajo hiciste en «Otros trabajos realizados».",
+                "Contá qué trabajo hiciste en «Otros trabajos realizados» o desmarcá «Otro».",
             )
         moto = self.instance.moto if self.instance.pk else datos.get("moto")
         if kilometraje_menor_sin_confirmar(

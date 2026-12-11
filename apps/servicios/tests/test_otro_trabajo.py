@@ -11,7 +11,9 @@ from apps.motos.models import Moto
 from apps.servicios.forms import ServicioForm
 from apps.servicios.models import Servicio
 
-MENSAJE_OTRO_SIN_TEXTO = "Contá qué trabajo hiciste en «Otros trabajos realizados»."
+MENSAJE_OTRO_SIN_TEXTO = (
+    "Contá qué trabajo hiciste en «Otros trabajos realizados» o desmarcá «Otro»."
+)
 TEXTO = "Reparación del arranque eléctrico"
 
 
