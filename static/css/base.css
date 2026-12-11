@@ -661,6 +661,14 @@ time,
   white-space: nowrap;
 }
 
+.aviso-derechos {
+  margin: 2rem 0 0;
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .public-content {
   display: grid;
   width: 100%;

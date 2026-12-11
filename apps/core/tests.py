@@ -36,7 +36,7 @@ def css_completo():
 
 class VersionConfigurationTests(SimpleTestCase):
     def test_app_version_oficial(self):
-        self.assertEqual(APP_VERSION, "1.0.2")
+        self.assertEqual(APP_VERSION, "1.1.0")
 
     def test_context_processor_expone_version(self):
         request = RequestFactory().get("/")
@@ -58,21 +58,58 @@ class VersionRenderingTests(TestCase):
         response = self.client.get(reverse("core:dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.0.2", count=1)
+        self.assertContains(response, "MotoService · v1.1.0", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(
             response,
-            'aria-label="Versión de MotoService 1.0.2"',
+            'aria-label="Versión de MotoService 1.1.0"',
         )
 
     def test_login_publico_muestra_version(self):
         response = self.client.get(reverse("login"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.0.2", count=1)
+        self.assertContains(response, "MotoService · v1.1.0", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(response, 'class="app-public')
         self.assertNotContains(response, 'class="mobile-bottom-nav"')
+
+
+class AvisoDerechosTests(TestCase):
+    AVISO = "© 2026 Lucas Martínez · MotoService™ · Todos los derechos reservados"
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.usuario = get_user_model().objects.create_user(
+            username="aviso-test",
+            password="clave-segura",
+        )
+
+    def test_login_muestra_aviso_de_titularidad(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertContains(response, self.AVISO, count=1)
+        self.assertContains(response, 'class="app-version"', count=1)
+
+    def test_guia_y_sus_temas_muestran_aviso_de_titularidad(self):
+        self.client.force_login(self.usuario)
+
+        for url in (
+            reverse("core:guia"),
+            reverse("core:guia_tema", args=["primeros-pasos"]),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertContains(response, self.AVISO, count=1)
+                self.assertContains(response, 'class="app-version"', count=1)
+
+    def test_dashboard_no_repite_el_aviso(self):
+        self.client.force_login(self.usuario)
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        self.assertNotContains(response, self.AVISO)
 
 
 class DashboardTests(TestCase):
