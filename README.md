@@ -271,6 +271,22 @@ Render free duerme el servicio tras 15 minutos sin tráfico y Supabase free paus
 
 Cada ping ejecuta un `SELECT 1`, no crea sesión ni consume el rate limiting y no se escribe en el access log si responde 200.
 
+### HSTS (cuando el dominio definitivo ya sirva todo por HTTPS)
+
+`SECURE_HSTS_SECONDS` viene en `0` (apagado) y por eso `check --deploy` muestra el aviso `security.W004`. Se activa desde Environment en Render, sin tocar código. Un navegador que recibió el encabezado no vuelve a HTTP hasta que vence, así que se sube de a poco y sólo cuando todo el sitio responde bien por HTTPS:
+
+1. `SECURE_HSTS_SECONDS=3600` (1 hora). Navegá la app y revisá que nada falle.
+2. Después de unos días, `86400` (1 día).
+3. Recién entonces `31536000` (1 año).
+
+| Variable | Default | Qué hace |
+| --- | --- | --- |
+| `SECURE_HSTS_SECONDS` | `0` | Entero `>= 0`. Con valor, Django envía `Strict-Transport-Security`. |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | `false` | Extiende el HSTS a todos los subdominios; activalo sólo si todos sirven HTTPS. |
+| `SECURE_HSTS_PRELOAD` | `false` | Sólo declara la intención de entrar en la lista de precarga de los navegadores (hstspreload.org); es muy difícil de revertir, no lo actives si no vas a registrar el dominio. |
+
+Un valor inválido (`una hora`, `-1`, `ture`) corta el arranque con un mensaje claro, en lugar de dejar el HSTS apagado sin que se note. Con `SECURE_HSTS_SECONDS` solo, `check --deploy` pasa de `W004` a `W005` (subdominios) y `W021` (preload): son recomendaciones sobre el mismo encabezado. `check --deploy` sólo queda sin avisos con las tres variables activas; decidí cada una según lo anterior.
+
 ### Backups
 
 Render free no tiene shell ni discos persistentes, así que el backup con `pg_dump` se corre **desde tu PC** contra Supabase, con las herramientas cliente de PostgreSQL (versión mayor igual o más nueva que la del servidor) y `DATABASE_URL` apuntando al Session pooler sólo en esa terminal:
