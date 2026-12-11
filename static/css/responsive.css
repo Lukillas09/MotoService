@@ -148,10 +148,14 @@
     padding: 0 1rem;
   }
 
-  .mobile-brand,
-  .mobile-search-link {
+  .mobile-brand {
     display: inline-flex;
     text-decoration: none;
+  }
+
+  /* inline-grid conserva el place-items: center de .topbar-icon-link. */
+  .mobile-search-link {
+    display: inline-grid;
   }
 
   .topbar-user {
