@@ -434,3 +434,19 @@ if (counters.length && !reduceMotion && "requestAnimationFrame" in window) {
     window.requestAnimationFrame(tick);
   });
 }
+
+// Casilla «Otro» de Nuevo servicio: al marcarla, «Otros trabajos realizados» pasa a ser
+// obligatorio (asterisco y aria-required). No se marca sola al escribir, así no queda marcada
+// si después se borra el texto. La validación real la hace el servidor, con o sin JavaScript.
+document.querySelectorAll("[data-otro-trabajo]").forEach((casilla) => {
+  const detalle = document.getElementById(casilla.dataset.otroTrabajo);
+  const marca = document.querySelector("[data-otro-requerido]");
+  if (!detalle || !marca) return;
+  const sincronizar = () => {
+    marca.hidden = !casilla.checked;
+    if (casilla.checked) detalle.setAttribute("aria-required", "true");
+    else detalle.removeAttribute("aria-required");
+  };
+  casilla.addEventListener("change", sincronizar);
+  sincronizar();
+});

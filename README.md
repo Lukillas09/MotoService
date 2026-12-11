@@ -34,6 +34,7 @@ Versión actual: **v1.2.0**.
 - alta, edición, búsqueda y archivado/restauración de clientes y motos;
 - búsqueda global por cliente, teléfono, patente, marca y modelo;
 - servicios con fecha, estado, kilometraje, trabajos, precio y observaciones;
+- casilla «Otro» en Nuevo servicio para reparaciones y trabajos que no están en el catálogo de mantenimientos: se describen en «Otros trabajos realizados» y se muestran como «Otro: …» junto a los tipos, sin reiniciar ningún ciclo;
 - buscador de moto en Nuevo servicio con sugerencias (combobox): por patente con o sin guion, por cliente, marca, modelo o teléfono, hasta 8 resultados agrupados por cliente, con teclado (↑/↓, Enter, Esc), accesible con lector de pantalla y con alternativa sin JavaScript (`/servicios/buscar-motos/`);
 - historial completo por moto y conservación del propietario histórico;
 - catálogo de mantenimientos con intervalos configurables por meses y kilómetros;

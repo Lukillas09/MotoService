@@ -40,6 +40,8 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
         widget=forms.CheckboxSelectMultiple,
         help_text="Marcá todos los trabajos realizados en esta visita.",
     )
+    # Casilla sólo de formulario: no es un TipoMantenimiento ni se guarda; el detalle va en trabajos_adicionales.
+    otro_trabajo = forms.BooleanField(label="Otro", required=False)
     confirmar_kilometraje_menor = forms.BooleanField(
         label="Confirmo que el kilometraje ingresado es menor al último registrado",
         required=False,
@@ -95,6 +97,9 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
                 Q(activo=True) | Q(pk__in=tipos_actuales)
             ).order_by("nombre", "pk")
             self.initial.setdefault("mantenimientos", list(tipos_actuales))
+            self.initial.setdefault(
+                "otro_trabajo", bool((self.instance.trabajos_adicionales or "").strip())
+            )
         else:
             motos = Moto.objects.filter(
                 activo=True,
@@ -115,12 +120,29 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
                 TipoMantenimiento.objects.filter(activo=True).order_by("nombre", "pk")
             )
 
-        self.fields["mantenimientos"].widget.attrs.pop("class", None)
+        # Sin clases de Bootstrap: "Otro" debe verse igual que las casillas de mantenimientos (grilla de pages.css).
+        for nombre in ("mantenimientos", "otro_trabajo"):
+            self.fields[nombre].widget.attrs.pop("class", None)
         if "moto" in self.fields:
             self.fields["moto"].widget.attrs.pop("class", None)
 
+        # Contrato con app.js: la casilla "Otro" apunta al textarea donde se cuenta el trabajo.
+        textarea = self["trabajos_adicionales"]
+        self.fields["otro_trabajo"].widget.attrs["data-otro-trabajo"] = textarea.id_for_label
+        if self["otro_trabajo"].value():
+            self.fields["trabajos_adicionales"].widget.attrs["aria-required"] = "true"
+
     def clean(self):
         datos = super().clean()
+        if (
+            datos.get("otro_trabajo")
+            and "trabajos_adicionales" not in self.errors
+            and not (datos.get("trabajos_adicionales") or "").strip()
+        ):
+            self.add_error(
+                "trabajos_adicionales",
+                "Contá qué trabajo hiciste en «Otros trabajos realizados» o desmarcá «Otro».",
+            )
         moto = self.instance.moto if self.instance.pk else datos.get("moto")
         if kilometraje_menor_sin_confirmar(
             self.instance,
