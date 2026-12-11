@@ -5,12 +5,13 @@
   {% include "guia/_step.html" with numero=2 titulo="Buscá y elegí la moto" texto="Escribí la patente (con o sin guion) o el nombre del cliente. Con 2 letras ya aparecen sugerencias: elegí tocando o con las flechas y Enter. Si te equivocás, tocá Cambiar." %}
   {% include "guia/_step.html" with numero=3 titulo="Ingresá la fecha y elegí el estado" texto="Usá la fecha real del trabajo, incluso cuando estés cargando una visita anterior." %}
   {% include "guia/_step.html" with numero=4 titulo="Ingresá el kilometraje" texto="Anotá la lectura de esa visita. Si es menor a la conocida, revisala y marcá la confirmación del formulario cuando sea un dato histórico correcto." %}
-  {% include "guia/_step.html" with numero=5 titulo="Seleccioná los mantenimientos realizados" texto="Podés marcar más de un trabajo, por ejemplo cambio de aceite y filtro de aire." %}
-  {% include "guia/_step.html" with numero=6 titulo="Completá el detalle" texto="Agregá trabajos adicionales, precio total y observaciones cuando corresponda." %}
+  {% include "guia/_step.html" with numero=5 titulo="Seleccioná los mantenimientos realizados" texto="Podés marcar más de un trabajo, por ejemplo cambio de aceite y filtro de aire. Si lo que hiciste no está en la lista, marcá Otro y contá qué fue en Otros trabajos realizados." %}
+  {% include "guia/_step.html" with numero=6 titulo="Completá el detalle" texto="Escribí los otros trabajos realizados (obligatorio si marcaste Otro), el precio total y las observaciones cuando corresponda." %}
   {% include "guia/_step.html" with numero=7 titulo="Tocá Registrar servicio para guardar" texto="Revisá el detalle guardado. Si necesitás corregirlo, usá Editar servicio y Guardar cambios." %}
 </ol>
 {% include "guia/_screenshot.html" with captura=capturas.servicios %}
 {% include "guia/_tip.html" with texto="Si el cliente no tiene motos activas, la lista te ofrece Agregar moto; si no aparece nada, podés crear el cliente o la moto desde ahí mismo." %}
+{% include "guia/_tip.html" with texto="Una reparación u otro trabajo fuera de la lista se ve como «Otro: …» junto a los demás trabajos del servicio. Como no es un tipo de mantenimiento, no reinicia ningún ciclo ni genera alertas." %}
 <h2 id="estados">Qué significa cada estado</h2>
 <dl>
   <dt><span class="badge {{ 'ABIERTO'|estado_badge }}">Abierto</span></dt><dd>El trabajo todavía está en curso.</dd>

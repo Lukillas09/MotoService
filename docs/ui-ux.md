@@ -74,7 +74,7 @@ La topbar muestra el nombre completo de la persona o, si no lo cargó, su userna
 
 La búsqueda global (`/buscar/`) muestra hasta 8 clientes activos, 8 motos activas y 8 servicios de cualquier estado. Los servicios se encuentran por patente, marca o modelo de la moto, cliente, teléfono, mantenimientos realizados, trabajos adicionales y observaciones, con la misma lógica de `Servicio.objects.buscar()` que usa el listado de servicios.
 
-Los KPIs usan una grilla 4×1 en escritorio y 2×2 en anchos menores. Las filas de servicios, mantenimientos e historial pasan progresivamente a dos columnas y luego a cards verticales. Los formularios agrupan campos por tarea y la selección de mantenimientos usa controles táctiles completos.
+Los KPIs usan una grilla 4×1 en escritorio y 2×2 en anchos menores. Las filas de servicios, mantenimientos e historial pasan progresivamente a dos columnas y luego a cards verticales. Los formularios agrupan campos por tarea y la selección de mantenimientos usa controles táctiles completos. La casilla «Otro» de Nuevo servicio es solo de formulario (no es un tipo del catálogo): al marcarla, «Otros trabajos realizados» pasa a ser obligatorio (asterisco y `aria-required` desde `app.js`, con la validación real en el servidor) y no se marca sola al escribir.
 
 ## Motos sin fotos
 

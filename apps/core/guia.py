@@ -32,7 +32,7 @@ TEMAS = (
         "icono": "service-gear",
         "keywords": (
             "service nuevo abierto finalizado cancelado precio aceite historial "
-            "buscar moto patente cliente sugerencias"
+            "buscar moto patente cliente sugerencias otro trabajo reparación"
         ),
     },
     {

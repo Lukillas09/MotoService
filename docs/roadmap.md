@@ -63,3 +63,7 @@ Service worker renderizado por Django con precarga de las URLs con hash del mani
 ## Mejora UX — Buscador de moto en Nuevo servicio — Implementada
 
 El selector de moto de Nuevo servicio se reemplazó por un buscador con sugerencias (combobox) que encuentra por patente (con o sin guion, espacios y mayúsculas), cliente, marca, modelo y teléfono, con hasta 8 resultados agrupados por cliente, un acceso a Agregar moto cuando el cliente no tiene motos activas y accesos a Nuevo cliente y Nueva moto cuando no hay coincidencias. Es accesible (patrón combobox de ARIA, teclado y destinos de 44 px), conserva la validación en el servidor (solo motos activas de clientes activos) y tiene una alternativa sin JavaScript (`/servicios/buscar-motos/`). Se publica como versión 1.2.0; no agrega migraciones ni dependencias.
+
+## Mejora UX — Casilla «Otro» en Nuevo servicio — Implementada
+
+Nuevo servicio suma la casilla «Otro» a «Mantenimientos realizados» para reparaciones y trabajos que no están en el catálogo: al marcarla hay que contar qué se hizo en «Otros trabajos realizados» (error junto al campo si queda vacío), el texto se guarda aunque la casilla no esté marcada y al editar la casilla aparece marcada si ya hay texto. El trabajo se muestra como «Otro: …» junto a los tipos en listados de servicios, ficha de la moto, dashboard y búsqueda. Es solo de formulario: no es un tipo del catálogo, así que no reinicia ciclos ni genera alertas, y no agrega migraciones ni dependencias.
