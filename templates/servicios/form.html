@@ -86,9 +86,19 @@
           <span class="section-icon">{% include "shared/icon.html" with name="wrench" %}</span>
           <div><h2 id="trabajos-servicio">Mantenimientos realizados</h2><small class="text-secondary">Podés seleccionar más de uno.</small></div>
         </div>
-        <div class="maintenance-checkboxes">{{ form.mantenimientos }}</div>
+        {# Mismo marcado que CheckboxSelectMultiple, más la casilla "Otro" (sólo de formulario) como una tarjeta más de la grilla. #}
+        <div class="maintenance-checkboxes">
+          <div id="{{ form.mantenimientos.auto_id }}">
+            {% for opcion in form.mantenimientos %}
+              <div><label for="{{ opcion.id_for_label }}">{{ opcion.tag }} {{ opcion.choice_label }}</label></div>
+            {% endfor %}
+            <div><label for="{{ form.otro_trabajo.id_for_label }}">{{ form.otro_trabajo }} {{ form.otro_trabajo.label }}</label></div>
+          </div>
+        </div>
         {% if form.mantenimientos.help_text %}<div class="form-text mt-2">{{ form.mantenimientos.help_text }}</div>{% endif %}
+        <div class="form-text">Marcá «Otro» si hiciste una reparación u otro trabajo que no está en la lista y contá qué hiciste en «Otros trabajos realizados», más abajo.</div>
         {% for error in form.mantenimientos.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        {% for error in form.otro_trabajo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
       </div>
     </section>
 
@@ -99,7 +109,7 @@
           <div><h2 id="detalle-trabajos">Detalle y observaciones</h2><small class="text-secondary">Información útil para el próximo ingreso.</small></div>
         </div>
         <div class="mb-4">
-          <label class="form-label" for="{{ form.trabajos_adicionales.id_for_label }}">{{ form.trabajos_adicionales.label }}</label>
+          <label class="form-label" for="{{ form.trabajos_adicionales.id_for_label }}">{{ form.trabajos_adicionales.label }} <span class="text-danger" data-otro-requerido aria-hidden="true"{% if not form.otro_trabajo.value %} hidden{% endif %}>*</span></label>
           {{ form.trabajos_adicionales }}
           {% if form.trabajos_adicionales.help_text %}<div class="form-text">{{ form.trabajos_adicionales.help_text }}</div>{% endif %}
           {% for error in form.trabajos_adicionales.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}

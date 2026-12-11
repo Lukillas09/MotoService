@@ -22,8 +22,9 @@
             {% for realizado in servicio.mantenimientos_realizados.all %}
               {% if forloop.first %}<strong>{{ realizado.tipo_mantenimiento.nombre }}</strong>{% else %}<small class="text-secondary"> · {{ realizado.tipo_mantenimiento.nombre }}</small>{% endif %}
             {% empty %}
-              <span class="text-secondary">{{ servicio.trabajos_adicionales|truncatechars:72|default:"Sin trabajos detallados" }}</span>
+              {% if not servicio.trabajos_adicionales %}<span class="text-secondary">Sin trabajos detallados</span>{% endif %}
             {% endfor %}
+            {% if servicio.trabajos_adicionales %}<small class="d-block text-secondary">Otro: {{ servicio.trabajos_adicionales|truncatechars:72 }}</small>{% endif %}
           </div>
           <div class="service-cell service-price-cell">
             <span class="service-cell-label">Kilometraje / precio</span>

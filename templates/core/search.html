@@ -51,7 +51,7 @@
                     <span class="plate-chip">{{ servicio.moto.patente|default:"Sin patente" }}</span>
                   </div>
                   <h3 class="h6 fw-bold mb-1">{{ servicio.moto.marca }} {{ servicio.moto.modelo }} · {{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} <small class="fw-normal text-secondary">(cliente histórico)</small>{% endif %}</h3>
-                  <p class="text-secondary small mb-0">{% for realizado in servicio.mantenimientos_realizados.all %}{% if not forloop.first %} · {% endif %}{{ realizado.tipo_mantenimiento.nombre }}{% empty %}{{ servicio.trabajos_adicionales|truncatechars:90|default:"Sin trabajos detallados" }}{% endfor %}</p>
+                  <p class="text-secondary small mb-0">{% with tipos=servicio.mantenimientos_realizados.all %}{% for realizado in tipos %}{% if not forloop.first %} · {% endif %}{{ realizado.tipo_mantenimiento.nombre }}{% endfor %}{% if servicio.trabajos_adicionales %}{% if tipos %} · {% endif %}Otro: {{ servicio.trabajos_adicionales|truncatechars:90 }}{% elif not tipos %}Sin trabajos detallados{% endif %}{% endwith %}</p>
                 </div>
                 <a class="btn btn-outline-primary" href="{% url 'servicios:detail' servicio.pk %}">Ver</a>
               </div>

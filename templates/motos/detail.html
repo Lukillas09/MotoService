@@ -137,8 +137,14 @@
             <li class="service-history-row {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
               <div class="libreta-sello"><span class="service-cell-label">Fecha</span><strong>{{ servicio.fecha|date:"d/m/Y" }}</strong><span class="badge {{ servicio.estado|estado_badge }} mt-1">{{ servicio.get_estado_display }}</span></div>
               <div class="service-history-main">
-                {% for realizado in servicio.mantenimientos_realizados.all %}{% if forloop.first %}<strong>{% endif %}{{ realizado.tipo_mantenimiento.nombre }}{% if not forloop.last %} · {% else %}</strong>{% endif %}{% empty %}<strong>{{ servicio.trabajos_adicionales|truncatechars:55|default:"Sin trabajos detallados" }}</strong>{% endfor %}
-                <small>{% if servicio.trabajos_adicionales %}{{ servicio.trabajos_adicionales|truncatechars:100 }}{% else %}Sin otros trabajos{% endif %}</small>
+                {% with tipos=servicio.mantenimientos_realizados.all %}
+                {% if tipos %}
+                <strong>{% for realizado in tipos %}{{ realizado.tipo_mantenimiento.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}</strong>
+                <small>{% if servicio.trabajos_adicionales %}Otro: {{ servicio.trabajos_adicionales|truncatechars:100 }}{% else %}Sin otros trabajos{% endif %}</small>
+                {% else %}
+                <strong>{% if servicio.trabajos_adicionales %}Otro: {{ servicio.trabajos_adicionales|truncatechars:55 }}{% else %}Sin trabajos detallados{% endif %}</strong>
+                {% endif %}
+                {% endwith %}
                 {% if servicio.cliente_id != moto.cliente_id %}<small>Cliente al registrar: {{ servicio.cliente.nombre_completo }}</small>{% endif %}
               </div>
               <div><span class="service-cell-label">Kilometraje</span><strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Sin registrar{% endif %}</strong></div>

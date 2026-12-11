@@ -123,7 +123,7 @@
                 <span class="recent-service-main">
                   <strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong>
                   <small>
-                    {% for realizado in servicio.mantenimientos_realizados.all %}{% if forloop.first %}{{ realizado.tipo_mantenimiento.nombre }}{% elif forloop.counter == 2 %} +{{ forloop.revcounter }} más{% endif %}{% empty %}{{ servicio.trabajos_adicionales|truncatechars:45|default:"Sin detalle" }}{% endfor %}
+                    {% with tipos=servicio.mantenimientos_realizados.all %}{% for realizado in tipos %}{% if forloop.first %}{{ realizado.tipo_mantenimiento.nombre }}{% elif forloop.counter == 2 %} +{{ forloop.revcounter }} más{% endif %}{% empty %}{% if servicio.trabajos_adicionales %}Otro: {{ servicio.trabajos_adicionales|truncatechars:45 }}{% else %}Sin detalle{% endif %}{% endfor %}{% if tipos and servicio.trabajos_adicionales %} + Otro{% endif %}{% endwith %}
                     · {% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}km sin registrar{% endif %}
                   </small>
                   <small>{{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} (cliente histórico){% endif %}</small>
