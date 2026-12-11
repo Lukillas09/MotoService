@@ -12,7 +12,7 @@ Cliente → Moto → Servicio → Mantenimiento → Alerta → Contacto
 
 ## Versión
 
-Versión actual: **v1.2.0**.
+Versión actual: **v1.3.0**.
 
 `config/version.py` es la fuente de verdad de la versión de la aplicación. Los tags Git y releases deben coincidir con el valor definido en ese archivo, usando el prefijo `v`.
 
@@ -36,6 +36,7 @@ Versión actual: **v1.2.0**.
 - servicios con fecha, estado, kilometraje, trabajos, precio y observaciones;
 - casilla «Otro» en Nuevo servicio para reparaciones y trabajos que no están en el catálogo de mantenimientos: se describen en «Otros trabajos realizados» y se muestran como «Otro: …» junto a los tipos, sin reiniciar ningún ciclo;
 - buscador de moto en Nuevo servicio con sugerencias (combobox): por patente con o sin guion, por cliente, marca, modelo o teléfono, hasta 8 resultados agrupados por cliente, con teclado (↑/↓, Enter, Esc), accesible con lector de pantalla y con alternativa sin JavaScript (`/servicios/buscar-motos/`);
+- panel «Próximos cambios» en Nuevo servicio (`/servicios/proximos-cambios/`): se recalcula en vivo con el kilometraje escrito o el registrado (nunca estimado) y muestra cuánto falta para cada mantenimiento; solo lo vencido o dentro del aviso se marca con alerta y ofrece «Hacerlo hoy». La moto elegida se ve en una única tarjeta y, al guardar, el aviso resume lo que quedó pendiente;
 - historial completo por moto y conservación del propietario histórico;
 - catálogo de mantenimientos con intervalos configurables por meses y kilómetros;
 - cálculo centralizado de próximos mantenimientos y vencimientos;

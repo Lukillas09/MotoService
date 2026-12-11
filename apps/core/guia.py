@@ -32,7 +32,8 @@ TEMAS = (
         "icono": "service-gear",
         "keywords": (
             "service nuevo abierto finalizado cancelado precio aceite historial "
-            "buscar moto patente cliente sugerencias otro trabajo reparación"
+            "buscar moto patente cliente sugerencias otro trabajo reparación "
+            "próximos cambios faltan km vencido aviso hacerlo hoy pendiente"
         ),
     },
     {
@@ -114,7 +115,11 @@ CAPTURAS = {
     ),
     "servicios": (
         "05-servicio-nuevo.webp",
-        "Formulario Nuevo servicio con el buscador de moto mostrando sugerencias por patente y cliente.",
+        (
+            "Formulario Nuevo servicio con el kilometraje escrito y el panel Próximos "
+            "cambios mostrando cuánto falta para cada mantenimiento, con alerta en lo "
+            "vencido y en lo que está dentro del aviso, y el botón Hacerlo hoy."
+        ),
     ),
     "mantenimientos": (
         "06-mantenimientos.webp",

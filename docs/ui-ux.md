@@ -154,6 +154,8 @@ Clientes, motos, servicios y alertas comparten `templates/shared/paginacion.html
 - Teclado: ↑/↓ recorren la lista, Enter elige y Esc cierra. Enter siempre hace `preventDefault()` en el campo de búsqueda, así nunca envía el formulario por accidente.
 - Sin JavaScript, el campo envía un GET a una página de búsqueda (`/servicios/buscar-motos/`) y cada resultado es un enlace que vuelve al formulario con la elección (`/servicios/nuevo/?moto=<id>`).
 
+**Panel en vivo «Próximos cambios».** Nuevo servicio muestra cuánto falta para cada mantenimiento de la moto elegida y lo recalcula por HTMX al escribir el kilometraje o cambiar la fecha (`/servicios/proximos-cambios/`). Es una región `aria-live="polite"` que anuncia un resumen corto, no cada fila. Cada estado combina texto, ícono y color («Dentro del aviso», «Vencido», «Sin registro previo»), así el color nunca es el único indicador, y los botones «Hacerlo hoy» y «Quitar» miden al menos 44 px. Solo se marca con alerta lo vencido o dentro del aviso; el resto se muestra sin énfasis. Sin JavaScript el panel se renderiza igual en el servidor con el kilometraje registrado de la moto.
+
 ## Guía de uso
 
 `/guia/` es un centro de ayuda privado integrado en el shell normal. Está disponible desde la sidebar y desde “Más” en móvil. La portada presenta diez categorías en cards y un filtro en JavaScript vanilla sobre títulos, descripciones y palabras clave; sin JavaScript todas las categorías y tutoriales siguen siendo enlaces normales.
