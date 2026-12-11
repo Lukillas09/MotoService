@@ -19,7 +19,7 @@
         <div class="detail-stat-grid">
           <div class="detail-stat"><span>Kilometraje</span><strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Sin registrar{% endif %}</strong></div>
           <div class="detail-stat"><span>Precio total</span><strong>{% if servicio.precio_total != None %}{{ servicio.precio_total|dinero }}{% else %}Sin registrar{% endif %}</strong></div>
-          <div class="detail-stat"><span>Cliente</span><strong>{{ servicio.cliente.nombre_completo }}</strong></div>
+          <div class="detail-stat"><span>Cliente al registrar</span><strong>{{ servicio.cliente.nombre_completo }}</strong></div>
         </div>
         <div class="moto-profile-actions">
           <a class="btn btn-primary" href="{% url 'servicios:update' servicio.pk %}">{% include "shared/icon.html" with name="edit" %} Editar servicio</a>
