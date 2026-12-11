@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.clientes.models import Cliente
 from apps.core.contacto import normalizar_numero_whatsapp
+from apps.core.numeros import formatear_miles
 from apps.mantenimientos.models import TipoMantenimiento
 from apps.mantenimientos.services import (
     EstadoMantenimiento,
@@ -70,6 +71,15 @@ class AlertaConSeguimiento:
         ]
 
 
+# Cada filtro del listado de alertas (y su tupla en ResumenSeguimientos) es un estado.
+ESTADO_POR_FILTRO = {
+    "contactados": SeguimientoMantenimiento.Estado.CONTACTADO,
+    "pospuestos": SeguimientoMantenimiento.Estado.POSPUESTO,
+    "turnos": SeguimientoMantenimiento.Estado.TURNO_ACORDADO,
+    "no_interesados": SeguimientoMantenimiento.Estado.NO_INTERESADO,
+}
+
+
 @dataclass(frozen=True, slots=True)
 class ResumenSeguimientos:
     resumen_tecnico: ResumenAlertas
@@ -105,10 +115,6 @@ class EstadoMotoConSeguimiento:
     @property
     def estado(self):
         return self.estado_tecnico.estado
-
-
-def _formatear_km(valor):
-    return f"{int(valor):,}".replace(",", ".")
 
 
 def construir_mensaje_whatsapp(alerta_tecnica, *, taller_nombre=None):
@@ -152,7 +158,7 @@ def construir_mensaje_whatsapp(alerta_tecnica, *, taller_nombre=None):
     if alerta_tecnica.proximo_km is not None:
         referencias.append(
             "Referencia de mantenimiento: "
-            f"{_formatear_km(alerta_tecnica.proximo_km)} km."
+            f"{formatear_miles(alerta_tecnica.proximo_km)} km."
         )
     if referencias:
         lineas.extend(("", *referencias))
@@ -266,30 +272,12 @@ def obtener_resumen_seguimientos(*, hoy=None, ahora=None):
         resumen_tecnico=resumen_tecnico,
         alertas=alertas,
         accionables=tuple(alerta for alerta in alertas if alerta.es_accionable),
-        contactados=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.CONTACTADO
-        ),
-        pospuestos=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.POSPUESTO
-        ),
-        turnos=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.TURNO_ACORDADO
-        ),
-        no_interesados=tuple(
-            alerta
-            for alerta in alertas
-            if alerta.estado_seguimiento
-            == SeguimientoMantenimiento.Estado.NO_INTERESADO
-        ),
+        **{
+            filtro: tuple(
+                alerta for alerta in alertas if alerta.estado_seguimiento == estado
+            )
+            for filtro, estado in ESTADO_POR_FILTRO.items()
+        },
     )
 
 

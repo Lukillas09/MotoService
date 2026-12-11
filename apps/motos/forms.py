@@ -3,6 +3,7 @@ from django.db.models import Q
 
 from apps.clientes.models import Cliente
 from apps.core.forms import BootstrapFormMixin
+from apps.core.numeros import formatear_miles
 
 from .models import Moto
 
@@ -63,9 +64,8 @@ class MotoForm(BootstrapFormMixin, forms.ModelForm):
         kilometraje = self.cleaned_data.get("kilometraje_actual")
         original = self._kilometraje_actual_original
         if original is not None and (kilometraje is None or kilometraje < original):
-            original_formateado = f"{original:,}".replace(",", ".")
             raise forms.ValidationError(
                 "El kilometraje no puede ser menor al último registrado "
-                f"({original_formateado} km). Verificá el valor ingresado."
+                f"({formatear_miles(original)} km). Verificá el valor ingresado."
             )
         return kilometraje

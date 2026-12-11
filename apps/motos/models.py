@@ -13,6 +13,7 @@ from apps.clientes.models import (
     normalizar_telefono_busqueda,
 )
 from apps.core.busqueda import texto_contiene
+from apps.core.numeros import formatear_miles
 
 
 def normalizar_patente(valor):
@@ -170,14 +171,12 @@ class Moto(models.Model):
                     self.kilometraje_actual is None
                     or self.kilometraje_actual < actual.kilometraje_actual
                 ):
-                    actual_formateado = f"{actual.kilometraje_actual:,}".replace(
-                        ",", "."
-                    )
                     raise ValidationError(
                         {
                             "kilometraje_actual": (
                                 "El kilometraje no puede ser menor al último registrado "
-                                f"({actual_formateado} km). Verificá el valor ingresado."
+                                f"({formatear_miles(actual.kilometraje_actual)} km). "
+                                "Verificá el valor ingresado."
                             )
                         }
                     )
