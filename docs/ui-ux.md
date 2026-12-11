@@ -147,6 +147,13 @@ Las acciones con consecuencias (archivar cliente o moto, cancelar servicio, desa
 
 Clientes, motos, servicios y alertas comparten `templates/shared/paginacion.html`: un `nav` con `aria-label`, la página actual marcada con `aria-current="page"`, enlaces Anterior/Siguiente y números de 44 px y el texto “Mostrando X–Y de Z”. En móvil sólo quedan Anterior, la página actual y Siguiente. Cada enlace es un `href` normal que conserva búsqueda y filtros; con HTMX reemplaza únicamente el contenedor de resultados y actualiza la URL. HTMX no guarda historial en `localStorage`, así que volver atrás recarga la página completa desde el servidor.
 
+**Combobox de búsqueda.** Nuevo servicio elige la moto con un combobox en lugar de un `<select>` (`templates/servicios/partials/buscador_moto.html`); el patrón sirve para cualquier relación con muchas opciones:
+
+- Un campo de texto (`role="combobox"`, `aria-controls`, `aria-expanded` y `aria-activedescendant`) más un campo oculto con el id elegido. Las sugerencias son un `listbox` con `role="option"` y hay una región `aria-live` para anunciar cantidades y la moto elegida.
+- Las sugerencias llegan por HTMX (`hx-get`, `delay:250ms`, mínimo 2 caracteres) con `hx-sync="this:replace"`, para que una respuesta lenta no pise a una más nueva. La validación sigue en el servidor: el formulario solo acepta motos activas de clientes activos.
+- Teclado: ↑/↓ recorren la lista, Enter elige y Esc cierra. Enter siempre hace `preventDefault()` en el campo de búsqueda, así nunca envía el formulario por accidente.
+- Sin JavaScript, el campo envía un GET a una página de búsqueda (`/servicios/buscar-motos/`) y cada resultado es un enlace que vuelve al formulario con la elección (`/servicios/nuevo/?moto=<id>`).
+
 ## Guía de uso
 
 `/guia/` es un centro de ayuda privado integrado en el shell normal. Está disponible desde la sidebar y desde “Más” en móvil. La portada presenta diez categorías en cards y un filtro en JavaScript vanilla sobre títulos, descripciones y palabras clave; sin JavaScript todas las categorías y tutoriales siguen siendo enlaces normales.

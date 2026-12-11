@@ -768,6 +768,165 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Buscador de moto (nuevo servicio). Sin JavaScript se ve como una lista de enlaces. */
+.moto-elegida {
+  display: flex;
+  padding: 0.75rem 0.85rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+}
+
+.moto-elegida-resumen {
+  min-width: 0;
+  flex: 1;
+}
+
+.moto-elegida [data-moto-cambiar] {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Un display de autor anula el atributo hidden. */
+.moto-elegida[hidden],
+.moto-campo[hidden],
+.moto-sugerencias[hidden] {
+  display: none !important;
+}
+
+.moto-campo-entrada {
+  position: relative;
+}
+
+#moto-buscar {
+  scroll-margin-top: 5rem;
+}
+
+.moto-sugerencias {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 0.25rem);
+  inset-inline: 0;
+  max-height: min(26rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.moto-sugerencias-lista,
+.moto-sugerencias-lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moto-grupo-titulo {
+  display: block;
+  margin-bottom: 0;
+  padding: 0.4rem 0.85rem;
+  color: var(--color-muted);
+  background: var(--surface-secondary);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.moto-sugerencias .moto-grupo-titulo {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+
+.moto-opcion {
+  display: block;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.85rem;
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-color);
+  border-left: 3px solid transparent;
+}
+
+.moto-opcion:hover,
+.moto-opcion:focus-visible,
+.moto-opcion[aria-selected="true"] {
+  color: inherit;
+  background: var(--color-primary-soft);
+  border-left-color: var(--color-primary);
+}
+
+.moto-opcion:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* Dentro de la lista flotante la última fila de cada grupo no repite la línea, y al
+   recorrer con las flechas la opción activa no queda bajo el título pegado arriba. */
+.moto-sugerencias li:last-child > .moto-opcion {
+  border-bottom-color: transparent;
+}
+
+.moto-sugerencias .moto-opcion {
+  scroll-margin-top: 2rem;
+}
+
+.moto-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.moto-resumen-linea {
+  overflow-wrap: anywhere;
+}
+
+.moto-resumen-linea:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.moto-resumen-linea:last-child {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.moto-sugerencias-aviso {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  color: var(--color-muted);
+}
+
+.moto-sugerencias-lista + .moto-sugerencias-aviso,
+.moto-sugerencias-aviso + .moto-sugerencias-aviso {
+  border-top: 1px solid var(--border-color);
+}
+
+.moto-sugerencias-aviso a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+@media (forced-colors: active) {
+  .moto-opcion[aria-selected="true"],
+  .moto-opcion:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
 /* ---------- Exportaciones y backup ---------- */
 
 .backup-command {

@@ -1,0 +1,23 @@
+<div class="moto-buscador" data-moto-buscador>
+  <label class="form-label" for="moto-buscar">Moto <span class="text-danger" aria-hidden="true">*</span></label>
+  {{ form.moto }}
+  <div class="moto-elegida" data-moto-elegida{% if not moto_contexto %} hidden{% endif %}>
+    <div class="moto-elegida-resumen" data-moto-resumen>{% if moto_contexto %}{% include "servicios/partials/moto_resumen.html" with moto=moto_contexto %}{% endif %}</div>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'servicios:create' %}" data-moto-cambiar>Cambiar</a>
+  </div>
+  <div class="moto-campo" data-moto-campo{% if moto_contexto %} hidden{% endif %}>
+    <div class="moto-campo-entrada">
+      <input id="moto-buscar" type="search" name="q" form="moto-busqueda-sin-js" class="form-control"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="moto-sugerencias-lista"
+             aria-describedby="moto-ayuda{% if form.moto.errors %} moto-error{% endif %}"{% if form.moto.errors %} aria-invalid="true"{% endif %}
+             autocomplete="off" placeholder="Buscá por patente o cliente"
+             hx-get="{% url 'servicios:buscar_motos' %}" hx-trigger="input changed delay:250ms, search"
+             hx-target="#moto-sugerencias" hx-sync="this:replace">
+      <noscript><button type="submit" form="moto-busqueda-sin-js" class="btn btn-outline-primary mt-2">Buscar</button></noscript>
+      <div id="moto-sugerencias" class="moto-sugerencias" hidden></div>
+    </div>
+    <div id="moto-ayuda" class="form-text">Escribí al menos 2 caracteres: patente, cliente, marca, modelo o teléfono.</div>
+  </div>
+  {% if form.moto.errors %}<div id="moto-error" class="invalid-feedback d-block">{% for error in form.moto.errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+  <div id="moto-buscador-estado" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+</div>

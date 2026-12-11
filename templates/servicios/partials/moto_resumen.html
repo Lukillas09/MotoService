@@ -1,0 +1,6 @@
+{% load formato %}
+<span class="moto-resumen">
+  <span class="moto-resumen-linea"><span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span> <strong>{{ moto.marca }} {{ moto.modelo }}</strong></span>
+  <span class="moto-resumen-linea">{{ moto.cliente.nombre_completo }}</span>
+  <span class="moto-resumen-linea">{% if moto.kilometraje_actual != None %}Último km: {{ moto.kilometraje_actual|miles }}{% else %}Sin km registrado{% endif %}</span>
+</span>

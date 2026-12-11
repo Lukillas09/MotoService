@@ -1,5 +1,6 @@
 from datetime import date
 
+from django import forms
 from django.test import TestCase
 
 from apps.clientes.models import Cliente
@@ -110,3 +111,46 @@ class ServicioFormTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("precio_total", form.errors)
+
+    def test_moto_se_elige_con_un_campo_oculto_sin_clases_de_bootstrap(self):
+        campo = ServicioForm().fields["moto"]
+
+        self.assertIsInstance(campo.widget, forms.HiddenInput)
+        self.assertNotIn("class", campo.widget.attrs)
+        self.assertEqual(campo.widget.attrs["hx-trigger"], "change")
+        self.assertEqual(campo.widget.attrs["hx-target"], "#moto-contexto")
+
+    def test_alta_con_moto_valida_es_valida_y_guarda_el_servicio(self):
+        form = ServicioForm(data=self.datos())
+
+        self.assertTrue(form.is_valid(), form.errors)
+        servicio = form.save()
+        self.assertEqual(servicio.moto, self.moto)
+
+    def test_moto_invalida_da_error_en_voseo_sin_lanzar_excepciones(self):
+        casos = {
+            "texto": "abc",
+            "inexistente": 999999,
+            "fuera de rango": "99999999999999999999",
+            "negativo": "-1",
+            "archivada": self.moto_archivada.pk,
+            "de cliente archivado": self.moto_cliente_archivado.pk,
+        }
+
+        for nombre, valor in casos.items():
+            with self.subTest(caso=nombre):
+                form = ServicioForm(data=self.datos(moto=valor))
+
+                self.assertFalse(form.is_valid())
+                self.assertEqual(
+                    form.errors["moto"],
+                    ["Esa moto no está disponible. Buscala de nuevo."],
+                )
+
+    def test_moto_vacia_pide_elegirla(self):
+        for datos in (self.datos(moto=""), {k: v for k, v in self.datos().items() if k != "moto"}):
+            with self.subTest(datos=datos.get("moto")):
+                form = ServicioForm(data=datos)
+
+                self.assertFalse(form.is_valid())
+                self.assertEqual(form.errors["moto"], ["Elegí la moto del servicio."])

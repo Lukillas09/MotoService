@@ -21,10 +21,17 @@ class MotoServicioChoiceField(forms.ModelChoiceField):
 
 
 class ServicioForm(BootstrapFormMixin, forms.ModelForm):
+    # El buscador (templates/servicios/partials/buscador_moto.html) completa este campo oculto.
     moto = MotoServicioChoiceField(
         label="Moto",
         queryset=Moto.objects.none(),
         empty_label="Seleccioná una moto",
+        # autocomplete="off": Firefox restaura los hidden al recargar y guardaría una moto que el usuario no ve.
+        widget=forms.HiddenInput(attrs={"autocomplete": "off"}),
+        error_messages={
+            "required": "Elegí la moto del servicio.",
+            "invalid_choice": "Esa moto no está disponible. Buscala de nuevo.",
+        },
     )
     mantenimientos = forms.ModelMultipleChoiceField(
         label="Trabajos de mantenimiento",
@@ -109,6 +116,8 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
             )
 
         self.fields["mantenimientos"].widget.attrs.pop("class", None)
+        if "moto" in self.fields:
+            self.fields["moto"].widget.attrs.pop("class", None)
 
     def clean(self):
         datos = super().clean()

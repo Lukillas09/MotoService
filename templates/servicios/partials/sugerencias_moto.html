@@ -1,0 +1,42 @@
+{% if resultado %}
+  {% if resultado.grupos %}
+    {% if combobox %}
+      <ul id="moto-sugerencias-lista" class="moto-sugerencias-lista" role="listbox" aria-label="Motos encontradas">
+        {% for grupo in resultado.grupos %}
+          <li class="moto-grupo" role="group" aria-labelledby="moto-grupo-{{ grupo.cliente.pk }}">
+            <span id="moto-grupo-{{ grupo.cliente.pk }}" class="moto-grupo-titulo{% if resultado.grupos|length == 1 %} visually-hidden{% endif %}">{{ grupo.cliente.nombre_completo }}</span>
+            <ul role="none">
+              {% for moto in grupo.motos %}
+                <li role="none"><a role="option" id="moto-opcion-{{ moto.pk }}" aria-selected="false" tabindex="-1" href="{% url 'servicios:create' %}?moto={{ moto.pk }}" data-moto-id="{{ moto.pk }}" class="moto-opcion">{% include "servicios/partials/moto_resumen.html" with moto=moto %}</a></li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% for grupo in resultado.grupos %}
+        <h2 class="moto-grupo-titulo h6 mt-3">{{ grupo.cliente.nombre_completo }}</h2>
+        <ul class="moto-sugerencias-lista list-unstyled">
+          {% for moto in grupo.motos %}
+            <li><a href="{% url 'servicios:create' %}?moto={{ moto.pk }}" class="moto-opcion">{% include "servicios/partials/moto_resumen.html" with moto=moto %}</a></li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+
+  {% if resultado.hay_mas %}
+    <p class="moto-sugerencias-aviso">Hay más resultados, escribí más letras.</p>
+  {% endif %}
+
+  {% for cliente in resultado.clientes_sin_motos %}
+    <p class="moto-sugerencias-aviso">{{ cliente.nombre_completo }} no tiene motos activas. <a href="{% url 'motos:create' %}?cliente={{ cliente.pk }}">Agregar moto</a></p>
+  {% endfor %}
+
+  {% if not resultado.grupos and not resultado.clientes_sin_motos %}
+    <p class="moto-sugerencias-aviso">No encontramos motos con «{{ resultado.termino }}». <a href="{% url 'clientes:create' %}">Nuevo cliente</a> · <a href="{% url 'motos:create' %}">Nueva moto</a></p>
+  {% endif %}
+{% endif %}
+{% if htmx %}
+  <div id="moto-buscador-estado" hx-swap-oob="innerHTML">{% if resultado %}{% if resultado.total %}{{ resultado.total }} moto{{ resultado.total|pluralize }} encontrada{{ resultado.total|pluralize }}{% if resultado.hay_mas %}, hay más resultados{% endif %}{% else %}No encontramos motos{% endif %}{% endif %}</div>
+{% endif %}

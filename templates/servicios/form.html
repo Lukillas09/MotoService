@@ -30,9 +30,7 @@
           <div><h2 id="servicio-moto">Moto y cliente</h2><small class="text-secondary">Vehículo asociado al ingreso.</small></div>
         </div>
         {% if form.moto %}
-          <label class="form-label" for="{{ form.moto.id_for_label }}">{{ form.moto.label }} <span class="text-danger" aria-hidden="true">*</span></label>
-          {{ form.moto }}
-          {% for error in form.moto.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          {% include "servicios/partials/buscador_moto.html" %}
         {% else %}
           <p class="mb-1"><strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong> · {{ servicio.moto.patente|default:"Sin patente" }}</p>
           <p class="text-secondary small mb-0">Cliente al registrar: {{ servicio.cliente.nombre_completo }}</p>
@@ -119,5 +117,9 @@
       <button class="btn btn-primary btn-lg" type="submit">{% include "shared/icon.html" with name="check" %} {{ texto_boton }}</button>
     </div>
   </form>
+  {% if form.moto %}
+    {# Fuera del form principal: así el campo q de la búsqueda sin JS no viaja en el POST del servicio. #}
+    <form id="moto-busqueda-sin-js" method="get" action="{% url 'servicios:buscar_motos' %}"></form>
+  {% endif %}
 </div>
 {% endblock %}
