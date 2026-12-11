@@ -28,7 +28,7 @@ PUBLICAS = {
 # El cierre de sesión es POST: se verifica aparte, con su destino exacto.
 SIN_MATRIZ = {"accounts/logout/"}
 # Las rutas bajo estos prefijos son sólo del Propietario (un Usuario recibe 403).
-SOLO_PROPIETARIO = ("usuarios/", "exportaciones/")
+SOLO_PROPIETARIO = ("usuarios/", "exportaciones/", "mantenimientos/configuracion/")
 
 REEMPLAZOS = {"int": "1", "slug": "primeros-pasos", "str": "x"}
 
