@@ -486,6 +486,42 @@
     margin-top: 0.5rem;
     box-shadow: none;
   }
+
+  /* Moto elegida: "Cambiar" pasa debajo, a todo el ancho (el alto táctil ya es de 2.75rem). */
+  .moto-elegida {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .moto-elegida [data-moto-cambiar] {
+    width: 100%;
+  }
+
+  /* Próximos cambios: cada fila se apila y la acción ocupa el ancho de la tarjeta. */
+  .proximo-fila {
+    grid-template-areas:
+      "icono nombre"
+      ". estado"
+      ". detalle"
+      ". registra"
+      "accion accion";
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .proximo-fila > svg {
+    align-self: start;
+    margin-top: 0.15rem;
+  }
+
+  .proximo-fila > .status-badge {
+    margin-top: 0.3rem;
+  }
+
+  .proximo-fila > .btn {
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+  }
 }
 
 @media (max-width: 575.98px) {

@@ -6,11 +6,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.paginacion import paginar
+from apps.mantenimientos.services import obtener_proximos_cambios, resumen_pendientes
 from apps.motos.models import Moto
 
 from .forms import ServicioFiltroForm, ServicioForm
 from .models import Servicio
-from .services import buscar_motos_para_servicio, guardar_servicio_y_mantenimientos
+from .services import (
+    buscar_motos_para_servicio,
+    guardar_servicio_y_mantenimientos,
+    leer_referencias_panel,
+)
 
 
 def _moto_inicial(moto_id):
@@ -37,6 +42,22 @@ def _agregar_error_de_dominio(form, error):
     else:
         for mensaje in error.messages:
             form.add_error(None, mensaje)
+
+
+def _mensaje_servicio_registrado(servicio, tipos):
+    """Confirmación del alta con lo que queda pendiente, calculado con el servicio ya guardado."""
+    cancelado = servicio.estado == Servicio.Estado.CANCELADO
+    # Servicio.save() sube el kilometraje de la moto con un UPDATE: la moto en memoria sigue
+    # con el valor viejo, así que el del servicio se pasa aparte (un cancelado no lo sube).
+    proximos = obtener_proximos_cambios(
+        servicio.moto,
+        kilometraje=None if cancelado else servicio.kilometraje,
+    )
+    resumen = resumen_pendientes(
+        proximos,
+        excluir_tipos=() if cancelado else {tipo.pk for tipo in tipos},
+    )
+    return f"Servicio registrado. {resumen}" if resumen else "Servicio registrado."
 
 
 @login_required
@@ -92,7 +113,10 @@ def servicio_create(request):
         except ValidationError as error:
             _agregar_error_de_dominio(form, error)
         else:
-            messages.success(request, "Servicio registrado correctamente.")
+            messages.success(
+                request,
+                _mensaje_servicio_registrado(servicio, form.cleaned_data["mantenimientos"]),
+            )
             return redirect("servicios:detail", pk=servicio.pk)
 
     moto_contexto = None
@@ -108,16 +132,21 @@ def servicio_create(request):
     elif moto_inicial:
         moto_contexto = moto_inicial
 
-    return render(
-        request,
-        "servicios/form.html",
-        {
-            "form": form,
-            "titulo": "Nuevo servicio",
-            "texto_boton": "Registrar servicio",
-            "moto_contexto": moto_contexto,
-        },
-    )
+    contexto = {
+        "form": form,
+        "titulo": "Nuevo servicio",
+        "texto_boton": "Registrar servicio",
+        "moto_contexto": moto_contexto,
+    }
+    if moto_contexto:
+        # En un alta nueva form.data está vacío: el panel arranca con el kilometraje registrado.
+        kilometraje, fecha = leer_referencias_panel(
+            form.data.get("kilometraje"), form.data.get("fecha")
+        )
+        contexto["proximos"] = obtener_proximos_cambios(
+            moto_contexto, kilometraje=kilometraje, fecha=fecha
+        )
+    return render(request, "servicios/form.html", contexto)
 
 
 @login_required
@@ -166,20 +195,26 @@ def servicio_cancel(request, pk):
 @login_required
 @require_GET
 def moto_context(request):
-    moto_id = request.GET.get("moto")
-    if not moto_id:
+    moto = _moto_inicial(request.GET.get("moto"))
+    if moto is None:
         return HttpResponse("")
-    try:
-        moto_id = int(moto_id)
-    except (TypeError, ValueError) as error:
-        raise Http404("Moto inexistente.") from error
-    moto = get_object_or_404(
-        Moto.objects.select_related("cliente"),
-        pk=moto_id,
-        activo=True,
-        cliente__activo=True,
+    return render(request, "servicios/partials/moto_tarjeta.html", {"moto": moto})
+
+
+@login_required
+@require_GET
+def proximos_cambios(request):
+    moto = _moto_inicial(request.GET.get("moto"))
+    if moto is None:
+        # Sin moto no hay nada que calcular: se limpia el panel (vacío) y el resumen para lectores de pantalla.
+        return HttpResponse('<p id="proximos-cambios-estado" hx-swap-oob="innerHTML"></p>')
+    kilometraje, fecha = leer_referencias_panel(
+        request.GET.get("kilometraje"), request.GET.get("fecha")
     )
-    return render(request, "servicios/partials/moto_contexto.html", {"moto": moto})
+    proximos = obtener_proximos_cambios(moto, kilometraje=kilometraje, fecha=fecha)
+    return render(
+        request, "servicios/partials/proximos_cambios_respuesta.html", {"proximos": proximos}
+    )
 
 
 @login_required

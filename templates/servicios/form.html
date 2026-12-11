@@ -34,10 +34,10 @@
         {% else %}
           <p class="mb-1"><strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong> · {{ servicio.moto.patente|default:"Sin patente" }}</p>
           <p class="text-secondary small mb-0">Cliente al registrar: {{ servicio.cliente.nombre_completo }}</p>
+          <div id="moto-contexto" class="mt-3" aria-live="polite">
+            {% if moto_contexto %}{% include "servicios/partials/moto_contexto.html" with moto=moto_contexto %}{% endif %}
+          </div>
         {% endif %}
-        <div id="moto-contexto" class="mt-3" aria-live="polite">
-          {% if moto_contexto %}{% include "servicios/partials/moto_contexto.html" with moto=moto_contexto %}{% endif %}
-        </div>
       </div>
     </section>
 
@@ -79,6 +79,24 @@
         </div>
       </div>
     </section>
+
+    {% if form.moto %}
+      {# La región viva queda fuera de la sección: esa se oculta (display: none) mientras no hay moto y un lector de pantalla no anuncia cambios en un nodo oculto. #}
+      <p id="proximos-cambios-estado" class="visually-hidden" role="status" aria-live="polite">{{ proximos.resumen }}</p>
+      <section class="card form-section-card mb-4 proximos-cambios-seccion" aria-labelledby="proximos-cambios-titulo">
+        <div class="card-body">
+          <div class="form-section-title">
+            <span class="section-icon">{% include "shared/icon.html" with name="history" %}</span>
+            <div><h2 id="proximos-cambios-titulo">Próximos cambios</h2><small class="text-secondary">Lo que falta para cada mantenimiento, según el kilometraje.</small></div>
+          </div>
+          {# Sin espacios entre las etiquetas: sin moto el contenedor queda sin hijos y el CSS oculta la sección. #}
+          <div id="proximos-cambios" data-proximos-cambios
+               hx-get="{% url 'servicios:proximos_cambios' %}"
+               hx-trigger="change from:#id_moto, change from:#id_fecha, input delay:300ms from:#id_kilometraje"
+               hx-include="#id_moto, #id_fecha, #id_kilometraje" hx-sync="this:replace" hx-swap="innerHTML">{% if proximos %}{% include "servicios/partials/proximos_cambios.html" %}{% endif %}</div>
+        </div>
+      </section>
+    {% endif %}
 
     <section class="card form-section-card mb-4" aria-labelledby="trabajos-servicio">
       <div class="card-body">

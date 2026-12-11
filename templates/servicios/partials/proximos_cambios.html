@@ -1,0 +1,26 @@
+<p class="proximos-encabezado">{{ proximos.encabezado }}</p>
+{% if proximos.nota %}<p class="proximos-nota">{{ proximos.nota }}</p>{% endif %}
+{% if not proximos.hay_reglas %}
+  <p class="proximos-vacio">Todavía no hay nada para calcular: ningún mantenimiento tiene alertas con intervalo configurado.</p>
+{% elif proximos.filas %}
+  <ul class="proximos-lista">
+    {% for fila in proximos.filas %}
+      <li class="proximo-fila" data-estado="{{ fila.severidad }}" data-fila-tipo="{{ fila.tipo_id }}">
+        {% if fila.severidad == "vencido" or fila.severidad == "aviso" %}{% include "shared/icon.html" with name="alert" %}{% elif fila.severidad == "al_dia" %}{% include "shared/icon.html" with name="check" %}{% else %}{% include "shared/icon.html" with name="info" %}{% endif %}
+        <strong class="proximo-nombre">{{ fila.nombre }}</strong>
+        <span class="badge status-badge {% if fila.severidad == "vencido" %}status-danger{% elif fila.severidad == "aviso" %}status-warning{% elif fila.severidad == "al_dia" %}status-success{% else %}status-neutral{% endif %}">{{ fila.etiqueta }}</span>
+        <span class="proximo-detalle">{{ fila.detalle }}</span>
+        {% if fila.puede_hacerse_hoy %}
+          <span class="proximo-registra" data-registrando hidden>Se registra en este servicio</span>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-hacer-hoy="{{ fila.tipo_id }}" hidden>Hacerlo hoy</button>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% if proximos.sin_calculo or es_propietario_actual or not proximos.hay_reglas %}
+  <p class="proximos-pie">
+    {% if proximos.sin_calculo %}No se calculan porque no participan en alertas o no tienen intervalo: {{ proximos.sin_calculo|join:", " }}.{% endif %}
+    {% if es_propietario_actual %}<a href="{% url 'mantenimientos:configuracion' %}">Configurar reglas</a>{% elif not proximos.hay_reglas %}Pedile al propietario que configure los intervalos.{% endif %}
+  </p>
+{% endif %}

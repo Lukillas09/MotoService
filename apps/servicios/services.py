@@ -1,11 +1,16 @@
+from datetime import date, timedelta
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.clientes.models import Cliente
 from apps.mantenimientos.models import MantenimientoRealizado
 from apps.motos.models import Moto
 
 LARGO_MAXIMO_BUSQUEDA = 100  # MotoQuerySet.buscar arma un OR por palabra: un texto enorme rompe SQLite.
+KILOMETRAJE_MAXIMO_PANEL = 9_999_999
+FECHA_MINIMA_PANEL = date(2000, 1, 1)
 
 
 def kilometraje_menor_sin_confirmar(servicio, moto, kilometraje, confirmado):
@@ -18,6 +23,29 @@ def kilometraje_menor_sin_confirmar(servicio, moto, kilometraje, confirmado):
         return False
     cambio = not servicio.pk or kilometraje != servicio.kilometraje
     return bool(kilometraje < moto.kilometraje_actual and cambio and not confirmado)
+
+
+def leer_referencias_panel(kilometraje, fecha, hoy=None):
+    """Kilometraje y fecha del panel "Próximos cambios", tal como llegan del navegador.
+
+    Lo que no sea un entero >= 0 razonable o una fecha ISO entre 2000 y hoy + 366 días
+    se ignora (``None``): el panel se calcula igual y nunca falla por un dato a medio escribir.
+    """
+    hoy = hoy or timezone.localdate()
+    texto_km = str(kilometraje or "").strip()
+    km = None
+    # La longitud se mira antes de int(): un texto larguísimo de dígitos no debe llegar a convertirse.
+    if texto_km.isascii() and texto_km.isdigit() and len(texto_km) <= 12:
+        km = int(texto_km)
+        if km > KILOMETRAJE_MAXIMO_PANEL:
+            km = None
+    try:
+        fecha_leida = date.fromisoformat(str(fecha or "").strip())
+    except (ValueError, OverflowError):
+        fecha_leida = None
+    if fecha_leida and not FECHA_MINIMA_PANEL <= fecha_leida <= hoy + timedelta(days=366):
+        fecha_leida = None
+    return km, fecha_leida
 
 
 @transaction.atomic
