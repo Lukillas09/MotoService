@@ -8,7 +8,6 @@
   <a class="back-link mb-3" href="{% url 'notificaciones:alertas' %}?seguimiento=todos">{% include "shared/icon.html" with name="chevron-left" %} Volver a alertas</a>
   <header class="page-header">
     <div>
-      <p class="page-eyebrow">Seguimiento de mantenimiento</p>
       <h1 class="page-title">{{ alerta.tipo_mantenimiento.nombre }}</h1>
       <p class="page-subtitle">{{ alerta.moto.marca }} {{ alerta.moto.modelo }} · {{ alerta.moto.patente|default:"Sin patente" }} · {{ alerta.moto.cliente.nombre_completo }}</p>
     </div>

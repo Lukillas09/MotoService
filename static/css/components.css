@@ -1,6 +1,6 @@
 /* Componentes reutilizables: cards, botones, modal de confirmación, formularios, filtros,
-   badges, patente, moto genérica, cards de persona y contacto, detalle, estados vacíos,
-   toasts, barra de carga y paginación. */
+   badges, patente Mercosur, medidor de próximo service, identidad de moto, cards de persona
+   y contacto, detalle, estados vacíos, toasts, barra de carga, paginación y movimiento. */
 
 .card {
   background: var(--surface);
@@ -11,37 +11,44 @@
 
 .record-card,
 .interactive-card {
-  transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+  transition: border-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-normal);
 }
 
-.record-card:hover,
-.interactive-card:hover {
-  border-color: var(--border-accent);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-0.16rem);
+@media (hover: hover) and (pointer: fine) {
+  .record-card:hover,
+  .interactive-card:hover {
+    border-color: var(--border-accent);
+    box-shadow: var(--shadow-md);
+  }
 }
 
+/* Botones: respuesta inmediata al presionar; el hover sólo cambia color. */
 .btn {
-  --bs-btn-border-radius: 0.7rem;
+  --bs-btn-border-radius: var(--radius-md);
+  --bs-btn-font-family: var(--font-body);
   min-height: 2.6rem;
-  padding: 0.58rem 0.95rem;
-  font-weight: 700;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform 140ms var(--ease-out);
 }
 
-.btn:hover {
-  transform: translateY(-0.08rem);
+.btn:active,
+.btn.active {
+  transform: scale(0.97);
 }
 
-.btn:active {
-  transform: translateY(0);
+.btn-sm {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
 }
 
 .btn .ui-icon,
 .btn > .ui-icon {
   width: 1.1rem;
   height: 1.1rem;
-  margin-right: 0.35rem;
+  margin-right: 0.4rem;
   vertical-align: -0.2rem;
 }
 
@@ -52,17 +59,41 @@
   --bs-btn-hover-border-color: var(--color-primary-fill-strong);
   --bs-btn-active-bg: var(--color-primary-fill-strong);
   --bs-btn-active-border-color: var(--color-primary-fill-strong);
-  box-shadow: 0 0.35rem 0.8rem rgba(7, 94, 229, 0.16);
+  --bs-btn-disabled-bg: var(--color-primary-fill);
+  --bs-btn-disabled-border-color: var(--color-primary-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -4px rgba(7, 94, 229, 0.55);
 }
 
 .btn-outline-primary {
   --bs-btn-color: var(--color-primary);
+  --bs-btn-bg: var(--surface);
   --bs-btn-border-color: var(--border-accent);
   --bs-btn-hover-bg: var(--color-primary-soft);
   --bs-btn-hover-color: var(--color-primary-strong);
   --bs-btn-hover-border-color: var(--border-accent-strong);
   --bs-btn-active-bg: var(--color-primary-soft);
   --bs-btn-active-color: var(--color-primary-strong);
+  --bs-btn-active-border-color: var(--border-accent-strong);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-text-soft);
+  --bs-btn-border-color: var(--border-color);
+  --bs-btn-hover-bg: var(--surface-tertiary);
+  --bs-btn-hover-color: var(--color-ink);
+  --bs-btn-hover-border-color: var(--border-strong);
+  --bs-btn-disabled-color: var(--color-muted);
+  --bs-btn-disabled-border-color: var(--border-color);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--color-danger-strong);
+  --bs-btn-border-color: var(--color-danger-border);
+  --bs-btn-hover-bg: var(--color-danger-soft);
+  --bs-btn-hover-color: var(--color-danger-strong);
+  --bs-btn-hover-border-color: var(--color-danger);
+  --bs-btn-active-bg: var(--color-danger-soft);
+  --bs-btn-active-color: var(--color-danger-strong);
 }
 
 .btn-success {
@@ -70,6 +101,9 @@
   --bs-btn-border-color: var(--color-success-fill);
   --bs-btn-hover-bg: color-mix(in srgb, var(--color-success-fill) 85%, #000);
   --bs-btn-hover-border-color: color-mix(in srgb, var(--color-success-fill) 85%, #000);
+  --bs-btn-active-bg: color-mix(in srgb, var(--color-success-fill) 78%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--color-success-fill) 78%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Botones del modal de confirmación: tonos de estado con contraste AA (texto blanco). */
@@ -90,15 +124,35 @@
 .btn-confirm-danger { --confirm-tone: var(--color-danger-fill); }
 .btn-confirm-warning { --confirm-tone: var(--color-warning-fill); }
 
+/* Modal y offcanvas de Bootstrap: superficies, radios y curvas del sistema. */
+.modal {
+  --bs-modal-border-radius: var(--radius-lg);
+  --bs-modal-border-color: var(--border-color);
+}
+
+.modal.fade .modal-dialog {
+  transform: translateY(0.75rem) scale(0.97);
+  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+
+.modal.show .modal-dialog {
+  transform: none;
+}
+
+.offcanvas {
+  --bs-offcanvas-transition: transform 320ms var(--ease-drawer);
+}
+
 .confirm-modal .modal-content {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
 
 .confirm-modal .modal-title {
   color: var(--color-ink);
-  font-weight: 750;
+  font-family: var(--font-display);
+  font-weight: 700;
 }
 
 .confirm-modal .modal-body {
@@ -114,6 +168,7 @@
   min-height: 2.75rem;
 }
 
+/* Formularios. */
 .form-control,
 .form-select,
 .input-group-text {
@@ -121,7 +176,13 @@
   color: var(--color-ink);
   background-color: var(--surface);
   border-color: var(--border-strong);
-  border-radius: 0.7rem;
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.input-group-text {
+  color: var(--color-muted);
+  background-color: var(--surface-secondary);
 }
 
 .form-control::placeholder {
@@ -135,6 +196,11 @@
   box-shadow: var(--shadow-focus);
 }
 
+.form-check-input:checked {
+  background-color: var(--color-primary-fill);
+  border-color: var(--color-primary-fill);
+}
+
 .invalid-feedback {
   color: var(--color-danger-strong);
   font-weight: 600;
@@ -142,9 +208,10 @@
 
 .form-label,
 legend {
+  margin-bottom: 0.35rem;
   color: var(--color-ink);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .form-text {
@@ -156,7 +223,7 @@ legend {
 .form-field:has(> .invalid-feedback) .form-control,
 .form-field:has(> .invalid-feedback) .form-select {
   border-color: var(--color-danger);
-  box-shadow: 0 0 0 0.16rem rgba(229, 45, 67, 0.1);
+  box-shadow: 0 0 0 0.16rem color-mix(in srgb, var(--color-danger) 14%, transparent);
 }
 
 .confirmation-check {
@@ -168,56 +235,74 @@ legend {
 
 .input-group > .form-control:not(:last-child),
 .input-group > .form-select:not(:last-child) {
-  border-radius: 0.7rem 0 0 0.7rem;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.input-group > .input-group-text:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
 }
 
 .input-group > .input-group-text:last-child,
 .input-group > .btn:last-child {
-  border-radius: 0 0.7rem 0.7rem 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
+/* Filtros y pestañas: segmentos compactos, el activo en azul de marca. */
 .nav-pills {
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .nav-pills .nav-link,
 .filter-chip {
-  padding: 0.52rem 0.85rem;
+  display: inline-flex;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.85rem;
+  align-items: center;
   color: var(--color-text-soft);
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), transform 140ms var(--ease-out);
 }
 
-.nav-pills .nav-link:hover,
-.filter-chip:hover {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border-color: var(--border-accent);
+.nav-pills .nav-link:active,
+.filter-chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-pills .nav-link:hover,
+  .filter-chip:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    border-color: var(--border-accent);
+  }
 }
 
 .nav-pills .nav-link.active,
-.filter-chip.active {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary);
-  box-shadow: 0 0.2rem 0.6rem rgba(7, 94, 229, 0.09);
+.filter-chip.active,
+.nav-pills .nav-link.active:hover,
+.filter-chip.active:hover {
+  color: var(--color-on-fill);
+  background: var(--color-primary-fill);
+  border-color: var(--color-primary-fill);
 }
 
 .filter-chip-count {
   display: inline-grid;
-  min-width: 1.4rem;
-  height: 1.4rem;
-  margin-left: 0.35rem;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  margin-left: 0.4rem;
   padding-inline: 0.3rem;
   place-items: center;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  border-radius: 999px;
-  font-size: 0.72rem;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: var(--radius-xs);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .filter-card .card-body {
@@ -226,36 +311,52 @@ legend {
 
 .filter-label {
   display: block;
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.4rem;
   color: var(--color-muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
+/* Estados: etiqueta de taller, con punto de color; el texto siempre nombra el estado. */
 .badge,
 .status-badge {
-  border-radius: 999px;
-  font-weight: 800;
-  letter-spacing: 0.015em;
+  border-radius: var(--radius-xs);
+  font-weight: 600;
 }
 
 .status-badge {
   display: inline-flex;
-  min-height: 1.65rem;
-  padding: 0.3rem 0.62rem;
+  min-height: 1.6rem;
+  padding: 0.2rem 0.5rem;
   align-items: center;
+  gap: 0.4rem;
   border: 1px solid transparent;
-  font-size: 0.68rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
   text-transform: uppercase;
-  transition: transform var(--transition-fast), background-color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  width: 0.4rem;
+  height: 0.4rem;
+  flex: 0 0 auto;
+  background: currentColor;
+  border-radius: 50%;
+  content: "";
 }
 
 .status-danger {
   color: var(--color-danger-strong);
   background: var(--color-danger-soft);
   border-color: var(--color-danger-border);
+}
+
+/* Vencido: el punto late suave para marcar lo que no puede esperar. */
+.status-danger::before {
+  animation: punto-vivo 2.2s var(--ease-out) infinite;
 }
 
 .status-warning,
@@ -289,24 +390,124 @@ legend {
   border-color: var(--color-neutral-border);
 }
 
+/* Patente Mercosur: placa blanca con franja azul superior, letras negras espaciadas.
+   Es la cara de cada moto: no hay fotos. */
 .plate-chip {
+  position: relative;
   display: inline-flex;
-  padding: 0.28rem 0.55rem;
+  min-height: 1.75rem;
+  padding: 0.42rem 0.55rem 0.18rem;
   align-items: center;
   gap: 0.3rem;
-  color: var(--color-text-soft);
-  background: var(--surface-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 0.45rem;
-  font-size: 0.73rem;
-  font-weight: 800;
-  letter-spacing: 0.035em;
+  overflow: hidden;
+  color: var(--plate-ink);
+  background: var(--plate-bg);
+  border: 1px solid var(--plate-edge);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 1px 0 rgba(11, 23, 48, 0.08);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.plate-chip::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.26rem;
+  background: var(--plate-band);
+  content: "";
 }
 
 .plate-chip .ui-icon {
   width: 0.9rem;
   height: 0.9rem;
+}
+
+.plate-chip-lg {
+  min-height: 2.4rem;
+  padding: 0.62rem 0.85rem 0.3rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.16em;
+}
+
+.plate-chip-lg::before {
+  height: 0.38rem;
+}
+
+/* Medidor de próximo service: cuánto del intervalo se consumió, por km o por fecha.
+   La barra llena es el límite; pasado el límite queda roja y completa. */
+.service-meter {
+  --meter-color: var(--color-success);
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+}
+
+.service-meter[data-tono="warning"] { --meter-color: var(--color-warning); }
+.service-meter[data-tono="danger"] { --meter-color: var(--color-danger); }
+.service-meter[data-tono="neutral"] { --meter-color: var(--border-strong); }
+
+.service-meter-track {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--meter-track);
+  border-radius: 999px;
+}
+
+/* Marcas cada cuarto del intervalo, como las rayas de una regla. */
+.service-meter-track::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), color-mix(in srgb, var(--surface) 70%, transparent) calc(25% - 1px) 25%);
+  content: "";
+}
+
+.service-meter-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--meter-color);
+  border-radius: inherit;
+  transform: scaleX(calc(var(--meter-pct, 0) / 100));
+  transform-origin: left center;
+  transition: transform 900ms var(--ease-out);
+}
+
+/* Al aparecer, la barra se llena desde cero: muestra el avance en lugar de afirmarlo. */
+@starting-style {
+  .service-meter-fill {
+    transform: scaleX(0);
+  }
+}
+
+.service-meter-figures {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+
+.service-meter-figures span {
+  color: var(--color-text-soft);
+  font-weight: 500;
+}
+
+.service-meter-figures .is-over {
+  color: var(--color-danger-strong);
+  font-weight: 600;
+}
+
+.service-meter-figures .is-soon {
+  color: var(--color-warning-strong);
+  font-weight: 600;
 }
 
 .moto-identity {
@@ -324,7 +525,7 @@ legend {
 
 .moto-card-body {
   display: flex;
-  padding: 0.85rem;
+  padding: 1rem;
   gap: 0.9rem;
 }
 
@@ -338,19 +539,20 @@ legend {
 .moto-card-copy h2,
 .moto-card-copy h3 {
   overflow: hidden;
-  margin: 0.5rem 0 0.2rem;
+  margin: 0.6rem 0 0.15rem;
   color: var(--color-ink);
-  font-size: 1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .moto-card-copy p {
   overflow: hidden;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.15rem;
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -358,7 +560,7 @@ legend {
 .moto-card-actions {
   display: flex;
   margin-top: auto;
-  padding-top: 0.55rem;
+  padding-top: 0.7rem;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
@@ -373,21 +575,23 @@ legend {
 
 .person-avatar {
   display: inline-grid;
-  width: 3rem;
-  height: 3rem;
+  width: 2.9rem;
+  height: 2.9rem;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
-  border-radius: 0.9rem;
-  font-size: 1rem;
-  font-weight: 800;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .person-avatar-lg {
   width: 4rem;
   height: 4rem;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
 }
 
 .person-card-content {
@@ -402,18 +606,19 @@ legend {
   overflow: hidden;
   margin: 0;
   color: var(--color-ink);
-  font-size: 1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .person-card-meta {
   display: grid;
-  margin-top: 0.45rem;
+  margin-top: 0.4rem;
   gap: 0.25rem;
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .person-card-meta span {
@@ -430,9 +635,15 @@ legend {
 .person-card-actions {
   display: flex;
   margin-top: auto;
-  padding-top: 0.7rem;
+  padding-top: 0.75rem;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.45rem;
+}
+
+.person-card-actions .btn,
+.person-card-actions .contacto-cliente-trigger {
+  min-height: 2.5rem;
 }
 
 .contacto-cliente {
@@ -447,13 +658,22 @@ legend {
   white-space: nowrap;
 }
 
+/* Menú de contacto: aparece desde su botón, no desde el centro. */
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--border-color);
+  --bs-dropdown-border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.dropdown-menu.show {
+  animation: menu-in 180ms var(--ease-out);
+  transform-origin: top right;
+}
+
 .contacto-cliente-menu {
   width: max-content;
   min-width: min(17rem, calc(100vw - 2rem));
   padding: 0.4rem;
-  border-color: var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
 }
 
 .contacto-cliente-opcion {
@@ -464,7 +684,7 @@ legend {
   gap: 0.65rem;
   color: var(--color-text);
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   white-space: normal;
 }
 
@@ -480,7 +700,7 @@ legend {
 }
 
 .contacto-cliente-whatsapp {
-  color: var(--color-success);
+  color: var(--color-success-strong);
 }
 
 .contacto-cliente-whatsapp:hover,
@@ -494,13 +714,12 @@ legend {
   opacity: 1;
 }
 
+/* Fichas de detalle: etiqueta chica arriba, dato grande abajo. */
 .detail-grid dt {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
   color: var(--color-muted);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
+  font-size: 0.84rem;
+  font-weight: 500;
 }
 
 .detail-grid dd {
@@ -512,72 +731,82 @@ legend {
 .detail-stat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0;
+  overflow: hidden;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
 }
 
 .detail-stat {
   min-width: 0;
-  padding: 0.85rem;
-  background: var(--surface-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-left: 1px solid var(--border-color);
+}
+
+.detail-stat:first-child {
+  border-left: 0;
 }
 
 .detail-stat span {
   display: block;
   color: var(--color-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 500;
 }
 
 .detail-stat strong {
   display: block;
   overflow: hidden;
-  margin-top: 0.2rem;
+  margin-top: 0.1rem;
   color: var(--color-ink);
-  font-size: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .form-section-card .card-body {
-  padding: 1.3rem;
+  padding: 1.35rem;
 }
 
 .form-section-title {
   display: flex;
   margin-bottom: 1rem;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.7rem;
   color: var(--color-ink);
 }
 
 .form-section-title .section-icon,
 .section-icon {
   display: inline-grid;
-  width: 2.45rem;
-  height: 2.45rem;
+  width: 2.35rem;
+  height: 2.35rem;
   flex: 0 0 auto;
   place-items: center;
   color: var(--color-primary);
   background: var(--color-primary-soft);
-  border-radius: 0.7rem;
+  border-radius: var(--radius-md);
 }
 
 .form-section-title h2,
 .form-section-title h3 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .back-link {
   display: inline-flex;
+  min-height: 2.25rem;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   color: var(--color-muted);
-  font-size: 0.84rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -588,6 +817,11 @@ legend {
 .back-link .ui-icon {
   width: 1rem;
   height: 1rem;
+  transition: transform var(--transition-fast);
+}
+
+.back-link:hover .ui-icon {
+  transform: translateX(-0.15rem);
 }
 
 .info-card {
@@ -595,39 +829,34 @@ legend {
   overflow: hidden;
 }
 
-.info-card::after {
-  position: absolute;
-  width: 9rem;
-  height: 9rem;
-  right: -4rem;
-  bottom: -5rem;
-  background: currentColor;
-  border-radius: 50%;
-  content: "";
-  opacity: 0.055;
+/* Estado vacío: tranquilo, con una acción clara. */
+.empty-state {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  box-shadow: none;
 }
 
-.empty-state {
-  background: linear-gradient(145deg, var(--surface), var(--surface-secondary));
-  border: 1px dashed var(--border-strong);
-  box-shadow: none;
+.card .empty-state {
+  background: var(--surface-secondary);
+  border-color: transparent;
 }
 
 .empty-state-icon {
   display: inline-grid;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 3.25rem;
+  height: 3.25rem;
   place-items: center;
   color: var(--color-primary);
   background: var(--color-primary-soft);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
 }
 
 .empty-state-icon .ui-icon {
-  width: 1.7rem;
-  height: 1.7rem;
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
+/* Toasts: entran desde arriba a la derecha, donde viven, y salen por el mismo lado. */
 .app-toast-stack {
   position: fixed;
   z-index: 1090;
@@ -641,14 +870,27 @@ legend {
 .app-toast {
   display: grid;
   margin: 0;
-  padding: 0.8rem 2.8rem 0.8rem 0.85rem;
+  padding: 0.85rem 2.8rem 0.85rem 0.9rem;
   align-items: center;
   grid-template-columns: auto 1fr;
   gap: 0.65rem;
-  border: 1px solid currentColor;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  animation: toast-in 220ms ease both;
+  box-shadow: var(--shadow-lg);
+  color: var(--color-ink);
+  font-weight: 500;
+  animation: toast-in 420ms var(--ease-out) backwards;
+}
+
+.app-toast.alert-success .app-toast-icon { color: var(--color-success); }
+.app-toast.alert-danger .app-toast-icon { color: var(--color-danger); }
+.app-toast.alert-warning .app-toast-icon { color: var(--color-warning); }
+.app-toast.alert-info .app-toast-icon { color: var(--color-primary); }
+
+.app-toast.fade:not(.show) {
+  transform: translateX(1rem);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
 .app-toast-icon {
@@ -661,7 +903,7 @@ legend {
   top: 0;
   right: 0;
   left: 0;
-  height: 0.2rem;
+  height: 0.18rem;
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
@@ -672,22 +914,13 @@ legend {
   display: block;
   width: 35%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--color-primary), #5bbcff, transparent);
-  animation: loading-bar 950ms ease-in-out infinite;
+  background: var(--color-primary);
+  border-radius: 0 2px 2px 0;
+  animation: loading-bar 900ms var(--ease-in-out) infinite;
 }
 
 .app-loading-bar.is-visible {
   opacity: 1;
-}
-
-@keyframes toast-in {
-  from { opacity: 0; transform: translateY(-0.6rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes loading-bar {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(310%); }
 }
 
 /* Paginación de listados */
@@ -703,8 +936,8 @@ legend {
 .pagination-summary {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 500;
 }
 
 .pagination-list {
@@ -728,10 +961,15 @@ legend {
   color: var(--color-text);
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-weight: 700;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), transform 140ms var(--ease-out);
+}
+
+.pagination-link:active {
+  transform: scale(0.96);
 }
 
 .pagination-link:hover {
@@ -775,18 +1013,114 @@ legend {
   width: auto;
   margin-bottom: 0.5rem;
   color: var(--color-ink);
-  font-size: 0.9rem;
-  font-weight: 750;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .theme-picker .btn {
   min-height: 2.75rem;
   padding-inline: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 0.92rem;
 }
 
 .theme-picker-help {
   margin: 0.5rem 0 0;
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
+}
+
+/* ---------------------------------------------------------------------------------
+   Movimiento. Un solo idioma: salida exponencial (--ease-out), entradas desde un
+   estado ya casi visible y salidas más rápidas que las entradas. Todo se apaga con
+   prefers-reduced-motion (responsive.css).
+   --------------------------------------------------------------------------------- */
+
+/* Transiciones entre páginas (Chrome/Edge 126+, Safari 18.2+). Sin soporte, la
+   navegación es la de siempre. El riel y la barra superior quedan quietos; el
+   contenido sube apenas al llegar y el indicador del menú viaja a la sección nueva. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(riel),
+::view-transition-group(barra-superior) {
+  animation: none;
+}
+
+::view-transition-old(riel),
+::view-transition-new(riel),
+::view-transition-old(barra-superior),
+::view-transition-new(barra-superior) {
+  animation-duration: 180ms;
+}
+
+::view-transition-old(contenido) {
+  animation: vista-sale 110ms var(--ease-out) both;
+}
+
+::view-transition-new(contenido) {
+  animation: vista-entra 340ms var(--ease-out) both;
+}
+
+::view-transition-group(indicador-riel),
+::view-transition-group(indicador-movil) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out);
+  /* El indicador viaja por encima del riel: en modo pantalla, el texto y los iconos
+     siguen viéndose a través de él mientras se desliza. */
+  mix-blend-mode: screen;
+}
+
+::view-transition-group(root) {
+  animation-duration: 200ms;
+}
+
+/* Listas que se arman al entrar: cada fila 40 ms después de la anterior. El estado
+   final es el visible: sin animación, todo está ahí. */
+.stagger > :not(.offcanvas) {
+  animation: fila-entra 420ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+}
+
+/* Resultados que trae HTMX: aparecen sin saltos. */
+.htmx-added {
+  animation: fila-entra 260ms var(--ease-out) backwards;
+}
+
+.htmx-request.htmx-indicator,
+.htmx-request .htmx-indicator {
+  opacity: 1;
+}
+
+@keyframes vista-sale {
+  to { opacity: 0; filter: blur(2px); }
+}
+
+/* El desenfoque breve funde las dos pantallas en una sola transformación. */
+@keyframes vista-entra {
+  from { opacity: 0; filter: blur(3px); transform: translateY(0.6rem); }
+}
+
+@keyframes fila-entra {
+  from { opacity: 0; transform: translateY(0.5rem); }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-0.25rem); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-0.75rem) scale(0.98); }
+}
+
+@keyframes loading-bar {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(310%); }
+}
+
+@keyframes punto-vivo {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  60% { box-shadow: 0 0 0 0.32rem color-mix(in srgb, currentColor 0%, transparent); }
 }

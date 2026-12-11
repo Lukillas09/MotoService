@@ -7,18 +7,18 @@ La interfaz de MotoService está orientada a responder primero qué requiere ate
 El CSS propio vive en `static/css/`, dividido por responsabilidad y cargado sin build step mediante `<link>` en este orden desde `base.html`:
 
 1. `tokens.css`: variables de color, superficies, bordes, radios, sombras, espacios y tiempos.
-2. `base.css`: reset mínimo, tipografía, foco, marca, shell autenticado (sidebar, topbar, contenido), encabezados de página, shell público y versión.
-3. `components.css`: cards, botones, modal de confirmación, formularios, filtros, badges, patente, moto genérica, cards de persona y contacto, detalle, estados vacíos, toasts, barra de carga y paginación.
+2. `base.css`: fuentes Barlow (`@font-face`), reset mínimo, tipografía, foco, marca, shell autenticado (sidebar, topbar, contenido), encabezados de página, shell público y versión.
+3. `components.css`: cards, botones, modal de confirmación, formularios, filtros, badges, patente Mercosur, medidor de próximo service, moto genérica, cards de persona y contacto, detalle, estados vacíos, toasts, barra de carga y paginación.
 4. `pages.css`: dashboard, búsqueda, ficha de moto, historial, alertas y seguimiento, formulario de servicio, exportaciones, login, guía y usuarios.
 5. `responsive.css`: media queries por ancho y `prefers-reduced-motion`; va después de componentes y páginas para ganarles.
 6. `utilities.css`: utilidades de una responsabilidad, al final.
 
 No se usa `@import`, que encadenaría descargas. La alternativa de un único archivo sin `@import` sólo es posible concatenando, es decir, con un build step. Los seis `<link>` se piden en paralelo, WhiteNoise los sirve con hash y caché inmutable, y el service worker los precarga. La división se verificó con capturas píxel a píxel de 19 pantallas en escritorio y móvil, además de hover y offcanvas abiertos.
 
-Quedan seis `!important`, todos necesarios:
+Quedan siete `!important`, todos necesarios:
 
 - `.text-secondary` (`utilities.css`) reemplaza una utilidad de Bootstrap que ya usa `!important`.
-- Los cuatro de `prefers-reduced-motion` (`responsive.css`) tienen que ganarle a cualquier transición o animación.
+- Los cinco de `prefers-reduced-motion` (`responsive.css`) tienen que ganarle a cualquier transición o animación; uno anula las demoras escalonadas para que nada quede invisible esperando.
 - `.theme-switching` (`tokens.css`) anula las transiciones mientras cambia el tema.
 
 Se quitaron diez que no hacían falta:
@@ -27,7 +27,21 @@ Se quitaron diez que no hacían falta:
 - El `border: 0` de `.dashboard-hero` y el `box-shadow: none` de `.quick-search-card .input-group`, que no competían con ninguna regla.
 - Los anchos y bordes de los offcanvas (`.follow-up-drawer`, `.mobile-more`), que ahora usan las variables `--bs-offcanvas-width` y `--bs-offcanvas-border-color` de Bootstrap.
 
-Los tokens principales viven en `static/css/tokens.css`. El azul `#075ee5` identifica acciones y navegación; rojo, naranja, verde, celeste y violeta comunican estados. Las superficies usan blanco y grises azulados suaves, con bordes discretos, radios de 10 a 24 px según jerarquía y dos niveles de sombra. La tipografía utiliza la pila del sistema para evitar descargas adicionales.
+Los tokens principales viven en `static/css/tokens.css`.
+
+### Mundo visual: «Patente y libreta de service»
+
+El rediseño de diciembre de 2026 parte de referentes del rubro (los tableros de trabajo de Shopmonkey y Tekmetric, las colas de recordatorios por km y fecha de Autoflow y Motive) y de tres restricciones fijas: el azul del logo como color de marca, sin verde mezclado; el logo y los iconos actuales; y motos sin fotos.
+
+- **Riel lateral azul profundo** (`--rail-*`): el azul del logo llevado a tinta, igual en claro y oscuro. El ítem activo es una pastilla `#075ee5` con texto blanco. En móvil, la barra inferior usa el mismo riel.
+- **Fondo de papel frío** (`--surface-secondary` `#f1f4f9`) con cards blancas, bordes finos y sombras con desplazamiento. Radios de 4 a 18 px: precisos, no inflados.
+- **Tipografía Barlow**, servida desde `static/fonts/barlow/` (OFL 1.1, sin CDN, sólo subconjunto latino, ~135 KB en seis archivos woff2 con `font-display: swap`; tres se precargan y el service worker los guarda). Barlow nace de las patentes y la señalética vial: Barlow Semi Condensed 700 para títulos y números grandes, Barlow 400–600 para texto. Las cifras usan números tabulares.
+- **Patente Mercosur** (`.plate-chip`, `.plate-chip-lg`): placa blanca con franja azul arriba y letras negras espaciadas. Es la cara de cada moto en todas las pantallas.
+- **Medidor de próximo service** (`templates/shared/medidor_service.html`, `.service-meter`): barra con marcas cada cuarto que muestra cuánto del intervalo se consumió según el límite que llega primero (`ResultadoMantenimiento.avance_porcentaje`), con el texto «Faltan 571 km», «Vencido hace 12 días», etc. Sólo lo vencido va en rojo y lo próximo en ámbar; el color nunca es la única pista. Aparece en Inicio, Alertas y la ficha de la moto.
+- **Estados**: etiquetas en versalitas con un punto de color; el de «Vencido» late suave.
+- **Inicio «Hoy en el taller»**: tira única de indicadores (vencidos, próximos, en el taller, clientes, motos), la cola «Requieren atención» con patente, medidor y acciones, y los últimos servicios con la fecha como sello de libreta.
+- **Ficha de moto**: la patente grande encabeza la ficha y el historial se dibuja como libreta de service sobre una línea de tiempo.
+- Se retiraron las etiquetas sobre los títulos (`page-eyebrow`), el hero con degradé y las cuatro tarjetas iguales de KPIs.
 
 Los estados técnicos y humanos permanecen separados:
 
@@ -104,7 +118,7 @@ Las páginas autocontenidas (errores 4xx/5xx y offline) no cargan el CSS ni el J
 
 ### Contraste
 
-`scripts/verificar_contraste.py` calcula el contraste WCAG de 42 pares token/fondo en los dos temas: 4.5:1 para texto y 3:1 para bordes de controles, bordes de badges e iconos. Un test lo ejecuta en la suite y otro exige que cada token de color claro tenga su valor oscuro. El tema oscuro cumple todos los pares. En claro hay ocho excepciones documentadas en el script: el borde de inputs (`--border-strong`, 1.4:1) y los bordes pastel de los badges, que son decisiones previas de diseño y quedan para una revisión del tema claro.
+`scripts/verificar_contraste.py` calcula el contraste WCAG de 42 pares token/fondo en los dos temas: 4.5:1 para texto y 3:1 para bordes de controles, bordes de badges e iconos. Un test lo ejecuta en la suite y otro exige que cada token de color claro tenga su valor oscuro. El tema oscuro cumple todos los pares. En claro quedan seis excepciones documentadas en el script: los bordes pastel de los badges, que acompañan una etiqueta con texto. El borde de inputs (`--border-strong`) ya cumple 3:1 en los dos temas. El script también verifica el riel lateral, la pastilla activa y la patente.
 
 Para esta entrega se ajustaron tres valores del tema claro por contraste:
 
@@ -114,7 +128,18 @@ Para esta entrega se ajustaron tres valores del tema claro por contraste:
 
 ## Interacción, accesibilidad y movimiento
 
-Cards, botones, inputs, badges y navegación usan transiciones de 160 a 220 ms. Los offcanvas conservan la transición accesible de Bootstrap. `prefers-reduced-motion: reduce` reduce animaciones y transiciones globalmente.
+### Movimiento
+
+Un solo idioma, definido en `tokens.css` y `components.css`: curvas de salida fuertes (`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`), entradas desde un estado casi visible, salidas más rápidas que las entradas y nada de `ease-in`. Las acciones que se repiten decenas de veces por día casi no se animan; las raras pueden lucirse.
+
+- **Transiciones entre páginas** con `@view-transition { navigation: auto; }` (Chrome/Edge 126+, Safari 18.2+; en Firefox la navegación es la de siempre). El riel y la barra superior quedan quietos, el contenido entra subiendo con un desenfoque breve y **el indicador del menú se desliza** de la sección anterior a la nueva (`view-transition-name: indicador-riel` en la pastilla activa; `indicador-movil` en la barra inferior). La pastilla viaja en modo pantalla para no tapar el texto.
+- **Listas escalonadas** (`.stagger` con `--i` por fila): 40 ms entre filas, máximo diez. Se usan en Inicio, Alertas, clientes, motos, servicios y la ficha. La animación usa `fill-mode: backwards`, así nunca fija transformaciones (los offcanvas siguen deslizándose normal).
+- **Indicadores que cuentan** (`data-contar`, en `app.js`): los números de Inicio suben desde cero una vez al abrir la página. El valor real ya está en el HTML.
+- **Medidor** que se llena desde cero al aparecer (`@starting-style`).
+- **Feedback al presionar**: botones, filtros, paginación y navegación móvil bajan a `scale(0.97)`. Los hover sólo cambian color y están limitados a `(hover: hover) and (pointer: fine)`.
+- Menús desplegables que aparecen desde su botón, modal que sube apenas, offcanvas con curva de cajón, toasts que entran desde arriba.
+
+`prefers-reduced-motion: reduce` apaga las transiciones entre páginas, el conteo y todas las animaciones y demoras.
 
 La interfaz conserva foco visible, labels asociados, enlace para saltar al contenido, regiones `aria-live`, textos accesibles para acciones de icono y destinos táctiles de al menos 44 px en las acciones principales. El contraste se apoya en texto oscuro y fondos suaves; el color no es la única identificación porque cada badge mantiene su etiqueta.
 

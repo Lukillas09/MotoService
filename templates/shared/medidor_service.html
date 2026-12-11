@@ -1,0 +1,25 @@
+{% load formato %}{% comment %}
+Medidor de próximo service. Recibe `alerta` (ResultadoMantenimiento).
+La barra muestra cuánto del intervalo se consumió según el límite que llega primero
+(km o fecha); el texto siempre dice lo mismo en palabras, así el color no es la única pista.
+{% endcomment %}{% with pct=alerta.avance_porcentaje estado=alerta.estado.value %}
+{% if pct != None %}
+<div class="service-meter" data-tono="{% if estado == 'VENCIDO' %}danger{% elif estado == 'PROXIMO' %}warning{% elif estado == 'AL_DIA' %}success{% else %}neutral{% endif %}">
+  <div class="service-meter-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="Intervalo de {{ alerta.tipo_mantenimiento.nombre|lower }} consumido: {{ pct }} %">
+    <span class="service-meter-fill" style="--meter-pct: {{ pct }}"></span>
+  </div>
+  <div class="service-meter-figures">
+    {% if alerta.vencido_por_km %}
+      <span class="is-over">Excedido {{ alerta.km_excedidos|miles }} km</span>
+    {% elif alerta.km_restantes != None %}
+      <span{% if alerta.proximo_por_km %} class="is-soon"{% endif %}>Faltan {{ alerta.km_restantes|miles }} km</span>
+    {% endif %}
+    {% if alerta.vencido_por_fecha %}
+      <span class="is-over">{% if alerta.dias_vencido %}Vencido hace {{ alerta.dias_vencido }} día{{ alerta.dias_vencido|pluralize }}{% else %}Vence hoy{% endif %}</span>
+    {% elif alerta.dias_restantes != None %}
+      <span{% if alerta.proximo_por_fecha %} class="is-soon"{% endif %}>Faltan {{ alerta.dias_restantes }} día{{ alerta.dias_restantes|pluralize }}</span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endwith %}

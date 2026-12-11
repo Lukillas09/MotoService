@@ -6,7 +6,7 @@
 <div class="form-wrap">
   <a class="back-link mb-3" href="{% url 'mantenimientos:configuracion' %}">{% include "shared/icon.html" with name="chevron-left" %} Volver a configuración</a>
   <header class="page-header">
-    <div><p class="page-eyebrow">Reglas configurables</p><h1 class="page-title">{{ titulo }}</h1><p class="page-subtitle">Si configurás meses y kilómetros, la alerta se activa con el primer límite alcanzado.</p></div>
+    <div><h1 class="page-title">{{ titulo }}</h1><p class="page-subtitle">Si configurás meses y kilómetros, la alerta se activa con el primer límite alcanzado.</p></div>
   </header>
 
   <form method="post" novalidate>

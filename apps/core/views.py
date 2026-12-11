@@ -114,11 +114,19 @@ def dashboard(request):
         },
     ]
     ultimos_servicios = Servicio.objects.con_detalle()[:5]
+    en_taller = {
+        "label": "En el taller",
+        "value": Servicio.objects.filter(estado=Servicio.Estado.ABIERTO).count(),
+        "tone": "info",
+        "icon": "moto-solid",
+        "url": f'{reverse("servicios:list")}?estado={Servicio.Estado.ABIERTO}',
+    }
     return render(
         request,
         "core/dashboard.html",
         {
             "cards": cards,
+            "en_taller": en_taller,
             "resumen_alertas": resumen_alertas,
             "resumen_seguimientos": resumen_seguimientos,
             "alertas_prioritarias": resumen_seguimientos.accionables[:5],

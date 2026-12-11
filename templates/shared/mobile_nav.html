@@ -2,19 +2,19 @@
 {% with namespace=request.resolver_match.namespace url_name=request.resolver_match.url_name %}
 <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
   <a class="mobile-nav-link {% if namespace == 'core' and not guia_activa %}active{% endif %}" href="{% url 'core:dashboard' %}" {% if namespace == 'core' and not guia_activa %}aria-current="page"{% endif %}>
-    {% include "shared/icon.html" with name="home" %}<span>Inicio</span>
+    <span class="mobile-nav-indicator" aria-hidden="true"></span>{% include "shared/icon.html" with name="home" %}<span>Inicio</span>
   </a>
   <a class="mobile-nav-link {% if namespace == 'clientes' %}active{% endif %}" href="{% url 'clientes:list' %}" {% if namespace == 'clientes' %}aria-current="page"{% endif %}>
-    {% include "shared/icon.html" with name="users" %}<span>Clientes</span>
+    <span class="mobile-nav-indicator" aria-hidden="true"></span>{% include "shared/icon.html" with name="users" %}<span>Clientes</span>
   </a>
   <a class="mobile-nav-action" href="{% url 'servicios:create' %}" aria-label="Registrar nuevo servicio">
     {% include "shared/icon.html" with name="plus" %}<span class="visually-hidden">Nuevo servicio</span>
   </a>
   <a class="mobile-nav-link {% if namespace == 'motos' %}active{% endif %}" href="{% url 'motos:list' %}" {% if namespace == 'motos' %}aria-current="page"{% endif %}>
-    {% include "shared/icon.html" with name="moto-solid" %}<span>Motos</span>
+    <span class="mobile-nav-indicator" aria-hidden="true"></span>{% include "shared/icon.html" with name="moto-solid" %}<span>Motos</span>
   </a>
   <button class="mobile-nav-link {% if guia_activa %}active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMore" aria-controls="mobileMore">
-    {% include "shared/icon.html" with name="menu" %}<span>Más</span>
+    <span class="mobile-nav-indicator" aria-hidden="true"></span>{% include "shared/icon.html" with name="menu" %}<span>Más</span>
   </button>
 </nav>
 

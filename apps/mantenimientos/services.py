@@ -65,6 +65,38 @@ class ResultadoMantenimiento:
             return 0
         return -self.km_restantes
 
+    @property
+    def avance_km(self):
+        """Fracción del intervalo por kilómetros ya recorrida (puede pasar de 1)."""
+        if self.km_restantes is None or self.proximo_km is None or self.ultimo_km is None:
+            return None
+        intervalo = self.proximo_km - self.ultimo_km
+        if intervalo <= 0:
+            return None
+        return (intervalo - self.km_restantes) / intervalo
+
+    @property
+    def avance_fecha(self):
+        """Fracción del intervalo por tiempo ya transcurrida (puede pasar de 1)."""
+        if self.dias_restantes is None or self.proxima_fecha is None or self.ultima_fecha is None:
+            return None
+        intervalo = (self.proxima_fecha - self.ultima_fecha).days
+        if intervalo <= 0:
+            return None
+        return (intervalo - self.dias_restantes) / intervalo
+
+    @property
+    def avance_porcentaje(self):
+        """Avance del límite que llega primero, de 0 a 100, para el medidor de próximo service.
+
+        Igual que el estado, cuenta el primer límite alcanzado: el mayor de km y fecha.
+        None cuando no hay ningún intervalo calculable.
+        """
+        avances = [a for a in (self.avance_km, self.avance_fecha) if a is not None]
+        if not avances:
+            return None
+        return max(0, min(100, round(max(avances) * 100)))
+
 
 @dataclass(frozen=True, slots=True)
 class ResumenAlertas:

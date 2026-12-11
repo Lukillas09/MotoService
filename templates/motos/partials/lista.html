@@ -1,8 +1,8 @@
 {% load formato %}
 {% if motos %}
-  <div class="row g-3">
+  <div class="row g-3 stagger">
     {% for moto in motos %}
-      <div class="col-12 col-md-6 col-xl-4">
+      <div class="col-12 col-md-6 col-xl-4" style="--i: {{ forloop.counter0 }}">
         <article class="card record-card h-100">
           <div class="moto-card-body">
             <div class="moto-card-copy">

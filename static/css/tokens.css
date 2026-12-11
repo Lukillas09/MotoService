@@ -1,80 +1,116 @@
-/* Tokens de diseño: colores, superficies, bordes, radios, sombras, espacios y tiempos.
-   El tema oscuro sólo redefine valores; ninguna regla de los demás archivos depende del tema.
-   El script inline de base.html pone data-bs-theme="light|dark" en <html> antes de cargar el CSS
-   (Automático sigue prefers-color-scheme). Contraste verificado con scripts/verificar_contraste.py. */
+/* Tokens de diseño: colores, superficies, bordes, radios, sombras, tipografía, espacios y movimiento.
+   Mundo visual «Patente y libreta de service»: riel lateral azul profundo derivado del azul del logo,
+   fondo de papel frío, Barlow (nacida de patentes y señalética vial) y la patente Mercosur como
+   identidad de cada moto. El tema oscuro sólo redefine valores; ninguna regla de los demás archivos
+   depende del tema. El script inline de base.html pone data-bs-theme="light|dark" en <html> antes de
+   cargar el CSS (Automático sigue prefers-color-scheme). Contraste verificado con
+   scripts/verificar_contraste.py. */
 
 :root {
   color-scheme: light;
 
   /* Acentos para texto, iconos, bordes e indicadores sobre superficies. */
   --color-primary: #075ee5;
-  --color-primary-strong: #064ec0;
-  --color-primary-soft: #eaf3ff;
-  --color-danger: #e52d43;
-  --color-danger-strong: #c21f34;
-  --color-danger-soft: #fff0f2;
-  --color-danger-border: #ffd2d8;
-  --color-warning: #d97706;
-  --color-warning-strong: #a85b00;
-  --color-warning-soft: #fff7e8;
-  --color-warning-border: #ffe0ad;
-  --color-success: #0a9b5a;
-  --color-success-strong: #087a48;
-  --color-success-soft: #eaf9f1;
-  --color-success-border: #c9eedb;
-  --color-info: #087ccf;
-  --color-info-strong: #075dad;
-  --color-info-soft: #eaf6ff;
-  --color-info-border: #cce9ff;
-  --color-purple: #6d4be8;
-  --color-purple-strong: #5836c8;
-  --color-purple-soft: #f1edff;
-  --color-purple-border: #dcd2ff;
-  --color-neutral-soft: #eef2f7;
-  --color-neutral-border: #dce3ec;
+  --color-primary-strong: #0549b8;
+  --color-primary-soft: #e8f0fd;
+  --color-danger: #d42a3e;
+  --color-danger-strong: #b01d30;
+  --color-danger-soft: #fdeef0;
+  --color-danger-border: #f2b8c0;
+  --color-warning: #c26a00;
+  --color-warning-strong: #8f4d00;
+  --color-warning-soft: #fff4e0;
+  --color-warning-border: #f0cb8c;
+  --color-success: #0d8a52;
+  --color-success-strong: #0a6b40;
+  --color-success-soft: #e7f6ee;
+  --color-success-border: #b3dfc7;
+  --color-info: #0b72c4;
+  --color-info-strong: #095a9c;
+  --color-info-soft: #e7f2fc;
+  --color-info-border: #b6d6f3;
+  --color-purple: #6a4ad8;
+  --color-purple-strong: #5233b8;
+  --color-purple-soft: #f0ecfd;
+  --color-purple-border: #d2c6f7;
+  --color-neutral-soft: #eceff4;
+  --color-neutral-border: #d3d9e3;
 
   /* Rellenos con texto blanco encima (botones, avatar, página actual, timeline). */
   --color-on-fill: #ffffff;
   --color-primary-fill: #075ee5;
-  --color-primary-fill-strong: #064ec0;
-  --color-success-fill: #087a48;
+  --color-primary-fill-strong: #0549b8;
+  --color-success-fill: #0a7a47;
   --color-danger-fill: #c21f34;
-  --color-warning-fill: #a85b00;
+  --color-warning-fill: #a35700;
 
   /* Texto. */
-  --color-ink: #10213e;
-  --color-text: #263a59;
-  --color-text-soft: #46607f;
-  --color-muted: #5d6f8b;
-  --color-placeholder: #91a1b7;
+  --color-ink: #0b1730;
+  --color-text: #24324a;
+  --color-text-soft: #3d4f6e;
+  --color-muted: #55647d;
+  --color-placeholder: #8693a7;
 
   /* Superficies y bordes. */
   --surface: #ffffff;
-  --surface-secondary: #f5f8fc;
-  --surface-tertiary: #edf3fa;
-  --surface-nav-active: #e5f0ff;
-  --border-color: #dce6f2;
-  --border-strong: #c9d7e8;
-  --border-accent: #b9d2f5;
-  --border-accent-strong: #8db7ef;
-  --focus-ring: rgba(7, 94, 229, 0.58);
-  --page-glow: rgba(7, 94, 229, 0.055);
+  --surface-secondary: #f1f4f9;
+  --surface-tertiary: #e8edf5;
+  --surface-nav-active: #e3edfd;
+  --border-color: #dde3ec;
+  --border-strong: #7b889d;
+  --border-accent: #b5cbf2;
+  --border-accent-strong: #7ea4e8;
+  --focus-ring: rgba(7, 94, 229, 0.6);
+  --page-glow: rgba(7, 94, 229, 0.05);
   --screenshot-border: var(--border-color);
 
-  --radius-sm: 0.625rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.125rem;
-  --radius-xl: 1.5rem;
-  --shadow-sm: 0 0.25rem 0.8rem rgba(28, 62, 106, 0.07);
-  --shadow-md: 0 0.75rem 2rem rgba(28, 62, 106, 0.1);
-  --shadow-focus: 0 0 0 0.22rem rgba(7, 94, 229, 0.18);
+  /* Riel lateral: el azul del logo llevado a tinta. Fijo en ambos temas. */
+  --rail-bg: #0a1d40;
+  --rail-bg-deep: #071530;
+  --rail-text: #bccbe6;
+  --rail-text-strong: #ffffff;
+  --rail-muted: #8fa3c7;
+  --rail-hover: #13295a;
+  --rail-line: #1d3363;
+  --rail-pill: #075ee5;
+
+  /* Patente Mercosur: placa blanca, franja azul y letras negras. */
+  --plate-bg: #ffffff;
+  --plate-ink: #0e1420;
+  --plate-band: #0d47b8;
+  --plate-edge: #3a4558;
+
+  /* Medidor de próximo service. */
+  --meter-track: #e3e8f0;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.4rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --shadow-sm: 0 1px 2px rgba(11, 23, 48, 0.06), 0 2px 6px rgba(11, 23, 48, 0.04);
+  --shadow-md: 0 10px 28px -8px rgba(11, 23, 48, 0.18), 0 2px 6px rgba(11, 23, 48, 0.05);
+  --shadow-lg: 0 24px 56px -16px rgba(11, 23, 48, 0.28);
+  --shadow-focus: 0 0 0 0.2rem rgba(7, 94, 229, 0.2);
+
+  --font-body: "Barlow", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+
   --space-1: 0.25rem;
+  --space-2: 0.5rem;
   --space-3: 0.75rem;
+  --space-4: 1rem;
   --space-5: 1.5rem;
-  --sidebar-width: 16rem;
-  --topbar-height: 4.5rem;
-  --transition-fast: 160ms ease;
-  --transition-normal: 220ms ease;
+  --space-6: 2rem;
+  --sidebar-width: 15.5rem;
+  --topbar-height: 4.25rem;
+
+  /* Movimiento: curvas fuertes de salida; nada de ease-in en la interfaz. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-normal: 220ms var(--ease-out);
 }
 
 /* Paleta oscura. Mayor especificidad que [data-bs-theme=dark] de Bootstrap para que
@@ -84,7 +120,7 @@
 
   --color-primary: #7cb2ff;
   --color-primary-strong: #a9cbff;
-  --color-primary-soft: #16294a;
+  --color-primary-soft: #15284a;
   --color-danger: #ff7a8a;
   --color-danger-strong: #ffa3ae;
   --color-danger-soft: #3a1620;
@@ -105,38 +141,50 @@
   --color-purple-strong: #c9baff;
   --color-purple-soft: #231a45;
   --color-purple-border: #7462c6;
-  --color-neutral-soft: #1c2a40;
+  --color-neutral-soft: #1b273b;
   --color-neutral-border: #55688a;
 
   --color-on-fill: #ffffff;
   --color-primary-fill: #2563d9;
   --color-primary-fill-strong: #1c52bb;
-  --color-success-fill: #087a48;
+  --color-success-fill: #0a7a47;
   --color-danger-fill: #c21f34;
-  --color-warning-fill: #a85b00;
+  --color-warning-fill: #a35700;
 
   --color-ink: #eef3fb;
-  --color-text: #cdd8e8;
-  --color-text-soft: #a9b8cf;
-  --color-muted: #93a5c0;
+  --color-text: #cfd9e8;
+  --color-text-soft: #aebcd2;
+  --color-muted: #95a6c0;
   --color-placeholder: #7d8faa;
 
-  --surface: #131d2e;
-  --surface-secondary: #0b1220;
-  --surface-tertiary: #1b2840;
+  --surface: #111b2c;
+  --surface-secondary: #0a111e;
+  --surface-tertiary: #1a2639;
   --surface-nav-active: #1a3260;
-  --border-color: #26364f;
-  --border-strong: #5f7597;
+  --border-color: #233249;
+  --border-strong: #64799b;
   --border-accent: #3f6fb5;
   --border-accent-strong: #5f8fd8;
   --focus-ring: rgba(124, 178, 255, 0.85);
-  --page-glow: rgba(124, 178, 255, 0.06);
+  --page-glow: rgba(124, 178, 255, 0.05);
   /* Las capturas de la guía son claras: un borde visible las separa del fondo. */
   --screenshot-border: var(--border-strong);
 
-  --shadow-sm: 0 0.25rem 0.8rem rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 0.75rem 2rem rgba(0, 0, 0, 0.45);
-  --shadow-focus: 0 0 0 0.22rem rgba(124, 178, 255, 0.35);
+  --rail-bg: #0b1a36;
+  --rail-bg-deep: #070f20;
+  --rail-hover: #142a55;
+  --rail-line: #1c2f58;
+  --rail-pill: #2563d9;
+
+  --plate-bg: #e9edf4;
+  --plate-band: #2a5fd0;
+  --plate-edge: #8a99b3;
+  --meter-track: #223047;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 30px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 56px -16px rgba(0, 0, 0, 0.7);
+  --shadow-focus: 0 0 0 0.2rem rgba(124, 178, 255, 0.35);
 
   --bs-body-bg: var(--surface);
   --bs-body-color: var(--color-text);

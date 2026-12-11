@@ -10,11 +10,17 @@
   <section class="card moto-profile-hero mb-4" aria-labelledby="moto-title">
     <div class="moto-profile-grid">
       <div class="moto-profile-content">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          {% if moto.activo %}<span class="status-badge status-success">Activa</span>{% else %}<span class="status-badge status-neutral">Archivada</span>{% endif %}
-          <span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span>
+        <div class="moto-profile-head">
+          <span class="plate-chip plate-chip-lg">{{ moto.patente|default:"Sin patente" }}</span>
+          <div class="min-width-0">
+            <h1 id="moto-title">{{ moto.marca }} {{ moto.modelo }}</h1>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              {% if moto.activo %}<span class="status-badge status-success">Activa</span>{% else %}<span class="status-badge status-neutral">Archivada</span>{% endif %}
+              {% if moto.cilindrada_cc != None %}<span class="text-secondary">{{ moto.cilindrada_cc|miles }} cc</span>{% endif %}
+              {% if moto.color %}<span class="text-secondary">· {{ moto.color }}</span>{% endif %}
+            </div>
+          </div>
         </div>
-        <h1 id="moto-title">{{ moto.marca }} {{ moto.modelo }}</h1>
 
         <div class="detail-stat-grid">
           <div class="detail-stat"><span>Patente</span><strong>{{ moto.patente|default:"Sin registrar" }}</strong></div>
@@ -69,10 +75,10 @@
       </div>
 
       {% if estados_mantenimiento %}
-        <div class="maintenance-state-list">
+        <div class="maintenance-state-list stagger">
           {% for item in estados_mantenimiento %}
             {% with estado=item.estado_tecnico seguimiento=item.alerta_seguimiento %}
-            <article class="maintenance-state-row">
+            <article class="maintenance-state-row" style="--i: {{ forloop.counter0 }}">
               <div class="maintenance-state-name">
                 <strong>{{ estado.tipo_mantenimiento.nombre }}</strong>
                 <small>
@@ -88,7 +94,8 @@
                 {% if estado.proximo_km != None %}<small class="text-secondary">{{ estado.proximo_km|miles }} km</small>{% endif %}
                 {% if not estado.proxima_fecha and estado.proximo_km == None %}<strong>Sin registro</strong>{% endif %}
               </div>
-              <div class="maintenance-state-actions d-flex flex-wrap align-items-center justify-content-end gap-2">
+              <div class="maintenance-state-meter">{% include "shared/medidor_service.html" with alerta=estado %}</div>
+              <div class="maintenance-state-actions {% if seguimiento %}d-flex{% else %}d-none d-xl-flex{% endif %} flex-wrap align-items-center justify-content-end gap-2">
                 {% if seguimiento %}
                   <span class="badge {{ seguimiento.estado_seguimiento|seguimiento_badge }}">{{ seguimiento.estado_seguimiento_label }}</span>
                   <a class="btn btn-sm btn-outline-primary" href="{% url 'notificaciones:alertas' %}?q={{ moto.patente|default:moto.modelo|urlencode }}&tipo={{ estado.tipo_mantenimiento.pk }}&seguimiento=todos">Ver seguimiento</a>
@@ -125,10 +132,10 @@
       </div>
 
       {% if moto.historial_servicios %}
-        <div class="service-history-list">
+        <ol class="service-history-list libreta">
           {% for servicio in moto.historial_servicios %}
-            <article class="service-history-row {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
-              <div><span class="service-cell-label">Fecha</span><strong>{{ servicio.fecha|date:"d/m/Y" }}</strong><span class="badge {{ servicio.estado|estado_badge }} mt-1">{{ servicio.get_estado_display }}</span></div>
+            <li class="service-history-row {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
+              <div class="libreta-sello"><span class="service-cell-label">Fecha</span><strong>{{ servicio.fecha|date:"d/m/Y" }}</strong><span class="badge {{ servicio.estado|estado_badge }} mt-1">{{ servicio.get_estado_display }}</span></div>
               <div class="service-history-main">
                 {% for realizado in servicio.mantenimientos_realizados.all %}{% if forloop.first %}<strong>{% endif %}{{ realizado.tipo_mantenimiento.nombre }}{% if not forloop.last %} · {% else %}</strong>{% endif %}{% empty %}<strong>{{ servicio.trabajos_adicionales|truncatechars:55|default:"Sin trabajos detallados" }}</strong>{% endfor %}
                 <small>{% if servicio.trabajos_adicionales %}{{ servicio.trabajos_adicionales|truncatechars:100 }}{% else %}Sin otros trabajos{% endif %}</small>
@@ -137,9 +144,9 @@
               <div><span class="service-cell-label">Kilometraje</span><strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Sin registrar{% endif %}</strong></div>
               <div><span class="service-cell-label">Precio</span><strong>{% if servicio.precio_total != None %}{{ servicio.precio_total|dinero }}{% else %}Sin registrar{% endif %}</strong></div>
               <div class="service-history-actions d-flex justify-content-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'servicios:detail' servicio.pk %}">Ver detalle</a></div>
-            </article>
+            </li>
           {% endfor %}
-        </div>
+        </ol>
       {% else %}
         <div class="empty-state card">
           <div class="card-body p-4 text-center">

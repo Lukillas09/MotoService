@@ -5,7 +5,7 @@
 <article class="guide-article">
   <a class="back-link app-touch-target mb-3" href="{% url 'core:guia' %}">{% include "shared/icon.html" with name="chevron-left" %} Volver a Guía</a>
   <header class="page-header">
-    <div><p class="page-eyebrow">Guía de uso</p><h1 class="page-title">{{ tema.titulo }}</h1><p class="page-subtitle">{{ tema.descripcion }}</p></div>
+    <div><h1 class="page-title">{{ tema.titulo }}</h1><p class="page-subtitle">{{ tema.descripcion }}</p></div>
     <span class="section-icon" aria-hidden="true">{% include "shared/icon.html" with name=tema.icono %}</span>
   </header>
   <div class="card guide-body p-3 p-sm-4 p-lg-5">

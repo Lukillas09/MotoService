@@ -5,158 +5,142 @@
 
 {% block content %}
 <div class="dashboard-wrap">
-  <section class="dashboard-hero" aria-labelledby="dashboard-title">
-    <div class="dashboard-hero-content">
-      <p class="text-uppercase fw-bold small mb-2 opacity-75">Resumen del taller</p>
-      <h1 id="dashboard-title">¡Buenas, {{ user.get_short_name|default:user.get_username }}!</h1>
-      <p>Todo lo importante para continuar el trabajo está a simple vista.</p>
+  <header class="page-header dashboard-header">
+    <div>
+      <h1 id="dashboard-title" class="page-title">Hoy en el taller</h1>
+      <p class="page-subtitle">¡Buenas, {{ user.get_short_name|default:user.get_username }}! <span class="dashboard-date">{% now "l j \d\e F" %}</span></p>
     </div>
-    {% include "shared/icon.html" with name="moto-solid" extra_class="hero-moto-mark" %}
-  </section>
+    <div class="page-actions d-none d-lg-flex">
+      <a class="btn btn-outline-primary" href="{% url 'clientes:create' %}">{% include "shared/icon.html" with name="users" %}Nuevo cliente</a>
+      <a class="btn btn-primary" href="{% url 'servicios:create' %}">{% include "shared/icon.html" with name="service-gear" %}Registrar servicio</a>
+    </div>
+  </header>
 
-  <section class="metric-grid" aria-label="Indicadores principales">
-    {% for card in cards %}
-      <div>
-        <article class="card metric-card metric-card-{{ card.tone }} interactive-card h-100">
-          <div class="card-body">
-            <span class="metric-icon">{% include "shared/icon.html" with name=card.icon %}</span>
-            <div class="metric-copy">
-              <span>{{ card.label }}</span>
-              <strong>{{ card.value }}</strong>
-            </div>
-            {% if card.url %}<a class="stretched-link" href="{{ card.url }}" aria-label="Ver {{ card.label|lower }}"></a>{% endif %}
-          </div>
-        </article>
-      </div>
+  <section class="status-strip" aria-label="Indicadores principales">
+    {% for card in cards|slice:":2" %}
+      {% include "core/partials/indicador.html" with card=card %}
+    {% endfor %}
+    {% include "core/partials/indicador.html" with card=en_taller %}
+    {% for card in cards|slice:"2:" %}
+      {% include "core/partials/indicador.html" with card=card %}
     {% endfor %}
   </section>
 
-  <form class="card quick-search-card d-lg-none" method="get" action="{% url 'core:search' %}" role="search">
+  <form class="quick-search-card d-lg-none" method="get" action="{% url 'core:search' %}" role="search">
     <label class="visually-hidden" for="dashboard-search">Buscar clientes y motos</label>
     <div class="input-group">
       <span class="input-group-text">{% include "shared/icon.html" with name="search" %}</span>
-      <input id="dashboard-search" class="form-control" name="q" type="search" placeholder="Buscar clientes, motos, servicios..." required>
+      <input id="dashboard-search" class="form-control" name="q" type="search" placeholder="Patente, cliente o moto" required>
       <button class="btn btn-primary" type="submit">Buscar</button>
     </div>
   </form>
 
-  <section class="card attention-section mb-3" aria-labelledby="atencion-title">
-    <div class="section-heading">
-      <div>
+  <div class="dashboard-grid">
+    <section class="card attention-section" aria-labelledby="atencion-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="atencion-title" class="h4">Requieren atención</h2>
+          <p>Vencidos o próximos con un contacto pendiente, lo más urgente primero.</p>
+        </div>
         <div class="d-flex align-items-center gap-2">
-          <span class="section-icon">{% include "shared/icon.html" with name="alert" %}</span>
-          <div>
-            <h2 id="atencion-title" class="h5">Requieren atención</h2>
-            <p>Mantenimientos vencidos o próximos con seguimiento pendiente.</p>
+          <span class="status-badge {% if resumen_seguimientos.accionables %}status-danger{% else %}status-neutral{% endif %}">{{ resumen_seguimientos.accionables|length }} ahora</span>
+          <a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'notificaciones:alertas' %}">Ver todas las alertas</a>
+        </div>
+      </div>
+
+      {% if alertas_prioritarias %}
+        <div class="attention-list stagger">
+          {% for alerta in alertas_prioritarias %}
+            {% with tecnica=alerta.alerta_tecnica %}
+            <article class="attention-row {% if tecnica.estado.value == 'VENCIDO' %}attention-row-danger{% else %}attention-row-warning{% endif %}" style="--i: {{ forloop.counter0 }}">
+              <div class="attention-row-moto">
+                <span class="plate-chip">{{ tecnica.moto.patente|default:"Sin patente" }}</span>
+                <div class="min-width-0">
+                  <a class="attention-row-title" href="{% url 'motos:detail' tecnica.moto.pk %}">{{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}</a>
+                  <small>{{ tecnica.moto.cliente.nombre_completo }}</small>
+                </div>
+              </div>
+              <div class="attention-row-job">
+                <div class="attention-row-job-head">
+                  <h3>{{ tecnica.tipo_mantenimiento.nombre }}</h3>
+                  <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
+                  <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>
+                </div>
+                {% include "shared/medidor_service.html" with alerta=tecnica %}
+              </div>
+              <div class="attention-row-actions">
+                {% if alerta.whatsapp_url %}
+                  <a class="btn btn-success" href="{{ alerta.whatsapp_url }}" target="_blank" rel="noopener noreferrer">{% include "shared/icon.html" with name="whatsapp" %}WhatsApp</a>
+                {% else %}
+                  <span class="btn btn-outline-secondary disabled" aria-disabled="true">Sin teléfono</span>
+                {% endif %}
+                <a class="btn btn-outline-primary" href="{% url 'notificaciones:alertas' %}?q={{ tecnica.moto.patente|default:tecnica.moto.modelo|urlencode }}&tipo={{ tecnica.tipo_mantenimiento.pk }}&seguimiento=todos">Seguimiento</a>
+              </div>
+            </article>
+            {% endwith %}
+          {% endfor %}
+        </div>
+        <a class="btn btn-outline-primary w-100 mt-3 d-sm-none" href="{% url 'notificaciones:alertas' %}">Ver todas las alertas</a>
+      {% elif not resumen_alertas.hay_reglas %}
+        {% if es_propietario_actual %}
+          {% url 'mantenimientos:configuracion' as configure_url %}
+          {% include "shared/empty_state.html" with icon="settings" title="Configurá las reglas del taller" text="Definí intervalos reales para comenzar a calcular alertas." action_url=configure_url action_label="Configurar mantenimientos" %}
+        {% else %}
+          {% include "shared/empty_state.html" with icon="settings" title="Todavía no hay reglas de mantenimiento" text="Pedile al Propietario que configure las reglas para comenzar a calcular alertas." %}
+        {% endif %}
+      {% elif resumen_alertas.alertas %}
+        <div class="empty-state card">
+          <div class="card-body p-4 text-center">
+            <span class="empty-state-icon">{% include "shared/icon.html" with name="check" %}</span>
+            <h2 class="h5 fw-bold mt-3">No hay clientes que requieran seguimiento ahora</h2>
+            <p class="text-secondary mb-3">Las alertas actuales tienen una posposición, un turno futuro o están marcadas como no interesadas.</p>
+            <a class="btn btn-outline-primary" href="{% url 'notificaciones:alertas' %}?seguimiento=todos">Ver todos</a>
           </div>
         </div>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <span class="status-badge status-danger">{{ resumen_seguimientos.accionables|length }} ahora</span>
-        <a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'notificaciones:alertas' %}">Ver todas las alertas</a>
-      </div>
-    </div>
-
-    {% if alertas_prioritarias %}
-      <div class="attention-grid">
-        {% for alerta in alertas_prioritarias %}
-          {% with tecnica=alerta.alerta_tecnica %}
-          <article class="attention-card {% if tecnica.estado.value == 'VENCIDO' %}attention-card-danger{% endif %}">
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
-              <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>
-            </div>
-            <h3 class="attention-card-title">{{ tecnica.tipo_mantenimiento.nombre }}</h3>
-            <div class="attention-meta">
-              <span>{% include "shared/icon.html" with name="moto-solid" %} {{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}</span>
-              <span>{% include "shared/icon.html" with name="user" %} {{ tecnica.moto.cliente.nombre_completo }}</span>
-              <span class="plate-chip">{{ tecnica.moto.patente|default:"Sin patente" }}</span>
-            </div>
-            {% include "mantenimientos/partials/motivo.html" with alerta=tecnica %}
-            <div class="attention-actions">
-              {% if alerta.whatsapp_url %}
-                <a class="btn btn-success" href="{{ alerta.whatsapp_url }}" target="_blank" rel="noopener noreferrer">{% include "shared/icon.html" with name="whatsapp" %}WhatsApp</a>
-              {% else %}
-                <span class="btn btn-outline-secondary disabled" aria-disabled="true">Sin teléfono</span>
-              {% endif %}
-              <a class="btn btn-outline-primary" href="{% url 'notificaciones:alertas' %}?q={{ tecnica.moto.patente|default:tecnica.moto.modelo|urlencode }}&tipo={{ tecnica.tipo_mantenimiento.pk }}&seguimiento=todos">Ver seguimiento</a>
-            </div>
-          </article>
-          {% endwith %}
-        {% endfor %}
-      </div>
-      <a class="btn btn-outline-primary w-100 mt-3 d-sm-none" href="{% url 'notificaciones:alertas' %}">Ver todas las alertas</a>
-    {% elif not resumen_alertas.hay_reglas %}
-      {% if es_propietario_actual %}
-        {% url 'mantenimientos:configuracion' as configure_url %}
-        {% include "shared/empty_state.html" with icon="settings" title="Configurá las reglas del taller" text="Definí intervalos reales para comenzar a calcular alertas." action_url=configure_url action_label="Configurar mantenimientos" %}
       {% else %}
-        {% include "shared/empty_state.html" with icon="settings" title="Todavía no hay reglas de mantenimiento" text="Pedile al Propietario que configure las reglas para comenzar a calcular alertas." %}
+        {% include "shared/empty_state.html" with icon="check" title="Todo al día" text="No hay mantenimientos próximos ni vencidos." %}
       {% endif %}
-    {% elif resumen_alertas.alertas %}
-      <div class="empty-state card">
-        <div class="card-body p-4 text-center">
-          <span class="empty-state-icon">{% include "shared/icon.html" with name="check" %}</span>
-          <h2 class="h5 fw-bold text-success mt-3">No hay clientes que requieran seguimiento ahora</h2>
-          <p class="text-secondary mb-3">Las alertas actuales tienen una posposición, un turno futuro o están marcadas como no interesadas.</p>
-          <a class="btn btn-outline-primary" href="{% url 'notificaciones:alertas' %}?seguimiento=todos">Ver todos</a>
-        </div>
-      </div>
-    {% else %}
-      {% include "shared/empty_state.html" with icon="check" title="Todo al día" text="No hay mantenimientos próximos ni vencidos." %}
-    {% endif %}
-  </section>
+    </section>
 
-  <section class="card services-section" aria-labelledby="ultimos-servicios">
-    <div class="section-heading">
-      <div class="d-flex align-items-center gap-2">
-        <span class="section-icon">{% include "shared/icon.html" with name="history" %}</span>
+    <section class="card services-section" aria-labelledby="ultimos-servicios">
+      <div class="section-heading">
         <div>
-          <h2 id="ultimos-servicios" class="h5">Últimos servicios</h2>
+          <h2 id="ultimos-servicios" class="h4">Últimos servicios</h2>
           <p>Las visitas registradas más recientemente.</p>
         </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'servicios:list' %}">Ver todos</a>
+          <a class="btn btn-sm btn-primary d-none d-sm-inline-flex" href="{% url 'servicios:create' %}">+ Servicio</a>
+        </div>
       </div>
-      <div class="d-flex gap-2">
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'servicios:list' %}">Ver todos</a>
-        <a class="btn btn-sm btn-primary d-none d-sm-inline-flex" href="{% url 'servicios:create' %}">+ Servicio</a>
-      </div>
-    </div>
 
-    {% if ultimos_servicios %}
-      <div class="service-history-list">
-        {% for servicio in ultimos_servicios %}
-          <article class="service-history-row {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
-            <div>
-              <span class="service-cell-label">Fecha</span>
-              <strong>{{ servicio.fecha|date:"d/m/Y" }}</strong>
-            </div>
-            <div class="service-history-main">
-              <strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong>
-              <small>{{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} (cliente histórico){% endif %} · {{ servicio.moto.patente|default:"Sin patente" }}</small>
-            </div>
-            <div>
-              <span class="service-cell-label">Trabajo</span>
-              {% for realizado in servicio.mantenimientos_realizados.all %}
-                {% if forloop.first %}<strong>{{ realizado.tipo_mantenimiento.nombre }}</strong>{% elif forloop.counter == 2 %}<small class="text-secondary"> +{{ forloop.revcounter }} más</small>{% endif %}
-              {% empty %}
-                <span>{{ servicio.trabajos_adicionales|truncatechars:45|default:"Sin detalle" }}</span>
-              {% endfor %}
-            </div>
-            <div>
-              <span class="service-cell-label">Kilometraje</span>
-              <strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Sin registrar{% endif %}</strong>
-            </div>
-            <div class="service-history-actions d-flex align-items-center gap-2">
-              <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
-              <a class="btn btn-sm btn-outline-primary" href="{% url 'servicios:detail' servicio.pk %}" aria-label="Ver servicio del {{ servicio.fecha|date:'d/m/Y' }}">Ver</a>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      {% url 'servicios:create' as service_create_url %}
-      {% include "shared/empty_state.html" with icon="service-gear" title="Todavía no hay servicios registrados" text="Registrá la primera visita para iniciar el historial del taller." action_url=service_create_url action_label="Registrar primer servicio" %}
-    {% endif %}
-  </section>
+      {% if ultimos_servicios %}
+        <ol class="recent-services stagger">
+          {% for servicio in ultimos_servicios %}
+            <li style="--i: {{ forloop.counter0|add:2 }}">
+              <a class="recent-service {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}" href="{% url 'servicios:detail' servicio.pk %}" aria-label="Ver servicio del {{ servicio.fecha|date:'d/m/Y' }}: {{ servicio.moto.marca }} {{ servicio.moto.modelo }}">
+                <time class="recent-service-date" datetime="{{ servicio.fecha|date:'Y-m-d' }}"><strong>{{ servicio.fecha|date:"d" }}</strong><span>{{ servicio.fecha|date:"M" }}</span></time>
+                <span class="recent-service-main">
+                  <strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong>
+                  <small>
+                    {% for realizado in servicio.mantenimientos_realizados.all %}{% if forloop.first %}{{ realizado.tipo_mantenimiento.nombre }}{% elif forloop.counter == 2 %} +{{ forloop.revcounter }} más{% endif %}{% empty %}{{ servicio.trabajos_adicionales|truncatechars:45|default:"Sin detalle" }}{% endfor %}
+                    · {% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}km sin registrar{% endif %}
+                  </small>
+                  <small>{{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} (cliente histórico){% endif %}</small>
+                </span>
+                <span class="recent-service-side">
+                  <span class="plate-chip">{{ servicio.moto.patente|default:"Sin patente" }}</span>
+                  <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
+                </span>
+              </a>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        {% url 'servicios:create' as service_create_url %}
+        {% include "shared/empty_state.html" with icon="service-gear" title="Todavía no hay servicios registrados" text="Registrá la primera visita para iniciar el historial del taller." action_url=service_create_url action_label="Registrar primer servicio" %}
+      {% endif %}
+    </section>
+  </div>
 </div>
 {% endblock %}

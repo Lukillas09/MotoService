@@ -234,3 +234,27 @@ window.addEventListener("load", () => {
     }, 6500);
   });
 });
+
+// Indicadores del inicio: los números cuentan desde cero al abrir la página, una sola
+// vez y en menos de un segundo. El valor real ya está en el HTML: sin JavaScript, o con
+// movimiento reducido, se ve directamente.
+const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const counters = document.querySelectorAll("[data-contar]");
+if (counters.length && !reduceMotion && "requestAnimationFrame" in window) {
+  const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+  counters.forEach((counter, index) => {
+    const target = Number.parseInt(counter.dataset.contar, 10);
+    if (!Number.isFinite(target) || target <= 0) return;
+    const duration = Math.min(900, 420 + target * 18);
+    const delay = index * 60;
+    counter.textContent = "0";
+    let start = null;
+    const tick = (now) => {
+      start ??= now + delay;
+      const progress = Math.min(1, Math.max(0, (now - start) / duration));
+      counter.textContent = String(Math.round(easeOut(progress) * target));
+      if (progress < 1) window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  });
+}

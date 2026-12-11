@@ -5,7 +5,7 @@
 {% block content %}
 <div class="content-wrap">
   <a class="back-link mb-3" href="{% url 'exportaciones:index' %}">{% include "shared/icon.html" with name="chevron-left" %} Datos y exportaciones</a>
-  <header class="page-header"><div><p class="page-eyebrow">Copia de seguridad</p><h1 class="page-title">Backup manual PostgreSQL</h1><p class="page-subtitle">Los backups completos se crean fuera del navegador, desde una computadora administrativa o un entorno controlado.</p></div></header>
+  <header class="page-header"><div><h1 class="page-title">Backup manual PostgreSQL</h1><p class="page-subtitle">Los backups completos se crean fuera del navegador, desde una computadora administrativa o un entorno controlado.</p></div></header>
 
   <div class="alert alert-warning d-flex gap-3" role="alert"><span class="flex-shrink-0">{% include "shared/icon.html" with name="shield" %}</span><span>El archivo <code>.dump</code> contiene información privada y datos técnicos de autenticación. Guardalo fuera del repositorio y no lo compartas por canales públicos.</span></div>
 
