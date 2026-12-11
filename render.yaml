@@ -45,3 +45,6 @@ services:
         sync: false
       - key: BREVO_FROM_NAME
         sync: false
+      # Nombre del taller: sale en los mensajes de WhatsApp y en las invitaciones.
+      - key: TALLER_NOMBRE
+        sync: false

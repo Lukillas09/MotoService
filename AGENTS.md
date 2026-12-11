@@ -118,7 +118,7 @@ Supabase PostgreSQL.
 
 ## Hosting
 
-Railway.
+Render (plan free), definido en `render.yaml`.
 
 ## Repositorio
 
@@ -201,6 +201,7 @@ apps/servicios
 apps/mantenimientos
 apps/notificaciones
 apps/exportaciones
+apps/usuarios
 
 Cada aplicación debe mantener una responsabilidad clara.
 
@@ -322,6 +323,17 @@ Responsable de:
 * Excel;
 * exportaciones;
 * backups descargables.
+
+---
+
+## usuarios
+
+Responsable de:
+
+* roles Propietario y Usuario sobre Django Auth, sin modelo de usuario propio;
+* alta de cuentas por invitación y recuperación de contraseña por email;
+* límites de intentos de autenticación;
+* Mi cuenta y cambio de contraseña.
 
 ---
 
@@ -669,9 +681,9 @@ En el futuro puede utilizarse Supabase Storage para archivos si existe una neces
 
 ---
 
-# 24. Railway
+# 24. Render
 
-Railway ejecutará la aplicación Django.
+Render (plan free) ejecuta la aplicación Django, según `render.yaml`.
 
 El objetivo es mantener:
 
@@ -690,7 +702,7 @@ La aplicación debe intentar mantener costos mínimos.
 
 # 25. Archivos
 
-No guardar permanentemente información del negocio en el filesystem de Railway.
+No guardar permanentemente información del negocio en el filesystem de Render.
 
 El filesystem del servidor no debe considerarse almacenamiento persistente.
 
@@ -716,7 +728,7 @@ Preferir soluciones incluidas en:
 
 * Django;
 * PostgreSQL;
-* Railway;
+* Render;
 * Supabase;
 * GitHub.
 
@@ -930,7 +942,9 @@ Evitar CSS personalizado para cosas que Bootstrap resuelve correctamente.
 
 Cuando sea necesario CSS propio:
 
-static/css/app.css
+static/css/
+
+Está dividido por responsabilidad (`tokens.css`, `base.css`, `components.css`, `pages.css`, `responsive.css` y `utilities.css`); el criterio y el orden de carga están en docs/ui-ux.md.
 
 Mantenerlo organizado.
 
@@ -1049,6 +1063,12 @@ docs/architecture.md
 docs/data-model.md
 docs/product-vision.md
 docs/roadmap.md
+
+También:
+
+docs/ui-ux.md
+docs/backups.md
+docs/guia.md
 
 No duplicar innecesariamente documentación entre archivos.
 

@@ -111,6 +111,8 @@ No existe una tabla de alertas. Para cada moto y tipo configurado se deriva uno 
 - `SIN_REGISTRO`: nunca hubo un mantenimiento válido de ese tipo para la moto;
 - `DATOS_INSUFICIENTES`: existe un registro, pero no están los kilometrajes necesarios para una regla que depende solo de kilómetros.
 
+El servicio de cálculo define además `NO_CONFIGURADO` para una regla inactiva o sin recordatorio. Es un estado defensivo interno: la aplicación solo evalúa reglas activas con recordatorio, así que la interfaz nunca lo muestra.
+
 Cuando una regla tiene fecha y kilometraje, se aplica el límite que ocurra primero con prioridad `VENCIDO > PROXIMO > AL_DIA`. Una dimensión calculable sigue siendo válida aunque falten datos para la otra. La fecha usa suma de meses calendario; el kilometraje parte exclusivamente del valor del último servicio que realizó ese tipo y lo compara con `Moto.kilometraje_actual`, que representa la última lectura conocida por el taller.
 
 ## SeguimientoMantenimiento

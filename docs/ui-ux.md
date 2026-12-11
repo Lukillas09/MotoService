@@ -31,7 +31,7 @@ Los tokens principales viven en `static/css/tokens.css`. El azul `#075ee5` ident
 
 Los estados técnicos y humanos permanecen separados:
 
-- técnico: vencido, próximo, al día, sin registro, datos insuficientes y no configurado;
+- técnico: vencido, próximo, al día, sin registro y datos insuficientes;
 - seguimiento: pendiente, contactado, pospuesto, turno acordado y no interesado.
 
 Las clases de badges se resuelven de forma centralizada mediante los filtros de `apps/core/templatetags/formato.py`. Los templates no asignan colores distintos al mismo estado.

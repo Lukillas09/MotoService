@@ -39,7 +39,7 @@ TEMAS = (
         "icono": "wrench",
         "keywords": (
             "alerta vencido próximo al día sin registro datos insuficientes "
-            "no configurado meses kilómetros intervalos anticipación"
+            "meses kilómetros intervalos anticipación"
         ),
     },
     {
