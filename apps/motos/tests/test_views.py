@@ -1,4 +1,5 @@
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from django.contrib.auth import get_user_model
 from django.test import Client as TestClient
@@ -11,7 +12,12 @@ from apps.mantenimientos.models import MantenimientoRealizado, TipoMantenimiento
 from apps.mantenimientos.services import EstadoMantenimiento
 from apps.motos.forms import MotoForm
 from apps.motos.models import Moto
+from apps.notificaciones.services import marcar_no_interesado
 from apps.servicios.models import Servicio
+
+
+def mensaje_de_whatsapp(url):
+    return parse_qs(urlsplit(url).query)["text"][0].casefold()
 
 
 class MotoViewTests(TestCase):
@@ -229,6 +235,65 @@ class MotoViewTests(TestCase):
 
         self.assertEqual(response.context["estados_mantenimiento"], ())
         self.assertContains(response, "No hay reglas de mantenimiento activas.")
+
+    def crear_dos_alertas_vencidas(self):
+        """Cadena y aceite vencidos por km (en ese orden alfabético) para self.moto."""
+        reglas = []
+        for nombre in ("Cadena / transmisión", "Cambio de aceite"):
+            tipo = TipoMantenimiento.objects.get(nombre=nombre)
+            tipo.genera_recordatorio = True
+            tipo.intervalo_km = 3000
+            tipo.aviso_km = 0
+            tipo.save()
+            reglas.append(tipo)
+        servicio = Servicio.objects.create(
+            moto=self.moto, fecha=timezone.localdate(), kilometraje=20000
+        )
+        return [
+            (
+                tipo,
+                MantenimientoRealizado.objects.create(
+                    servicio=servicio, tipo_mantenimiento=tipo
+                ),
+            )
+            for tipo in reglas
+        ]
+
+    def rechazar(self, tipo, base):
+        marcar_no_interesado(
+            moto_id=self.moto.pk,
+            tipo_id=tipo.pk,
+            mantenimiento_base_esperado_id=base.pk,
+            usuario=self.usuario,
+        )
+
+    def test_whatsapp_de_la_ficha_usa_la_primera_alerta_accionable(self):
+        self.crear_dos_alertas_vencidas()
+
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        mensaje = mensaje_de_whatsapp(response.context["whatsapp_url"])
+        self.assertIn("cadena / transmisión", mensaje)
+        self.assertContains(response, "https://wa.me/")
+
+    def test_whatsapp_de_la_ficha_no_ofrece_un_mantenimiento_rechazado(self):
+        (cadena, base_cadena), (aceite, _base_aceite) = self.crear_dos_alertas_vencidas()
+        self.rechazar(cadena, base_cadena)
+
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        mensaje = mensaje_de_whatsapp(response.context["whatsapp_url"])
+        self.assertIn("cambio de aceite", mensaje)
+        self.assertNotIn("cadena", mensaje)
+
+    def test_whatsapp_de_la_ficha_se_oculta_sin_alertas_accionables(self):
+        for tipo, base in self.crear_dos_alertas_vencidas():
+            self.rechazar(tipo, base)
+
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertIsNone(response.context["whatsapp_url"])
+        self.assertNotContains(response, "https://wa.me/")
 
     def test_editar_moto_vuelve_a_normalizar_patente(self):
         response = self.client.post(
