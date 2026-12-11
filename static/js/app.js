@@ -190,6 +190,25 @@ document.addEventListener("submit", (event) => {
   }, 0);
 });
 
+// Login: el ojito muestra u oculta la contraseña. Sin JavaScript el botón queda oculto.
+document.querySelectorAll("[data-password-toggle]").forEach((boton) => {
+  const campo = document.getElementById(boton.getAttribute("aria-controls"));
+  if (!campo) return;
+  const fijar = (visible) => {
+    campo.type = visible ? "text" : "password";
+    boton.setAttribute("aria-pressed", String(visible));
+  };
+  boton.hidden = false;
+  boton.addEventListener("click", () => {
+    fijar(campo.type === "password");
+    campo.focus();
+  });
+  // El gestor de contraseñas del navegador solo la guarda si el campo es de tipo password al enviar,
+  // y al volver con «Atrás» no debe quedar a la vista.
+  campo.form?.addEventListener("submit", () => fijar(false));
+  window.addEventListener("pagehide", () => fijar(false));
+});
+
 // Nuevo servicio: la confirmación de kilometraje menor sólo se muestra cuando
 // hace falta. Sin JavaScript la muestra el servidor junto al error.
 document.querySelectorAll("[data-revelar-si-menor]").forEach((aviso) => {

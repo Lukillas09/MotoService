@@ -75,6 +75,18 @@ class VersionRenderingTests(TestCase):
         self.assertNotContains(response, 'class="mobile-bottom-nav"')
 
 
+class LoginMostrarContrasenaTests(TestCase):
+    def test_login_ofrece_boton_para_ver_la_contrasena(self):
+        response = self.client.get(reverse("login"))
+
+        # El campo sigue siendo de tipo password y el botón nace oculto: sin JavaScript no se ve.
+        self.assertContains(response, 'type="password"', count=1)
+        self.assertContains(response, "data-password-toggle", count=1)
+        self.assertContains(response, 'aria-controls="id_password"')
+        self.assertContains(response, 'aria-pressed="false"')
+        self.assertContains(response, 'aria-label="Mostrar contraseña" hidden')
+
+
 class AvisoDerechosTests(TestCase):
     AVISO = "© 2026 Lucas Martínez · MotoService™ · Todos los derechos reservados"
 
