@@ -1,7 +1,31 @@
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.contrib.auth.middleware import LoginRequiredMiddleware
+from django.urls import reverse
 from django.utils.cache import patch_cache_control
+
+
+class LoginRequeridoPorDefecto(LoginRequiredMiddleware):
+    """Toda vista exige sesión salvo que se la marque con ``@login_not_required``.
+
+    Cambia dos cosas respecto del middleware de Django:
+
+    - Consulta la marca *antes* de ``request.user``. Django evalúa primero el
+      usuario, lo que carga la sesión en cada request: ``/healthz/`` dejaría de
+      responder 503 con la base caída y el login ya no podría convertir ese error
+      en su propia respuesta 503.
+    - Exceptúa el admin, que autentica con su propio login (con límite de
+      intentos) y cuyas redirecciones, como la de ``/admin/logout/``, no deben
+      cambiar.
+    """
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        if not getattr(view_func, "login_required", True):
+            return None
+        if request.path_info.startswith(reverse("admin:index")):
+            return None
+        return super().process_view(request, view_func, view_args, view_kwargs)
 
 
 class PrivateHtmlNoStoreMiddleware:

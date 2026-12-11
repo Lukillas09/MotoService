@@ -172,6 +172,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Toda vista exige sesión salvo que se la marque con @login_not_required:
+    # una vista nueva a la que se le olvide @login_required nace privada.
+    "apps.core.middleware.LoginRequeridoPorDefecto",
     "apps.core.middleware.PrivateHtmlNoStoreMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
