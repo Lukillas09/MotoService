@@ -84,6 +84,8 @@ class LoginMostrarContrasenaTests(TestCase):
         self.assertContains(response, "data-password-toggle", count=1)
         self.assertContains(response, 'aria-controls="id_password"')
         self.assertContains(response, 'aria-pressed="false"')
+        # Al verla como texto, el teclado del celular no debe corregirle ni capitalizarle nada.
+        self.assertContains(response, 'autocapitalize="none" autocorrect="off" spellcheck="false"')
         self.assertContains(response, 'aria-label="Mostrar contraseña" hidden')
 
 

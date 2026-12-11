@@ -22,7 +22,7 @@
     <div class="mb-4">
       <label class="form-label" for="{{ form.password.id_for_label }}">Contraseña</label>
       <div class="password-field">
-        <input class="form-control form-control-lg" type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" autocomplete="current-password" required>
+        <input class="form-control form-control-lg" type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
         <button class="password-toggle" type="button" data-password-toggle aria-controls="{{ form.password.id_for_label }}" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
           <span class="password-toggle-show">{% include "shared/icon.html" with name="eye" %}</span>
           <span class="password-toggle-hide">{% include "shared/icon.html" with name="eye-off" %}</span>

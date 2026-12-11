@@ -948,6 +948,12 @@
   padding-right: 3.25rem;
 }
 
+/* Edge dibuja su propio ojito en los campos de contraseña; se usa el de la app. */
+.password-field .form-control::-ms-reveal,
+.password-field .form-control::-ms-clear {
+  display: none;
+}
+
 .password-toggle {
   position: absolute;
   top: 50%;
