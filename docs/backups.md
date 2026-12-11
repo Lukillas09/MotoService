@@ -75,15 +75,24 @@ Nunca usar producción como primer destino. El procedimiento seguro es:
 3. restaurar el dump con `pg_restore`, apuntando exclusivamente a la base de prueba, por ejemplo:
 
    ```text
-   pg_restore --exit-on-error --no-owner --no-acl --dbname=motoservice_restore_test "/ruta/privada/motoservice.dump"
+   pg_restore --clean --if-exists --exit-on-error --no-owner --no-acl --dbname=motoservice_restore_test "/ruta/privada/motoservice.dump"
    ```
 
-   El host, puerto, usuario y contraseña deben configurarse mediante variables `PG*` temporales o una configuración local protegida, nunca incrustarse en el comando;
-4. configurar temporalmente Django contra esa base;
-5. ejecutar `python manage.py check`;
-6. revisar `python manage.py showmigrations` y `python manage.py migrate --plan`;
-7. iniciar la aplicación y hacer un smoke test de login, clientes, motos, servicios, mantenimientos y seguimientos;
-8. eliminar la base de prueba cuando la validación haya terminado.
+   El host, puerto, usuario y contraseña deben configurarse mediante variables `PG*` temporales o una configuración local protegida, nunca incrustarse en el comando.
+
+   `--clean --if-exists` es necesario en la base de prueba nueva: el dump de `pg_dump --schema=public` (versión 18 del cliente) incluye `CREATE SCHEMA public`, que ya existe en una base recién creada, y con sólo `--exit-on-error` la restauración se corta ahí sin cargar nada. Por el mismo motivo este paso va **antes** de instalar la extensión: con `unaccent` instalada, el `DROP SCHEMA public` de `--clean` fallaría por dependencias. Es una excepción para una base de prueba vacía; el aviso de abajo sobre no usar `--clean` contra producción sigue vigente;
+4. instalar en esa base la extensión que usa la búsqueda sin tildes, porque el dump no incluye extensiones:
+
+   ```text
+   psql --dbname=motoservice_restore_test --command="CREATE EXTENSION IF NOT EXISTS unaccent;"
+   ```
+
+   Sin este paso la tabla `django_migrations` restaurada marca la migración `core.0001_unaccent` como aplicada, `migrate` no la repite y la búsqueda de clientes, motos y servicios falla con error 500. `python manage.py verificar_base` lo detecta y lo indica;
+5. configurar temporalmente Django contra esa base;
+6. ejecutar `python manage.py check` y `python manage.py verificar_base`;
+7. revisar `python manage.py showmigrations` y `python manage.py migrate --plan`;
+8. iniciar la aplicación y hacer un smoke test de login, clientes, motos (con búsqueda por un nombre con tilde), servicios, mantenimientos y seguimientos;
+9. eliminar la base de prueba cuando la validación haya terminado.
 
 No usar `--clean` contra producción como primer paso. Una recuperación real requiere evaluar el incidente, preservar evidencias, confirmar el backup elegido y planificar una ventana de mantenimiento antes de modificar la base productiva.
 

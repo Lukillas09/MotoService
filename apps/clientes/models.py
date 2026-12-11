@@ -5,6 +5,8 @@ from django.db import models
 from django.db.models import F, Q, Value
 from django.db.models.functions import Replace
 
+from apps.core.busqueda import texto_contiene
+
 
 def normalizar_espacios(valor):
     return " ".join((valor or "").split())
@@ -36,10 +38,10 @@ class ClienteQuerySet(models.QuerySet):
         filtros = Q()
         for parte in termino.split():
             filtro_parte = (
-                Q(nombre__icontains=parte)
-                | Q(apellido__icontains=parte)
+                texto_contiene("nombre", parte)
+                | texto_contiene("apellido", parte)
                 | Q(telefono__icontains=parte)
-                | Q(email__icontains=parte)
+                | texto_contiene("email", parte)
             )
             if any(caracter.isdigit() for caracter in parte):
                 telefono = normalizar_telefono_busqueda(parte)
