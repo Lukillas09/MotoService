@@ -545,3 +545,35 @@ class ProductionReadinessTests(TestCase):
                 self.assertIn("icons/motoservice-mark-96.png", contenido)
                 self.assertIn("icons/favicon-32.png", contenido)
                 self.assertNotIn(detalle_sensible, contenido)
+
+
+class RecursosPropiosTests(TestCase):
+    """Bootstrap y HTMX se sirven desde static/vendor, sin CDN de terceros."""
+
+    ARCHIVOS = (
+        "vendor/bootstrap/bootstrap.min.css",
+        "vendor/bootstrap/bootstrap.bundle.min.js",
+        "vendor/htmx/htmx.min.js",
+    )
+
+    def test_las_pantallas_no_cargan_recursos_de_terceros(self):
+        usuario = get_user_model().objects.create_user(username="mecanico", password="x")
+        paginas = {"login": self.client.get(reverse("login"))}
+        self.client.force_login(usuario)
+        paginas["dashboard"] = self.client.get(reverse("core:dashboard"))
+
+        for nombre, response in paginas.items():
+            with self.subTest(pagina=nombre):
+                self.assertNotContains(response, "cdn.jsdelivr.net")
+                self.assertNotContains(response, "unpkg.com")
+                for archivo in self.ARCHIVOS:
+                    self.assertContains(response, f"/static/{archivo}")
+
+    def test_los_archivos_existen_y_no_referencian_source_maps(self):
+        # ManifestStaticFilesStorage exige el .map que cite un archivo: sin él,
+        # collectstatic falla. Al actualizar una librería hay que quitar esa línea.
+        for archivo in self.ARCHIVOS:
+            with self.subTest(archivo=archivo):
+                ruta = settings.BASE_DIR / "static" / archivo
+                self.assertTrue(ruta.is_file())
+                self.assertNotIn("sourceMappingURL", ruta.read_text(encoding="utf-8"))

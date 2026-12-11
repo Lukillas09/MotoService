@@ -15,6 +15,9 @@ from config.version import APP_VERSION
 # Recursos públicos que el service worker precarga. Sólo estáticos propios:
 # nunca HTML autenticado ni respuestas con datos del taller.
 RECURSOS_PRECARGADOS = (
+    "vendor/bootstrap/bootstrap.min.css",
+    "vendor/bootstrap/bootstrap.bundle.min.js",
+    "vendor/htmx/htmx.min.js",
     "css/tokens.css",
     "css/base.css",
     "css/components.css",

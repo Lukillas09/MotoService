@@ -36,6 +36,22 @@ Los estados técnicos y humanos permanecen separados:
 
 Las clases de badges se resuelven de forma centralizada mediante los filtros de `apps/core/templatetags/formato.py`. Los templates no asignan colores distintos al mismo estado.
 
+## Bootstrap y HTMX propios
+
+Bootstrap y HTMX se sirven desde `static/vendor/`, no desde un CDN. Así ningún script de un tercero corre con la sesión de un taller que guarda datos personales de clientes, la aplicación no depende de que un CDN esté disponible, WhiteNoise los sirve con hash y caché inmutable y el service worker los precarga.
+
+| Archivo | Versión | Origen | SHA-384 del archivo original | Licencia |
+| --- | --- | --- | --- | --- |
+| `vendor/bootstrap/bootstrap.min.css` | 5.3.3 | `cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css` | `sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH` | MIT |
+| `vendor/bootstrap/bootstrap.bundle.min.js` | 5.3.3 | `cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js` | `sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz` | MIT |
+| `vendor/htmx/htmx.min.js` | 1.9.12 | `unpkg.com/htmx.org@1.9.12/dist/htmx.min.js` | `sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2` | 0BSD |
+
+Cada librería lleva su `LICENSE` en su carpeta. Los hashes coinciden con el SRI que publican los proyectos (Bootstrap: `hugo.yml` del tag `v5.3.3`; HTMX: la documentación de la versión 1.x) y los archivos son idénticos, byte a byte, a los del paquete publicado en npm.
+
+A los dos archivos de Bootstrap se les quitó **únicamente la última línea** (`sourceMappingURL`): con `ManifestStaticFilesStorage`, Django exige que exista el `.map` que un archivo cite y `collectstatic` falla si falta.
+
+Para actualizar una versión: descargar el archivo nuevo, comparar su SHA-384 con el publicado oficialmente, quitar esa línea final, actualizar la tabla y correr `collectstatic` con los settings de producción. `RecursosPropiosTests` falla si vuelve a aparecer un CDN o un `sourceMappingURL`.
+
 ## Navegación responsive
 
 En escritorio se muestra una sidebar fija con las áreas principales y una topbar con búsqueda global y contexto de sesión. Mi cuenta está disponible para todas las personas autenticadas; Usuarios y Exportaciones aparecen solo para Propietarios. En tablet y móvil, hasta 991 px, la sidebar desaparece y se reemplaza por una navegación inferior con Inicio, Clientes, la acción central Nuevo servicio, Motos y Más. “Más” abre un offcanvas Bootstrap con Mi cuenta, Usuarios y Exportaciones cuando corresponde, Servicios, Mantenimientos, reglas, búsqueda y cierre de sesión.
