@@ -1,8 +1,8 @@
 {% load contacto %}
 {% if clientes %}
-  <div class="row g-3">
+  <div class="row g-3 stagger">
     {% for cliente in clientes %}
-      <div class="col-12 col-md-6 col-xl-4">
+      <div class="col-12 col-md-6 col-xl-4" style="--i: {{ forloop.counter0 }}">
         <article class="card record-card h-100">
           <div class="person-card">
             <span class="person-avatar" aria-hidden="true">{{ cliente.nombre|slice:":1"|upper }}{{ cliente.apellido|slice:":1"|upper }}</span>

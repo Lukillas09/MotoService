@@ -1,10 +1,10 @@
 {% load formato %}
 <section id="lista-alertas" aria-live="polite" aria-busy="false">
   {% if alertas %}
-    <div class="d-grid gap-3">
+    <div class="d-grid gap-3 stagger">
       {% for alerta in alertas %}
         {% with tecnica=alerta.alerta_tecnica seguimiento=alerta.seguimiento %}
-        <article class="card maintenance-alert-card">
+        <article class="card maintenance-alert-card" style="--i: {{ forloop.counter0 }}">
           <div class="card-body">
             <div class="maintenance-alert-grid">
               <div class="alert-moto-cell">
@@ -35,6 +35,10 @@
                 {% if not tecnica.proxima_fecha and tecnica.proximo_km == None %}<strong>Sin datos</strong>{% endif %}
               </div>
 
+              <div class="alert-cell alert-meter-cell">
+                {% include "shared/medidor_service.html" with alerta=tecnica %}
+              </div>
+
               <div class="alert-cell">
                 <span class="alert-cell-label">Seguimiento</span>
                 <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>
@@ -56,7 +60,6 @@
         <div class="offcanvas offcanvas-end follow-up-drawer" tabindex="-1" id="followUp-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" aria-labelledby="followUpLabel-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">
           <div class="offcanvas-header">
             <div>
-              <p class="page-eyebrow mb-1">Seguimiento</p>
               <h2 class="h5 fw-bold mb-0" id="followUpLabel-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">{{ tecnica.tipo_mantenimiento.nombre }}</h2>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>

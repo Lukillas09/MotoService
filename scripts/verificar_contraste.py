@@ -57,6 +57,12 @@ PARES = [
     ("--color-success", "--surface", NO_TEXTO, "iconos de éxito"),
     ("--color-info", "--surface", NO_TEXTO, "iconos informativos"),
     ("--color-purple", "--surface", NO_TEXTO, "iconos de pospuesto"),
+    ("--rail-text", "--rail-bg", TEXTO, "navegación del riel lateral"),
+    ("--rail-muted", "--rail-bg", TEXTO, "texto secundario del riel"),
+    ("--rail-text-strong", "--rail-pill", TEXTO, "ítem activo del riel"),
+    ("--rail-text-strong", "--rail-hover", TEXTO, "ítem del riel en hover"),
+    ("--plate-ink", "--plate-bg", TEXTO, "letras de la patente"),
+    ("--color-on-fill", "--plate-band", TEXTO, "franja de la patente"),
 ]
 
 # Pares del tema claro que ya existían antes del modo oscuro y no se rediseñaron
@@ -68,8 +74,6 @@ EXCEPCIONES_CLARO = {
     ("--color-info-border", "--surface"),
     ("--color-purple-border", "--surface"),
     ("--color-neutral-border", "--surface"),
-    ("--border-strong", "--surface"),
-    ("--border-strong", "--surface-secondary"),
 }
 
 

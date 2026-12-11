@@ -1,8 +1,8 @@
 {% load formato %}
 {% if servicios %}
-  <div class="d-grid gap-3">
+  <div class="d-grid gap-3 stagger">
     {% for servicio in servicios %}
-      <article class="card record-card service-list-card {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
+      <article style="--i: {{ forloop.counter0 }}" class="card record-card service-list-card {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
         <div class="card-body">
           <div class="service-cell service-primary-cell">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">

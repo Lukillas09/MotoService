@@ -1,0 +1,4 @@
+<a class="status-cell status-cell-{{ card.tone }}" href="{{ card.url }}" aria-label="{{ card.label }}: {{ card.value }}. Ver detalle">
+  <span class="status-cell-label">{% include "shared/icon.html" with name=card.icon %}{{ card.label }}</span>
+  <strong class="metric-value" data-contar="{{ card.value }}">{{ card.value }}</strong>
+</a>
