@@ -115,6 +115,16 @@ class Moto(models.Model):
         ordering = ("marca", "modelo", "pk")
         verbose_name = "moto"
         verbose_name_plural = "motos"
+        constraints = (
+            models.CheckConstraint(
+                condition=~Q(marca=""),
+                name="moto_marca_no_vacia",
+            ),
+            models.CheckConstraint(
+                condition=~Q(modelo=""),
+                name="moto_modelo_no_vacio",
+            ),
+        )
 
     def clean(self):
         super().clean()
