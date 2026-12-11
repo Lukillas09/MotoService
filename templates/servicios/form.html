@@ -73,7 +73,8 @@
             {% for error in form.precio_total.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
           </div>
         </div>
-        <div class="form-check confirmation-check mt-3">
+        {# Sólo aparece si hace falta: con el error del servidor o, en el alta, cuando el kilometraje ingresado es menor al último de la moto (app.js). #}
+        <div id="confirmacion-km" class="form-check confirmation-check mt-3"{% if form.moto %} data-revelar-si-menor="{{ form.kilometraje.id_for_label }}"{% endif %}{% if not form.confirmar_kilometraje_menor.errors and not form.confirmar_kilometraje_menor.value %} hidden{% endif %}>
           {{ form.confirmar_kilometraje_menor }}
           <label class="form-check-label fw-semibold" for="{{ form.confirmar_kilometraje_menor.id_for_label }}">{{ form.confirmar_kilometraje_menor.label }}</label>
           {% if form.confirmar_kilometraje_menor.help_text %}<div class="form-text">{{ form.confirmar_kilometraje_menor.help_text }}</div>{% endif %}

@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
@@ -156,6 +157,90 @@ class ServicioViewTests(TestCase):
         self.assertEqual(confirmado.status_code, 302)
         self.moto.refresh_from_db()
         self.assertEqual(self.moto.kilometraje_actual, 10000)
+
+    def confirmacion_km_oculta(self, response):
+        html = response.content.decode()
+        etiqueta = re.search(r'<div id="confirmacion-km"[^>]*>', html)
+        self.assertIsNotNone(etiqueta, "falta el contenedor de la confirmación")
+        return " hidden" in etiqueta.group(0)
+
+    def test_alta_nueva_no_muestra_la_confirmacion_de_kilometraje_menor(self):
+        response = self.client.get(reverse("servicios:create"))
+
+        self.assertTrue(self.confirmacion_km_oculta(response))
+
+    def test_alta_con_kilometraje_mayor_o_igual_no_muestra_la_confirmacion(self):
+        # Otro error del formulario (sin fecha) vuelve a mostrar la página.
+        for kilometraje in (10000, 12000):
+            with self.subTest(kilometraje=kilometraje):
+                response = self.client.post(
+                    reverse("servicios:create"),
+                    self.datos_servicio(kilometraje=kilometraje, fecha=""),
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(self.confirmacion_km_oculta(response))
+
+    def test_alta_con_kilometraje_menor_muestra_la_casilla_con_el_error(self):
+        response = self.client.post(
+            reverse("servicios:create"),
+            self.datos_servicio(kilometraje=9000),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.confirmacion_km_oculta(response))
+        self.assertContains(response, "Confirmá el kilometraje menor")
+        self.assertFalse(Servicio.objects.exists())
+
+    def test_alta_con_kilometraje_menor_ya_confirmado_conserva_la_casilla_a_la_vista(self):
+        response = self.client.post(
+            reverse("servicios:create"),
+            self.datos_servicio(
+                kilometraje=9000,
+                confirmar_kilometraje_menor="on",
+                fecha="",
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.confirmacion_km_oculta(response))
+
+    def test_edicion_con_kilometraje_historico_sin_cambios_no_pide_confirmar(self):
+        servicio = self.crear_servicio(kilometraje=9000)
+
+        response = self.client.get(reverse("servicios:update", args=(servicio.pk,)))
+
+        self.assertTrue(self.confirmacion_km_oculta(response))
+
+    def test_edicion_que_baja_el_kilometraje_muestra_la_casilla_con_el_error(self):
+        servicio = self.crear_servicio(kilometraje=11000)
+        datos = self.datos_servicio(kilometraje=9000)
+        datos.pop("moto")
+
+        response = self.client.post(reverse("servicios:update", args=(servicio.pk,)), datos)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.confirmacion_km_oculta(response))
+        self.assertContains(response, "Confirmá el kilometraje menor")
+
+    def test_solo_el_alta_revela_la_casilla_con_javascript(self):
+        servicio = self.crear_servicio()
+
+        alta = self.client.get(reverse("servicios:create"))
+        edicion = self.client.get(reverse("servicios:update", args=(servicio.pk,)))
+
+        self.assertContains(alta, 'data-revelar-si-menor="id_kilometraje"')
+        self.assertNotContains(edicion, "data-revelar-si-menor")
+
+    def test_contexto_de_moto_expone_el_ultimo_kilometraje_sin_separadores(self):
+        sin_km = Moto.objects.create(cliente=self.cliente, marca="Zanella", modelo="ZB")
+
+        con_km = self.client.get(reverse("servicios:moto_context"), {"moto": self.moto.pk})
+        sin_dato = self.client.get(reverse("servicios:moto_context"), {"moto": sin_km.pk})
+
+        self.assertContains(con_km, 'data-kilometraje-actual="10000"')
+        self.assertContains(con_km, "10.000 km")
+        self.assertNotContains(sin_dato, "data-kilometraje-actual")
 
     def test_listado_busca_filtra_y_responde_parcial_htmx(self):
         visible = self.crear_servicio(trabajos_adicionales="Cambio de retenes")
