@@ -190,6 +190,20 @@ document.addEventListener("submit", (event) => {
   }, 0);
 });
 
+// Nuevo servicio: la confirmación de kilometraje menor sólo se muestra cuando
+// hace falta. Sin JavaScript la muestra el servidor junto al error.
+document.querySelectorAll("[data-revelar-si-menor]").forEach((aviso) => {
+  const campo = document.getElementById(aviso.dataset.revelarSiMenor);
+  if (!campo) return;
+  const actualizar = () => {
+    const ultimo = document.querySelector("#moto-contexto [data-kilometraje-actual]")?.dataset.kilometrajeActual;
+    aviso.hidden = !(ultimo !== undefined && campo.value !== "" && Number(campo.value) < Number(ultimo));
+  };
+  campo.addEventListener("input", actualizar);
+  document.body.addEventListener("htmx:afterSwap", actualizar);
+  actualizar();
+});
+
 document.body.addEventListener("htmx:beforeRequest", () => {
   loadingBar?.classList.add("is-visible");
 });

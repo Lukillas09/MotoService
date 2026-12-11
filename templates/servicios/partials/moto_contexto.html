@@ -1,5 +1,5 @@
-{% load formato %}
-<div class="moto-context-card" role="status">
+{% load formato l10n %}
+<div class="moto-context-card" role="status"{% if moto.kilometraje_actual != None %} data-kilometraje-actual="{% localize off %}{{ moto.kilometraje_actual }}{% endlocalize %}"{% endif %}>
   <div class="min-width-0 flex-grow-1">
     <strong class="d-block">{{ moto.marca }} {{ moto.modelo }}</strong>
     <span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span>
