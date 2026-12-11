@@ -940,6 +940,65 @@
   max-width: 24rem;
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-right: 3.25rem;
+}
+
+/* Edge dibuja su propio ojito en los campos de contraseña; se usa el de la app. */
+.password-field .form-control::-ms-reveal,
+.password-field .form-control::-ms-clear {
+  display: none;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  color: var(--color-text-soft);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  transform: translateY(-50%);
+}
+
+.password-toggle[hidden] {
+  display: none;
+}
+
+.password-toggle-show,
+.password-toggle-hide {
+  display: inline-grid;
+}
+
+.password-toggle-hide,
+.password-toggle[aria-pressed="true"] .password-toggle-show {
+  display: none;
+}
+
+.password-toggle[aria-pressed="true"] .password-toggle-hide {
+  display: inline-grid;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .password-toggle:hover {
+    color: var(--color-primary);
+  }
+}
+
 .login-form-panel h1 {
   color: var(--color-ink);
   font-weight: 700;
