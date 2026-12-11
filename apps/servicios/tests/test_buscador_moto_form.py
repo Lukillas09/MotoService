@@ -137,7 +137,7 @@ class BuscadorMotoFormularioTests(TestCase):
                 self.assertIn(texto, resumen)
         self.assertRegex(
             html,
-            r'id="moto-contexto"[^>]*>\s*<div class="moto-context-card"[^>]*data-kilometraje-actual="10000"',
+            r'<div id="moto-contexto" data-moto-resumen>\s*<span class="moto-resumen moto-resumen--tarjeta"[^>]*data-kilometraje-actual="10000"',
         )
 
     def test_precarga_fuera_de_rango_o_de_cliente_archivado_devuelve_404(self):

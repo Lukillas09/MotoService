@@ -231,6 +231,8 @@ document.querySelectorAll("[data-moto-buscador]").forEach((buscador) => {
   const popup = buscador.querySelector("#moto-sugerencias");
   const estado = buscador.querySelector("#moto-buscador-estado");
   const elegida = buscador.querySelector("[data-moto-elegida]");
+  // Es #moto-contexto: la copia provisional de la sugerencia se muestra al instante y HTMX la
+  // reemplaza con la tarjeta del servidor.
   const resumen = buscador.querySelector("[data-moto-resumen]");
   const campo = buscador.querySelector("[data-moto-campo]");
   const cambiar = buscador.querySelector("[data-moto-cambiar]");
@@ -448,5 +450,62 @@ document.querySelectorAll("[data-otro-trabajo]").forEach((casilla) => {
     else detalle.removeAttribute("aria-required");
   };
   casilla.addEventListener("change", sincronizar);
+  sincronizar();
+});
+
+// Nuevo servicio, panel «Próximos cambios». Los botones «Hacerlo hoy» y el aviso «Se registra en
+// este servicio» nacen ocultos: sin JavaScript no hacen nada, así que solo se muestran acá.
+document.querySelectorAll("[data-proximos-cambios]").forEach((panel) => {
+  const casillaDe = (tipo) =>
+    document.querySelector(`input[name="mantenimientos"][value="${CSS.escape(tipo ?? "")}"]`);
+
+  // La casilla manda. Todas las filas (también las al día) avisan si el tipo se registra en este
+  // servicio; solo las vencidas y por vencer tienen botón.
+  const sincronizar = () => {
+    panel.querySelectorAll(".proximo-fila").forEach((fila) => {
+      const casilla = casillaDe(fila.dataset.filaTipo);
+      const aviso = fila.querySelector("[data-registrando]");
+      const boton = fila.querySelector("[data-hacer-hoy]");
+      if (aviso) aviso.hidden = !casilla?.checked;
+      if (!boton) return;
+      boton.hidden = !casilla;
+      if (!casilla) return;
+      const texto = casilla.checked ? "Quitar" : "Hacerlo hoy";
+      boton.textContent = texto;
+      // Varias filas repiten el mismo texto: el nombre aclara a qué trabajo se refiere.
+      boton.setAttribute("aria-label", `${texto}: ${fila.querySelector("strong")?.textContent.trim() ?? ""}`);
+    });
+  };
+
+  // click() y no .checked: así se dispara "change" y las tarjetas de la grilla se pintan solas.
+  panel.addEventListener("click", (event) => {
+    const boton = event.target.closest?.("[data-hacer-hoy]");
+    if (boton) casillaDe(boton.dataset.hacerHoy)?.click();
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target.matches?.('input[name="mantenimientos"]')) sincronizar();
+  });
+  document.body.addEventListener("htmx:afterSwap", (event) => {
+    if ((event.detail?.target ?? event.target) === panel) sincronizar();
+  });
+
+  // Sin moto no hay nada que consultar. Listener en el propio panel y con stopPropagation: el de
+  // body prende la barra de carga y, si la petición se cancela, nunca la apagaría. El "change" de la
+  // moto sí pasa, aunque quede vacía: el servidor responde vacío y limpia el panel.
+  panel.addEventListener("htmx:beforeRequest", (event) => {
+    if (document.querySelector('input[name="moto"]')?.value) return;
+    const origen = event.detail?.requestConfig?.triggeringEvent ?? event.detail?.triggeringEvent;
+    if (origen?.target?.id === "id_moto") return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+
+  // Si el resumen para lectores de pantalla no cambió, no se vuelve a anunciar.
+  document.body.addEventListener("htmx:oobBeforeSwap", (event) => {
+    const destino = event.detail?.target;
+    if (destino?.id !== "proximos-cambios-estado") return;
+    if (event.detail.fragment?.textContent.trim() === destino.textContent.trim()) event.preventDefault();
+  });
+
   sincronizar();
 });

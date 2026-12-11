@@ -780,9 +780,17 @@
   border-radius: var(--radius-md);
 }
 
-.moto-elegida-resumen {
+.moto-elegida-resumen,
+.moto-elegida > [data-moto-resumen] {
   min-width: 0;
   flex: 1;
+}
+
+/* Tarjeta única: el borde lo dibuja .moto-elegida; lo que llega adentro por HTMX no suma otro. */
+.moto-elegida .moto-context-card {
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .moto-elegida [data-moto-cambiar] {
@@ -925,6 +933,109 @@
   .moto-opcion:focus-visible {
     outline: 2px solid Highlight;
   }
+}
+
+/* ---------- Nuevo servicio: próximos cambios ---------- */
+
+/* Sin moto elegida el panel llega vacío: la tarjeta entera no ocupa lugar. */
+.proximos-cambios-seccion:not(:has(#proximos-cambios > *)) {
+  display: none;
+}
+
+.proximos-encabezado {
+  margin: 0 0 0.25rem;
+  font-weight: 500;
+}
+
+.proximos-nota,
+.proximos-vacio,
+.proximos-pie {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.proximos-pie {
+  margin-top: 0.75rem;
+}
+
+.proximos-lista {
+  display: grid;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  gap: 0.55rem;
+  list-style: none;
+}
+
+/* Hijos directos y sin envoltorio: cada uno se ubica por área. El estado neutro es el base;
+   solo vencido y aviso cambian de color, y el texto de la etiqueta siempre nombra el estado. */
+.proximo-fila {
+  --proximo-acento: var(--color-muted);
+  display: grid;
+  padding: 0.7rem 0.85rem;
+  grid-template-areas:
+    "icono nombre estado accion"
+    ". detalle detalle detalle"
+    ". registra registra registra";
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.proximo-fila[data-estado="vencido"] {
+  --proximo-acento: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+
+.proximo-fila[data-estado="aviso"] {
+  --proximo-acento: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+
+.proximo-fila > svg {
+  grid-area: icono;
+  color: var(--proximo-acento);
+}
+
+.proximo-fila > strong {
+  grid-area: nombre;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.proximo-fila > .status-badge {
+  grid-area: estado;
+  max-width: 100%;
+  justify-self: start;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.proximo-fila > .btn {
+  grid-area: accion;
+}
+
+.proximo-detalle,
+.proximo-registra {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.proximo-detalle {
+  grid-area: detalle;
+  color: var(--color-muted);
+}
+
+.proximo-registra {
+  grid-area: registra;
+  color: var(--color-success-strong);
+  font-weight: 600;
 }
 
 /* ---------- Exportaciones y backup ---------- */

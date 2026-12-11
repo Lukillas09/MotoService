@@ -114,6 +114,8 @@ class ServicioForm(BootstrapFormMixin, forms.ModelForm):
                     "hx-trigger": "change",
                     "hx-target": "#moto-contexto",
                     "hx-swap": "innerHTML",
+                    # Si se elige otra moto antes de que llegue la respuesta, vale la última.
+                    "hx-sync": "this:replace",
                 }
             )
             self.fields["mantenimientos"].queryset = (

@@ -1,0 +1,6 @@
+{% load formato l10n %}
+<span class="moto-resumen moto-resumen--tarjeta"{% if moto.kilometraje_actual != None %} data-kilometraje-actual="{% localize off %}{{ moto.kilometraje_actual }}{% endlocalize %}"{% endif %}>
+  <span class="moto-resumen-linea"><span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span> <strong>{{ moto.marca }} {{ moto.modelo }}</strong></span>
+  <span class="moto-resumen-linea">Propietario actual · {{ moto.cliente.nombre_completo }}</span>
+  <span class="moto-resumen-linea">{% if moto.kilometraje_actual != None %}Último kilometraje · {{ moto.kilometraje_actual|miles }} km{% else %}Sin kilometraje registrado{% endif %}</span>
+</span>
