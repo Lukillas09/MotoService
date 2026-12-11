@@ -238,9 +238,15 @@ postgresql://postgres.<project-ref>:<contraseña>@aws-0-<región>.pooler.supabas
 - No uses el **Transaction pooler** (puerto 6543): no conserva la sesión entre sentencias y rompe `LOCK TABLE` y `select_for_update`, de los que dependen las migraciones, el rate limiting y la concurrencia. Producción se niega a arrancar si detecta `*.pooler.supabase.com:6543`.
 - En modo Session cada conexión de Django ocupa una conexión real del pooler. Con 2 workers y `CONN_MAX_AGE=600` se mantienen como máximo 2 conexiones persistentes, muy por debajo del límite del plan free. `CONN_HEALTH_CHECKS` verifica cada conexión antes de reutilizarla, lo que cubre cierres por inactividad del pooler o el reposo de Render.
 
+### Desactivar la Data API de Supabase
+
+MotoService no usa la Data API (PostgREST) de Supabase: Django accede directo a PostgreSQL. Dejarla activa expone con la *anon key*, que Supabase considera pública, las tablas del taller. Desactivala una vez creado el proyecto: **Project Settings → Data API** (desactivar, o sacar `public` de los esquemas expuestos).
+
+Como segunda barrera, cada `migrate` (incluido el del arranque en Render) activa RLS sin políticas y quita los permisos de `anon` y `authenticated` sobre las tablas de `public`, también las de migraciones futuras. No requiere configuración y no hace nada fuera de Supabase. Detalle y consultas de verificación en `docs/architecture.md`.
+
 ### Crear el servicio desde el Blueprint
 
-1. Creá el proyecto en Supabase y copiá la cadena del Session pooler.
+1. Creá el proyecto en Supabase, desactivá la Data API (ver arriba) y copiá la cadena del Session pooler.
 2. Si querés, ajustá `region` en `render.yaml` a la región de Render más cercana a Supabase; no se puede cambiar después.
 3. En Render: **New → Blueprint**, conectá el repositorio de GitHub y elegí la rama `main`. Render detecta `render.yaml`.
 4. Render pide los valores marcados con `sync: false`. Ejemplos:

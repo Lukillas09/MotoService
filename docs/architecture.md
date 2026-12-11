@@ -44,6 +44,26 @@ Gunicorn escucha en `0.0.0.0:$PORT` (10000 por defecto en Render) con `WEB_CONCU
 
 `DATABASE_URL` usa el pooler de Supabase en modo Session (`*.pooler.supabase.com:5432`). El host directo del plan free sólo tiene IPv6 y Render sale por IPv4. El modo Transaction (6543) no conserva la sesión entre sentencias y rompería `LOCK TABLE` (migración del email normalizado) y `select_for_update` (rate limiting y orden de locks), por eso producción se niega a arrancar con esa combinación. En modo Session cada conexión de Django ocupa una conexión real: con 2 workers y `CONN_MAX_AGE=600` hay como máximo 2 conexiones persistentes, y `CONN_HEALTH_CHECKS` descarta las que el pooler cerró o que quedaron colgadas tras el reposo del servicio.
 
+### Data API de Supabase cerrada
+
+MotoService usa Supabase sólo como PostgreSQL y Django entra como propietario de las tablas. Pero Supabase crea los roles `anon` y `authenticated` con permisos sobre todo lo que se cree en `public`, y su Data API (PostgREST) es pública: con la URL del proyecto y la *anon key* se podría leer `auth_user` (con los hashes de contraseña) o escribir en `django_session`.
+
+La medida de fondo es desactivar la Data API en el panel de Supabase (Project Settings → Data API). Además, `apps/core/supabase.py` la cierra en cada `migrate` mediante `post_migrate`, para que no dependa de un click ni de que alguien recuerde repetirlo con las tablas de migraciones futuras. Sólo actúa si existen los roles `anon` o `authenticated` (SQLite, desarrollo y el PostgreSQL del CI quedan intactos) y es idempotente:
+
+- `ENABLE ROW LEVEL SECURITY`, sin políticas, en las tablas de `public` que pertenecen al rol que migra y todavía no lo tienen. No usa `FORCE`: el propietario, que es el que usa Django, no queda sujeto al RLS.
+- `REVOKE ALL` sobre tablas, secuencias y funciones de `public` a esos roles.
+- `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ...` (sin `FOR ROLE`, vale para el rol que migra), de modo que las tablas que creen migraciones futuras nacen cerradas.
+
+Si una de estas sentencias fallara, `migrate` falla y Render conserva la versión anterior: es preferible no publicar a dejar los datos del taller expuestos. Para comprobarlo en Supabase (SQL Editor), después de un deploy, las dos consultas siguientes tienen que dar `0`:
+
+```sql
+select count(*) from information_schema.role_table_grants
+where table_schema = 'public' and grantee in ('anon', 'authenticated');
+
+select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity;
+```
+
 ### Búsqueda sin tildes
 
 Los listados de clientes, motos y servicios buscan con `unaccent__icontains` en PostgreSQL (`apps/core/busqueda.py`), de modo que "perez" encuentra "Pérez" y "munoz" encuentra "Muñoz". Teléfono y patente no cambian. La migración `core.0001_unaccent` crea la extensión (`UnaccentExtension`) y, en la misma conexión que usa la aplicación, ejecuta `SELECT unaccent('Pérez')`: si la función no quedara visible en el `search_path` del rol que entra por el pooler de Supabase, la migración falla durante el arranque y Render conserva la versión anterior en vez de publicar una búsqueda que responde 500. No hace falta habilitarla antes desde el panel de Supabase (allí se instala en el esquema `extensions`); si se habilitara igual, `CREATE EXTENSION IF NOT EXISTS` no hace nada y la comprobación posterior sigue verificando que el rol de la aplicación vea la función.
