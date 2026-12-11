@@ -1,19 +1,150 @@
+LICENCIA DE SOFTWARE PROPIETARIO — MotoService™
+
 Copyright © 2026 Lucas Martínez. Todos los derechos reservados.
 
-MotoService es software propietario.
+Titular:   Lucas Martínez (en adelante, el «Titular»).
+Contacto:  a través del perfil de GitHub del Titular, https://github.com/Lukillas09
+Documento: vigente desde la versión 1.1.0 de MotoService (diciembre de 2026).
 
-El código fuente, diseño, documentación y demás componentes de este proyecto no pueden ser copiados, modificados, distribuidos, sublicenciados, vendidos, publicados ni utilizados con fines comerciales sin autorización previa y expresa del titular de los derechos.
+Este documento NO es una licencia de código abierto. Quien no tenga un
+acuerdo escrito con el Titular no recibe, por este texto, derecho alguno de
+uso, copia, modificación ni distribución, salvo lo que se indica en el
+punto 4.
 
-No se concede ninguna licencia de uso, modificación, distribución o explotación comercial por el hecho de que el código fuente se encuentre disponible públicamente.
 
-Se permite únicamente la visualización del código fuente con fines de evaluación o revisión personal.
+1. Qué se protege
 
-Cualquier uso comercial, implementación para terceros, redistribución, modificación con fines comerciales o incorporación total o parcial de este software en otro producto requiere autorización previa y expresa por escrito del titular.
+«MotoService» (el «Software») comprende, en conjunto y por separado, y en la medida en
+que constituyan expresión original protegible por la ley:
 
-MotoService se proporciona “tal cual”, sin garantías expresas o implícitas de ningún tipo. El autor no será responsable por daños derivados del uso o imposibilidad de uso del software.
+  a) el código fuente y objeto (Python, plantillas HTML, JavaScript, CSS,
+     SQL), las migraciones, los scripts y la configuración de despliegue;
+  b) el diseño de interfaz y de experiencia de uso: estructura de pantallas,
+     flujos, composición visual, sistema de diseño (colores, componentes,
+     espaciados, iconografía aplicada) y textos de la interfaz;
+  c) la estructura y el modelo de datos y las reglas de negocio, incluido el
+     flujo Cliente → Moto → Servicio → Mantenimiento → Alerta → Contacto;
+  d) la documentación, la Guía de uso y las capturas que la acompañan;
+  e) el nombre MotoService, su logo e isotipo, los íconos de la aplicación y
+     las ilustraciones.
 
-Para solicitar autorización de uso comercial, licenciamiento o distribución, deberá contactarse al titular de los derechos.
 
-Titular: Lucas Martínez
-Proyecto: MotoService
-Año: 2026
+2. Reserva de derechos
+
+Todos los derechos sobre el Software pertenecen al Titular y están
+protegidos por la Ley 11.723 de Propiedad Intelectual (texto según la Ley
+25.036, que incluye los programas de computación, fuente y objeto) y por
+los tratados internacionales aplicables. El Titular conserva además los
+derechos morales de autor (paternidad e integridad de la obra).
+
+El Titular usa «MotoService» y su logo para identificar su producto y se
+reserva todas las acciones que le correspondan sobre ellos, incluida la
+de registrarlos como marca (Ley 22.362 de Marcas y Designaciones). El
+símbolo ™ indica un uso como marca; no significa que esté registrada.
+
+Estos derechos subsisten aunque el código fuente sea visible
+públicamente.
+
+
+3. Sin licencia implícita por tener el repositorio público
+
+Que el código fuente esté disponible en un repositorio público no concede
+licencia alguna fuera de lo que se indica en el punto 4. El Titular
+reconoce la licencia que los Términos de Servicio de GitHub otorgan a otras
+personas usuarias de esa plataforma para ver y bifurcar (fork) los
+repositorios públicos dentro de GitHub; fuera de ese alcance no se
+concede derecho alguno.
+
+
+4. Lo que sí se puede hacer sin autorización
+
+  a) Leer el código fuente y la documentación para evaluarlos o revisarlos
+     de manera personal y no comercial.
+  b) Los usos que la ley aplicable reconozca expresamente sin necesidad de
+     autorización del titular.
+  c) Ver y bifurcar el repositorio dentro de GitHub, según el punto 3.
+
+Nada de lo dispuesto en el punto 5 limita lo permitido en este punto 4.
+
+
+5. Lo que no se puede hacer sin autorización escrita del Titular
+
+  a) Copiar, reproducir, modificar, adaptar, traducir o crear obras
+     derivadas del Software o de una parte de él.
+  b) Instalarlo, ejecutarlo o ponerlo en producción, para uso propio o de
+     terceros, ni ofrecerlo como servicio.
+  c) Distribuir, publicar, comunicar, alquilar, prestar, vender,
+     sublicenciar o transferir el Software.
+  d) Incorporarlo, en todo o en parte, a otro producto o servicio.
+  e) Usar el nombre MotoService, su logo o signos confundibles con ellos,
+     o reproducir o imitar sustancialmente el diseño de interfaz, de modo
+     que pueda generarse confusión sobre el origen de un producto o
+     servicio.
+  f) Eliminar o alterar los avisos de titularidad.
+  g) Usar el código, el diseño o la documentación para entrenar modelos de
+     inteligencia artificial o para construir conjuntos de datos con ese
+     fin.
+
+
+6. Cómo se obtiene un derecho de uso
+
+El uso de MotoService por un taller u otra persona u organización requiere
+un acuerdo escrito con el Titular. El modelo de referencia está en
+docs/licencia-cliente.md. Los acuerdos escritos ya celebrados entre el
+Titular y una persona usuaria siguen vigentes en sus términos y, en lo
+que regulen expresamente, prevalecen sobre este documento.
+
+
+7. Componentes de terceros
+
+El Software incluye o depende de componentes de terceros (Bootstrap, HTMX,
+la tipografía Barlow y las dependencias de Python). No están cubiertos por
+esta licencia: se rigen por sus propias licencias, indicadas en
+THIRD_PARTY_NOTICES.md. Incluirlos no transfiere al Titular ni a nadie
+derechos sobre ellos.
+
+
+8. Contribuciones y sugerencias
+
+No se aceptan contribuciones de código sin un acuerdo escrito previo de
+cesión o licencia. Las ideas, reportes y sugerencias que se envíen
+(issues, comentarios) se reciben sin obligación de usarlas ni de
+retribuirlas, y no otorgan derecho alguno sobre el Software.
+
+
+9. Datos cargados por cada taller
+
+Esta licencia se refiere al Software, no a los datos que cada taller carga
+en él (clientes, motos, servicios y similares). Esos datos quedan bajo el
+control y la responsabilidad del taller; su tratamiento se regula en el
+acuerdo del punto 6.
+
+
+10. Sin garantía y limitación de responsabilidad
+
+El Software se ofrece «tal cual», sin garantías expresas ni implícitas de
+ningún tipo, incluidas las de idoneidad para un fin particular y de
+disponibilidad. En la máxima medida que permita la ley aplicable, y salvo
+dolo o culpa grave, el Titular no responde por daños derivados del uso o
+de la imposibilidad de uso del Software.
+
+
+11. Incumplimiento
+
+El uso que no respete este documento carece de autorización y puede dar
+lugar a las acciones civiles y penales que correspondan según la Ley
+11.723 y las demás normas aplicables.
+
+
+12. Ley aplicable y jurisdicción
+
+Este documento se rige por las leyes de la República Argentina. Para
+cualquier controversia son competentes los tribunales de la República
+Argentina que correspondan por materia y territorio, salvo lo que
+disponga un acuerdo escrito conforme al punto 6.
+
+
+13. Cambios
+
+El Titular puede actualizar este documento en versiones futuras. A cada
+copia del Software le aplica el texto que la acompaña.
