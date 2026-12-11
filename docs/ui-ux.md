@@ -17,8 +17,9 @@ No se usa `@import`, que encadenaría descargas. La alternativa de un único arc
 
 Quedan seis `!important`, todos necesarios:
 
-- `.text-secondary` y `.shadow-sm` (`utilities.css`) reemplazan utilidades de Bootstrap que ya usan `!important`.
+- `.text-secondary` (`utilities.css`) reemplaza una utilidad de Bootstrap que ya usa `!important`.
 - Los cuatro de `prefers-reduced-motion` (`responsive.css`) tienen que ganarle a cualquier transición o animación.
+- `.theme-switching` (`tokens.css`) anula las transiciones mientras cambia el tema.
 
 Se quitaron diez que no hacían falta:
 

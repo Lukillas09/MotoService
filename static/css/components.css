@@ -135,14 +135,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-.form-control.is-invalid,
-.form-select.is-invalid,
-.was-validated .form-control:invalid,
-.was-validated .form-select:invalid {
-  border-color: var(--color-danger);
-  box-shadow: 0 0 0 0.16rem rgba(229, 45, 67, 0.1);
-}
-
 .invalid-feedback {
   color: var(--color-danger-strong);
   font-weight: 600;
