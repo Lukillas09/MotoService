@@ -2,13 +2,14 @@ import codecs
 import csv
 from datetime import date
 from decimal import Decimal
-from io import StringIO
+from io import BytesIO, StringIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from openpyxl import load_workbook
 
 from apps.clientes.models import Cliente
 from apps.mantenimientos.models import MantenimientoRealizado, TipoMantenimiento
@@ -234,6 +235,37 @@ class ExportacionesViewsTests(TestCase):
         fila = self._fila_por_id(seguimientos, self.seguimiento.pk)
         self.assertEqual(fila["Cliente contactado"], "Carlos González")
         self.assertNotEqual(fila["Cliente contactado"], self.moto.cliente.nombre_completo)
+
+    def test_csv_exporta_telefonos_internacionales_sin_apostrofo(self):
+        cliente = Cliente.objects.create(nombre="Internacional", telefono="+54 9 260 412-3456")
+        moto = Moto.objects.create(cliente=cliente, marca="Honda", modelo="Wave")
+        self.client.force_login(self.propietario)
+
+        _, clientes = self._leer_csv("exportaciones:clientes_csv")
+        _, motos = self._leer_csv("exportaciones:motos_csv")
+
+        self.assertEqual(
+            self._fila_por_id(clientes, cliente.pk)["Teléfono"], "+54 9 260 412-3456"
+        )
+        self.assertEqual(
+            self._fila_por_id(motos, moto.pk)["Teléfono cliente actual"],
+            "+54 9 260 412-3456",
+        )
+
+    def test_excel_guarda_el_telefono_internacional_como_texto_sin_apostrofo(self):
+        Cliente.objects.create(nombre="Internacional", telefono="+54 9 260 412-3456")
+        self.client.force_login(self.propietario)
+
+        response = self.client.get(reverse("exportaciones:completo_xlsx"))
+
+        hoja = load_workbook(BytesIO(response.content))["Clientes"]
+        columna = [celda.value for celda in hoja[1]].index("Teléfono") + 1
+        celdas = {
+            fila[columna - 1].value: fila[columna - 1]
+            for fila in hoja.iter_rows(min_row=2)
+        }
+        self.assertIn("+54 9 260 412-3456", celdas)
+        self.assertEqual(celdas["+54 9 260 412-3456"].data_type, "s")
 
     def test_csv_neutraliza_formulas_sin_modificar_la_base(self):
         cliente = Cliente.objects.create(

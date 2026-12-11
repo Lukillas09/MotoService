@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from django.utils import timezone
 
+from apps.core.contacto import normalizar_telefono_tel
+
 
 PREFIJOS_FORMULA = ("=", "+", "-", "@", "\t", "\r", "\n")
 
@@ -10,17 +12,15 @@ PREFIJOS_FORMULA = ("=", "+", "-", "@", "\t", "\r", "\n")
 def texto_seguro_planilla(valor):
     """Representa texto controlado por usuarios sin permitir fórmulas."""
     texto = "" if valor is None else str(valor)
+    # Un teléfono internacional ("+54 9 11 5555-1234") empieza con "+" pero no es
+    # una fórmula: se exporta tal cual para no alterar los datos portables. Sólo
+    # pasa si cumple la misma regla que el resto de la app (dígitos, espacios,
+    # paréntesis y guiones, de 6 a 15 dígitos); "+cmd" o "+1+1" siguen neutralizados.
+    if texto.startswith("+") and normalizar_telefono_tel(texto) is not None:
+        return texto
     if texto.startswith(PREFIJOS_FORMULA):
         return f"'{texto}"
     return texto
-
-
-def safe_csv_text(valor):
-    return texto_seguro_planilla(valor)
-
-
-def safe_excel_text(valor):
-    return texto_seguro_planilla(valor)
 
 
 def datetime_local_naive(valor):
@@ -43,7 +43,7 @@ def valor_csv(valor):
     if isinstance(valor, Decimal):
         return format(valor, "f").replace(".", ",")
     if isinstance(valor, str):
-        return safe_csv_text(valor)
+        return texto_seguro_planilla(valor)
     return valor
 
 
@@ -55,7 +55,7 @@ def valor_excel(valor):
     if isinstance(valor, datetime):
         return datetime_local_naive(valor)
     if isinstance(valor, str):
-        return safe_excel_text(valor)
+        return texto_seguro_planilla(valor)
     return valor
 
 
