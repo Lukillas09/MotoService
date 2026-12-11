@@ -266,6 +266,12 @@ Como segunda barrera, cada `migrate` (incluido el del arranque en Render) activa
 5. **Apply**. El primer deploy construye, migra y arranca. Verificá `https://<app>.onrender.com/healthz/`: tiene que responder `{"status": "ok", "database": "ok"}`.
 6. Creá el primer Propietario desde tu PC, porque Render free no tiene shell: con `DATABASE_URL` del Session pooler definida sólo en esa terminal (nunca en un archivo versionado), corré `python manage.py createsuperuser`.
 
+### Región de Render y distancia a Supabase
+
+Producción corre en Render `oregon` y la base está en Supabase `ca-central-1` (Montreal): cada consulta SQL cruza el continente. Medición del 2026-12-11, desde fuera y sin sesión: `/healthz/` (con un `SELECT 1`) tarda 320 ms de mediana contra 196 ms de `/offline/` (sin base), unos 123 ms de diferencia, que equivalen a unos 60 ms por consulta (con `CONN_HEALTH_CHECKS` hay además una verificación por conexión reutilizada). Con las consultas por página medidas en la auditoría, el costo extra estimado es de +0,3 s en Nuevo servicio (4 consultas), +0,4 s en Alertas (6), +0,6 s en la ficha de moto (9) y +0,7 s en el dashboard (11).
+
+**Decisión: se mantiene la región.** Para un taller de 1 o 2 usuarios la diferencia es aceptable y evita recrear el servicio. Si el uso crece o el taller se queja de lentitud, la opción más barata es recrear el servicio de Render en `virginia` u `ohio` (más cerca de Montreal) y actualizar `region` en `render.yaml`: la región no se puede cambiar en un servicio existente, no se migra ningún dato, pero cambia el nombre `.onrender.com`, así que hay que rehacer el ping de cron-job.org y reinstalar la PWA. Después conviene repetir esta misma medición.
+
 ### Ping cada 10 minutos (cron-job.org)
 
 Render free duerme el servicio tras 15 minutos sin tráfico y Supabase free pausa los proyectos inactivos. Un ping externo evita ambas cosas sin infraestructura propia:
@@ -276,6 +282,8 @@ Render free duerme el servicio tras 15 minutos sin tráfico y Supabase free paus
 4. Activá las notificaciones por falla: un 503 indica que la base no responde.
 
 Cada ping ejecuta un `SELECT 1`, no crea sesión ni consume el rate limiting y no se escribe en el access log si responde 200.
+
+En producción el ping apunta a `https://motoservice-xar1.onrender.com/healthz/`. Las alertas por falla llegan al email configurado en el cronjob (se define con el taller; no se escriben direcciones en el repositorio). Para comprobar que funciona, el historial de cron-job.org tiene que mostrar respuestas 200 y, tras 20 minutos sin tráfico propio, `/healthz/` tiene que responder en menos de 2 segundos (un arranque en frío de Render free tarda decenas de segundos).
 
 ### HSTS (cuando el dominio definitivo ya sirva todo por HTTPS)
 
