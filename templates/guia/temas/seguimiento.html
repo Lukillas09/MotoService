@@ -1,27 +1,57 @@
 {% load formato %}
+<p>El seguimiento es donde anotás a quién avisaste y qué te dijo. Sirve para que dos personas del taller no llamen al mismo cliente sin saberlo.</p>
+
 <h2 id="estados">Estado técnico y contacto son cosas distintas</h2>
-<p>El estado técnico indica si corresponde un mantenimiento. El seguimiento indica qué hablaste con el cliente. Una moto puede seguir <span class="badge {{ 'VENCIDO'|mantenimiento_badge }}">Vencido</span> y tener al cliente <span class="badge {{ 'CONTACTADO'|seguimiento_badge }}">Contactado</span>.</p>
+<p>El estado técnico dice si corresponde un mantenimiento. El seguimiento dice qué hablaste con el cliente. Una moto puede seguir <span class="badge {{ 'VENCIDO'|mantenimiento_badge }}">Vencido</span> y tener al cliente <span class="badge {{ 'CONTACTADO'|seguimiento_badge }}">Contactado</span>.</p>
 <dl>
-  <dt><span class="badge {{ 'PENDIENTE'|seguimiento_badge }}">Pendiente</span></dt><dd>Todavía no hiciste seguimiento para ese mantenimiento y propietario.</dd>
-  <dt><span class="badge {{ 'CONTACTADO'|seguimiento_badge }}">Contactado</span></dt><dd>Ya hablaste con el cliente. Puede seguir requiriendo atención hasta coordinar o realizar el trabajo.</dd>
-  <dt><span class="badge {{ 'POSPUESTO'|seguimiento_badge }}">Pospuesto</span></dt><dd>El cliente pidió ser contactado más adelante.</dd>
-  <dt><span class="badge {{ 'TURNO_ACORDADO'|seguimiento_badge }}">Turno acordado</span></dt><dd>El cliente confirmó una fecha para venir.</dd>
-  <dt><span class="badge {{ 'NO_INTERESADO'|seguimiento_badge }}">No interesado</span></dt><dd>Por ahora decidió no realizar ese trabajo. La alerta técnica se conserva.</dd>
+  <dt><span class="badge {{ 'PENDIENTE'|seguimiento_badge }}">Pendiente</span></dt><dd>Todavía no hiciste seguimiento de ese mantenimiento con este dueño.</dd>
+  <dt><span class="badge {{ 'CONTACTADO'|seguimiento_badge }}">Contactado</span></dt><dd>Ya hablaste con el cliente. Sigue en <strong>Requieren atención</strong>.</dd>
+  <dt><span class="badge {{ 'POSPUESTO'|seguimiento_badge }}">Pospuesto</span></dt><dd>Quedaron en volver a hablar más adelante.</dd>
+  <dt><span class="badge {{ 'TURNO_ACORDADO'|seguimiento_badge }}">Turno acordado</span></dt><dd>El cliente confirmó cuándo viene.</dd>
+  <dt><span class="badge {{ 'NO_INTERESADO'|seguimiento_badge }}">No interesado</span></dt><dd>Por ahora no quiere hacer ese trabajo. El estado técnico no cambia.</dd>
 </dl>
+
 <h2 id="whatsapp">Contactar por WhatsApp</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Abrí Mantenimientos y buscá la alerta" texto="Tocá Gestionar para abrir el panel de seguimiento y el contacto del propietario actual." %}
-  {% include "guia/_step.html" with numero=2 titulo="Tocá Enviar WhatsApp" texto="Se abre la conversación con un mensaje preparado. Revisalo y decidí si querés enviarlo. También podés usar WhatsApp desde la tarjeta de la alerta." %}
-  {% include "guia/_step.html" with numero=3 titulo="Registrá lo que hablaste" texto="Volvé a MotoService y tocá Marcar como contactado. Podés agregar una nota para que otra persona del taller sepa qué pasó." %}
+  {% include "guia/_step.html" with numero=1 titulo="Buscá la alerta" texto="Entrá en <strong>Mantenimientos</strong> y tocá <strong>Gestionar</strong> en la alerta." %}
+  {% include "guia/_step.html" with numero=2 titulo="Tocá Enviar WhatsApp" texto="Con <strong>Enviar WhatsApp</strong> se abre un mensaje ya escrito que nombra al cliente, la moto y el mantenimiento. Revisalo y decidí si lo mandás. En la tarjeta de la alerta también está <strong>WhatsApp</strong>." %}
+  {% include "guia/_step.html" with numero=3 titulo="Registrá lo que hablaste" texto="Volvé a MotoService, abrí <strong>Gestionar</strong> y tocá <strong>Marcar como contactado</strong>. Podés escribir una <strong>Nota opcional</strong>. Aparece <strong>Cliente marcado como contactado.</strong>" %}
 </ol>
-{% include "guia/_tip.html" with importante=True texto="Abrir WhatsApp no envía mensajes ni cambia el seguimiento automáticamente. Después de hablar, tenés que marcar el contacto en MotoService." %}
-<p>Si WhatsApp no está disponible, revisá el teléfono en la ficha del cliente.</p>
-{% include "guia/_screenshot.html" with captura=capturas.seguimiento %}
+{% include "guia/_tip.html" with importante=True texto="Abrir WhatsApp no envía el mensaje ni marca al cliente como contactado. Eso lo tenés que hacer vos." %}
+
 <h2 id="posponer">Posponer un contacto</h2>
-<p>Si el cliente te pide que lo contactes más adelante, abrí <strong>Posponer seguimiento</strong>. Elegí un plazo o una fecha personalizada y tocá <strong>Guardar posposición</strong>. Mientras la fecha sea futura, sale de <strong>Requieren atención</strong>. Al llegar ese día vuelve a necesitar atención si el mantenimiento sigue próximo o vencido.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Abrí Posponer seguimiento" texto="Tocá <strong>Gestionar</strong> y después <strong>Posponer seguimiento</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí cuándo volver a avisar" texto="Elegí <strong>En 7 días</strong>, <strong>En 15 días</strong>, <strong>En 30 días</strong> o <strong>Fecha personalizada</strong>. Para usar una fecha tuya tenés que elegir <strong>Fecha personalizada</strong>: si dejás un plazo, la fecha que escribas se ignora." %}
+  {% include "guia/_step.html" with numero=3 titulo="Tocá Guardar posposición" texto="Aparece <strong>Recordatorio pospuesto hasta dd/mm/aaaa.</strong> con la fecha que elegiste." %}
+</ol>
+<p>Hasta ese día sale de <strong>Requieren atención</strong>. Cuando llega, vuelve si el mantenimiento sigue próximo o vencido, y la tarjeta dice <strong>La posposición venció.</strong></p>
+
 <h2 id="turno">Registrar un turno acordado</h2>
-<p>Abrí <strong>Turno acordado</strong> cuando el cliente confirme una fecha y hora. Completá esos datos y tocá <strong>Registrar turno</strong>. Mientras el turno sea futuro, queda fuera de la cola inmediata. Si llega o pasa y no se registra el mantenimiento, volverá a requerir atención.</p>
-<h2>Notas y nuevo mantenimiento</h2>
-<p>En <strong>Otras acciones</strong> podés agregar notas con <strong>Guardar nota</strong> o elegir <strong>Marcar no interesado</strong>. Consultá <strong>Ver historial</strong> para ver quién hizo cada acción. Si ya hay un estado registrado, podés usar <strong>Reabrir como pendiente</strong>.</p>
-<p>Cuando registres un nuevo mantenimiento válido en un servicio Finalizado, comienza otro ciclo con su propio seguimiento.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Abrí Turno acordado" texto="Tocá <strong>Gestionar</strong> y después <strong>Turno acordado</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Completá Fecha y hora" texto="Tiene que ser un momento que todavía no pasó." %}
+  {% include "guia/_step.html" with numero=3 titulo="Tocá Registrar turno" texto="Aparece <strong>Turno registrado.</strong>" %}
+</ol>
+<p>Hasta el turno sale de <strong>Requieren atención</strong> y lo encontrás en <strong>Con turno</strong>. Si pasa la hora y no se registró el mantenimiento, vuelve con el aviso <strong>El turno ya pasó.</strong></p>
+
+<h2 id="notas">Notas y otras acciones</h2>
+<p>Tocá <strong>Gestionar</strong> y después <strong>Otras acciones</strong>:</p>
+<dl>
+  <dt><strong>Marcar no interesado</strong></dt><dd>Confirmá en <strong>¿Marcar como no interesado?</strong> Aparece <strong>Cliente marcado como no interesado.</strong> y sale de <strong>Requieren atención</strong> hasta que haya un mantenimiento nuevo o lo reabras.</dd>
+  <dt><strong>Reabrir como pendiente</strong></dt><dd>Está solo cuando el seguimiento no es <strong>Pendiente</strong>. Aparece <strong>Seguimiento reabierto.</strong></dd>
+  <dt><strong>Guardar nota</strong></dt><dd>Escribí en <strong>Agregar nota</strong> y guardala. Aparece <strong>Nota agregada al seguimiento.</strong></dd>
+</dl>
+<p>En el panel, <strong>Nota actual</strong> muestra la última nota. Para ver todo lo que se hizo y quién lo hizo, tocá <strong>Ver historial</strong>, debajo del botón de WhatsApp. Aparece cuando ya registraste algo.</p>
+<p>Cuando cargues un servicio <strong>Finalizado</strong> con ese mantenimiento, empieza un seguimiento nuevo.</p>
+
+<h2>Si algo no sale</h2>
+<ul>
+  <li>No aparece <strong>WhatsApp</strong>: el teléfono falta o está mal cargado. En <strong>Gestionar</strong> vas a ver <strong>Sin teléfono disponible</strong>: tocá <strong>Editar cliente</strong>.</li>
+  <li>No encontrás una alerta pospuesta o con turno: en seguimiento elegí <strong>Todos</strong>. Si ves <strong>No hay clientes que requieran seguimiento ahora</strong>, usá <strong>Ver pospuestos</strong>, <strong>Ver turnos</strong> o <strong>Ver todos</strong>.</li>
+  <li>Si aparece <strong>La alerta cambió porque se registró otro mantenimiento. Revisá el estado actualizado.</strong> o <strong>El mantenimiento ya no requiere seguimiento operativo.</strong>, otra persona registró el trabajo mientras tanto. Lo que intentaste anotar no se guardó. Mirá cómo quedó la moto.</li>
+  <li>Si aparece <strong>Elegí la fecha hasta la que querés posponer.</strong>, <strong>La fecha para recordar debe ser posterior a hoy.</strong> o <strong>El turno debe ser posterior al momento actual.</strong>, corregí la fecha y guardá de nuevo.</li>
+</ul>
+<p>Así se ve el panel de <strong>Gestionar</strong> cuando el cliente no tiene teléfono:</p>
+{% include "guia/_screenshot.html" with captura=capturas.seguimiento %}
 <a class="btn btn-primary" href="{% url 'notificaciones:alertas' %}">Ir a Mantenimientos</a>

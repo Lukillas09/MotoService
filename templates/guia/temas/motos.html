@@ -1,18 +1,55 @@
+<p>En <strong>Motos</strong> guardás cada moto con su propietario. Su ficha junta los datos, los mantenimientos y el historial de servicios.</p>
 <h2>Cómo registrar una moto</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Entrá en Motos y tocá Nueva moto" texto="Si todavía no registraste al cliente, hacelo primero desde Clientes." %}
-  {% include "guia/_step.html" with numero=2 titulo="Seleccioná el Propietario" texto="Elegí al cliente actual de la moto." %}
-  {% include "guia/_step.html" with numero=3 titulo="Indicá Marca y Modelo" texto="Son datos obligatorios para identificar el vehículo." %}
-  {% include "guia/_step.html" with numero=4 titulo="Completá los datos que conozcas" texto="Podés agregar patente, año y último kilometraje registrado. También cilindrada, color, chasis, motor y observaciones." %}
-  {% include "guia/_step.html" with numero=5 titulo="Tocá Crear moto" texto="Se abre la ficha de la moto." %}
+  {% include "guia/_step.html" with numero=1 titulo="Entrá en Motos y tocá Nueva moto" texto="Si el cliente no está, registralo primero. Desde su ficha, <strong>Agregar moto</strong> ya deja elegido al propietario." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí el Propietario" texto="Donde dice <strong>Seleccioná un cliente</strong> aparecen solo los clientes activos." %}
+  {% include "guia/_step.html" with numero=3 titulo="Completá Marca y Modelo" texto="Son obligatorios." %}
+  {% include "guia/_step.html" with numero=4 titulo="Sumá lo que sepas" texto="<strong>Patente</strong>, <strong>Año</strong>, <strong>Cilindrada (cc)</strong>, <strong>Color</strong>, <strong>Último kilometraje registrado</strong>, <strong>Número de chasis</strong>, <strong>Número de motor</strong> y <strong>Observaciones</strong>." %}
+  {% include "guia/_step.html" with numero=5 titulo="Tocá Crear moto" texto="Vas a ver <strong>Moto creada correctamente.</strong> y su ficha." %}
 </ol>
 {% include "guia/_screenshot.html" with captura=capturas.motos %}
-{% include "guia/_tip.html" with texto="Podés guardar una moto sin patente. Si la ingresás, MotoService la guarda en mayúsculas, sin espacios ni guiones." %}
+{% include "guia/_tip.html" with texto="La patente es opcional. Se guarda en mayúsculas, sin espacios ni guiones." %}
+
+<h3 class="h5">Cómo encontrar una moto</h3>
+<p>Elegí <strong>Activas</strong> o <strong>Archivadas</strong> y escribí en <strong>Patente, marca, modelo, cliente o teléfono</strong>. Tocá <strong>Ver moto</strong> para abrir la ficha.</p>
+
 <h2 id="ficha">Qué muestra la ficha</h2>
-<p>En la ficha encontrás propietario actual, patente, año y kilometraje conocido. Más abajo podés consultar los mantenimientos y el historial de servicios. <strong>Registrar servicio</strong> abre un ingreso para esa moto.</p>
+<p>De arriba hacia abajo:</p>
+<dl>
+  <dt>Cabecera</dt><dd>Patente, año, kilometraje y <strong>Propietario actual</strong>. Tiene los botones <strong>Registrar servicio</strong>, <strong>WhatsApp</strong>, <strong>Editar moto</strong> y <strong>Archivar</strong>.</dd>
+  <dt>Información de la moto</dt><dd>Cilindrada, color, chasis, motor y observaciones.</dd>
+  <dt>Estado de mantenimientos</dt><dd>Por cada trabajo: cada cuánto se hace, el estado, el <strong>Próximo límite</strong> y el <a href="{% url 'core:guia_tema' 'primeros-pasos' %}#medidor">medidor</a>. Si está próximo o vencido, suma el seguimiento y <strong>Ver seguimiento</strong>.</dd>
+  <dt>Historial de servicios</dt><dd>Fecha, estado, trabajos, kilometraje, precio y <strong>Ver detalle</strong>. Si la moto cambió de dueño, dice <strong>Cliente al registrar: …</strong></dd>
+</dl>
+{% if es_propietario_actual %}
+  <p>Si dice <strong>No hay reglas de mantenimiento activas.</strong>, tocá <a href="{% url 'mantenimientos:configuracion' %}">Configurar mantenimientos</a>.</p>
+{% else %}
+  <p>Si dice <strong>No hay reglas de mantenimiento activas.</strong>, pedile al Propietario que las configure.</p>
+{% endif %}
 {% include "guia/_screenshot.html" with captura=capturas.ficha %}
+{% include "guia/_tip.html" with importante=True texto="El kilometraje es el último que anotó el taller. MotoService no sabe cuánto anduvo la moto desde la última visita." %}
+
 <h2 id="propietario">Si cambia de dueño</h2>
-<p>Registrá al nuevo cliente si hace falta. En la ficha de la moto tocá <strong>Editar moto</strong>, cambiá <strong>Propietario</strong> y tocá <strong>Guardar cambios</strong>.</p>
-<p>MotoService actualiza el propietario actual, pero cada servicio anterior conserva quién era el dueño cuando se registró. El seguimiento de contacto del nuevo propietario comienza por separado.</p>
-{% include "guia/_tip.html" with importante=True texto="El kilometraje es el último valor que registró el taller. MotoService no conoce automáticamente cuánto circuló la moto desde la última visita." %}
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Registrá al nuevo cliente" texto="Solo si todavía no está cargado." %}
+  {% include "guia/_step.html" with numero=2 titulo="Tocá Editar moto en la ficha" texto="Cambiá el <strong>Propietario</strong>." %}
+  {% include "guia/_step.html" with numero=3 titulo="Tocá Guardar cambios" texto="Vas a ver <strong>Moto actualizada correctamente.</strong>" %}
+</ol>
+<p>Cada servicio anterior conserva el dueño que tenía la moto ese día. El seguimiento del nuevo dueño empieza aparte.</p>
+
+<h2 id="archivar">Archivar y restaurar</h2>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Tocá Archivar en la ficha" texto="Aparece <strong>¿Archivar esta moto?</strong>" %}
+  {% include "guia/_step.html" with numero=2 titulo="Tocá Archivar moto" texto="Vas a ver <strong>Moto archivada.</strong> Sale de los listados, de la búsqueda y de las alertas. El historial se conserva." %}
+  {% include "guia/_step.html" with numero=3 titulo="Para recuperarla, entrá en Archivadas" texto="En el listado tocá <strong>Restaurar</strong>. En su ficha, <strong>Restaurar moto</strong>." %}
+</ol>
+
+<h2>Si algo no sale</h2>
+<dl>
+  <dt>El kilometraje no puede ser menor al último registrado (N km). Verificá el valor ingresado.</dt><dd>Revisá el número. Al editar la moto, el kilometraje no se puede bajar ni dejar vacío. Para cargar una visita vieja, hacelo como <a href="{% url 'core:guia_tema' 'servicios' %}">servicio</a>.</dd>
+  <dt>El cliente no aparece en Propietario</dt><dd>Está archivado. Restauralo desde <strong>Clientes</strong>.</dd>
+  <dt>Ya existe un/a Moto con este/a Patente.</dt><dd>Esa patente ya está cargada. Buscá la moto, también en <strong>Archivadas</strong>.</dd>
+  <dt>No veo el botón WhatsApp en la ficha</dt><dd>Aparece solo si hay un mantenimiento próximo o vencido para gestionar y el teléfono sirve. Para escribirle igual, abrí la ficha del cliente y usá <strong>Contactar</strong>.</dd>
+  <dt>No veo Registrar servicio</dt><dd>La moto o su cliente están archivados. Restauralos.</dd>
+</dl>
 <a class="btn btn-primary" href="{% url 'motos:list' %}">Ir a Motos</a>

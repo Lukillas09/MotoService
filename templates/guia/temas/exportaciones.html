@@ -1,17 +1,29 @@
-<h2>Descargar información</h2>
+<p>Exportar es bajar los datos del taller a un archivo. Sirve para verlos en una planilla o tener una copia fuera de la aplicación.</p>
+
+<h2 id="descargar">Descargar información</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Entrá en Exportaciones" texto="Desde el celular, abrí Más y elegí Exportaciones." %}
-  {% include "guia/_step.html" with numero=2 titulo="Elegí qué necesitás descargar" texto="Usá Descargar CSV junto a un conjunto de datos, o Descargar Excel completo para reunir los datos operativos en un archivo." %}
-  {% include "guia/_step.html" with numero=3 titulo="Guardá el archivo en un lugar seguro" texto="La descarga contiene información del taller y de sus clientes." %}
+  {% include "guia/_step.html" with numero=1 titulo="Entrá en Exportaciones" texto="En el celular, tocá <strong>Más</strong> y elegí <strong>Exportaciones</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí qué bajar" texto="Tocá <strong>Descargar CSV</strong> al lado de lo que necesitás, o <strong>Descargar Excel completo</strong> para tener todo junto." %}
+  {% include "guia/_step.html" with numero=3 titulo="Guardá el archivo en un lugar seguro" texto="Tiene información del taller y de sus clientes." %}
 </ol>
 {% include "guia/_screenshot.html" with captura=capturas.exportaciones %}
-<h2>CSV o Excel completo</h2>
+
+<h2>Qué archivo elegir</h2>
 <dl>
-  <dt>CSV</dt><dd>Descarga información específica: clientes, motos, servicios, mantenimientos realizados, tipos de mantenimiento, seguimientos o eventos de seguimiento. Podés abrirlo con una planilla.</dd>
-  <dt>Excel completo</dt><dd>Descarga todos los datos operativos en un archivo, organizados en hojas.</dd>
+  <dt>CSV</dt><dd>Un archivo por cada tipo de dato: <strong>Clientes</strong>, <strong>Motos</strong>, <strong>Servicios</strong>, <strong>Mantenimientos realizados</strong>, <strong>Tipos de mantenimiento</strong>, <strong>Seguimientos</strong> y <strong>Eventos de seguimiento</strong>. Las columnas van separadas por punto y coma, y abre en Excel o LibreOffice.</dd>
+  <dt>Excel completo</dt><dd>Un solo archivo con las hojas <strong>Resumen</strong>, <strong>Clientes</strong>, <strong>Motos</strong>, <strong>Servicios</strong>, <strong>Mantenimientos</strong>, <strong>Tipos de mantenimiento</strong>, <strong>Seguimientos</strong> y <strong>Eventos seguimiento</strong>.</dd>
 </dl>
+<p>Los teléfonos bien cargados salen tal cual, también los que empiezan con +. Por seguridad, un texto que empiece como una fórmula (con =, +, - o @) sale con un apóstrofo adelante, para que la planilla no lo ejecute.</p>
+
 <h2 id="backup">Qué es un backup</h2>
-<p><strong>Backup PostgreSQL</strong> es una copia técnica utilizada para recuperación. La realiza manualmente la persona encargada del soporte; no se genera con un botón de descarga en la aplicación.</p>
-{% include "guia/_tip.html" with importante=True texto="Excel y CSV no reemplazan la copia técnica de seguridad. Sirven para consultar y llevarte la información, pero no para recuperar por sí solos todo el sistema." %}
-<p>Coordiná las copias de seguridad con quien administra MotoService. Conservá los archivos en un lugar protegido.</p>
+<p>Un backup es la copia de seguridad que permite recuperar todo el sistema. En la pantalla figura como <strong>Backup PostgreSQL</strong>.</p>
+<p>Lo hace a mano quien da soporte, desde una computadora administrativa. No hay un botón que lo descargue. Con <strong>Ver instrucciones</strong> se ve cómo se hace.</p>
+{% include "guia/_tip.html" with importante=True texto="<strong>Excel y CSV son exportaciones legibles. No reemplazan un backup recuperable de PostgreSQL.</strong>" %}
+<p>Coordiná las copias de seguridad con quien administra MotoService.</p>
+
+<h2>Si algo no sale</h2>
+<ul>
+  <li>El archivo CSV no se abre en columnas: al abrirlo, elegí punto y coma como separador, o usá <strong>Descargar Excel completo</strong>.</li>
+  <li>No encontrás <strong>Exportaciones</strong>: solo la ve el Propietario. En el celular está dentro de <strong>Más</strong>.</li>
+</ul>
 <a class="btn btn-primary" href="{% url 'exportaciones:index' %}">Ir a Exportaciones</a>
