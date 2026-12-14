@@ -192,6 +192,20 @@ def healthz(request):
 
 @login_not_required
 @require_safe
+@cache_control(public=True, max_age=86400)
+def robots_txt(request):
+    """Pide a los buscadores que no indexen nada: el sistema es privado.
+
+    Si algún día hay una página pública de venta dentro de este Django, hay que
+    excluirla de robots.txt, del header X-Robots-Tag y del meta robots.
+    """
+    return HttpResponse(
+        "User-agent: *\nDisallow: /\n", content_type="text/plain; charset=utf-8"
+    )
+
+
+@login_not_required
+@require_safe
 def service_worker(request):
     """Service worker en la raíz para que su alcance sea todo el sitio.
 

@@ -8,20 +8,12 @@
   <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" data-tema="dark">
   <meta name="color-scheme" content="light dark">
   {# Tema antes del CSS para no mostrar un cuadro con el tema equivocado. Automático sigue al sistema. #}
-  <script>
-    (function () {
-      var tema = "auto";
-      try { tema = localStorage.getItem("motoservice-tema") || "auto"; } catch (error) {}
-      if (tema !== "light" && tema !== "dark") tema = "auto";
-      var raiz = document.documentElement;
-      var oscuro = tema === "dark" || (tema === "auto" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      if (tema !== "auto") raiz.setAttribute("data-theme", tema);
-      raiz.setAttribute("data-bs-theme", oscuro ? "dark" : "light");
-    })();
-  </script>
+  <script src="{% static 'js/tema-inicial.js' %}"></script>
   <meta name="description" content="Gestión simple para taller de motos">
+  <meta name="robots" content="noindex, nofollow">
   {# Sin caché de historial HTMX: no guarda HTML privado en localStorage y "atrás" recarga la página completa en vez de pedir un parcial. #}
-  <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+  {# Sin eval ni estilos inyectados por HTMX: la Content-Security-Policy no los permite. #}
+  <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "includeIndicatorStyles": false, "allowEval": false}'>
   <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
   <link rel="icon" href="{% static 'icons/favicon-32.png' %}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}">

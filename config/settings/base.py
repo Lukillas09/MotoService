@@ -82,6 +82,14 @@ def env_log_level(name, default):
     return value
 
 
+def env_opcion(name, default, opciones):
+    """Una opción de una lista cerrada (en minúsculas); vacío usa el default."""
+    value = (os.getenv(name) or "").strip().lower() or default
+    if value not in opciones:
+        raise ImproperlyConfigured(f"{name} must be one of {', '.join(opciones)}.")
+    return value
+
+
 def construir_logging(nivel):
     """Logging a stdout para Render/Gunicorn.
 
@@ -165,6 +173,19 @@ LISTADO_POR_PAGINA = env_positive_int("LISTADO_POR_PAGINA", 25)
 LOG_LEVEL = env_log_level("LOG_LEVEL", "INFO")
 LOGGING = construir_logging(LOG_LEVEL)
 
+# Cabeceras de CabecerasSeguridadMiddleware. style-src admite 'unsafe-inline';
+# script-src no: ningún template puede llevar scripts ni handlers inline.
+CSP_MODO = env_opcion("CSP_MODO", "enforce", ("enforce", "report-only", "off"))
+CSP_POLITICA = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+    "manifest-src 'self'; worker-src 'self'; form-action 'self'; "
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+)
+PERMISSIONS_POLICY = (
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+)
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -186,6 +207,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Segundo (production.py exige SecurityMiddleware primero): así las cabeceras
+    # llegan también a las redirecciones al login y a las páginas de error.
+    "apps.core.middleware.CabecerasSeguridadMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

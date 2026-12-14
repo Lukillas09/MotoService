@@ -47,6 +47,7 @@ urlpatterns = [
         name="password_reset_complete",
     ),
     path("service-worker.js", core_views.service_worker, name="service-worker"),
+    path("robots.txt", core_views.robots_txt, name="robots"),
     path("clientes/", include("apps.clientes.urls")),
     path("motos/", include("apps.motos.urls")),
     path("servicios/", include("apps.servicios.urls")),

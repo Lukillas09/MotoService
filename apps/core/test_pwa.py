@@ -57,6 +57,7 @@ class ServiceWorkerTests(TestCase):
         self.assertIn("/static/css/tokens.3f9a1c.css", recursos)
         self.assertIn("/static/css/utilities.3f9a1c.css", recursos)
         self.assertIn("/static/js/app.3f9a1c.js", recursos)
+        self.assertIn("/static/js/tema-inicial.3f9a1c.js", recursos)
         self.assertIn("/static/icons/motoservice-mark-96.3f9a1c.png", recursos)
         self.assertNotIn("/static/css/tokens.css", recursos)
         self.assertEqual(len(recursos), len(pwa.RECURSOS_PRECARGADOS))

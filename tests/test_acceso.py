@@ -24,6 +24,7 @@ PUBLICAS = {
     "healthz/",
     "offline/",
     "service-worker.js",
+    "robots.txt",
 }
 # El cierre de sesión es POST: se verifica aparte, con su destino exacto.
 SIN_MATRIZ = {"accounts/logout/"}

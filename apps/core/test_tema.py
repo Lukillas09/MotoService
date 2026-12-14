@@ -61,11 +61,14 @@ class TemaEnPlantillasTests(TestCase):
     def test_script_de_tema_corre_antes_del_css(self):
         contenido = self.client.get(reverse("login")).content.decode("utf-8")
 
-        script = contenido.index('localStorage.getItem("motoservice-tema")')
-        primer_css = contenido.index('rel="stylesheet"')
-        self.assertLess(script, primer_css)
-        self.assertIn('raiz.setAttribute("data-bs-theme"', contenido)
-        self.assertIn("try {", contenido)
+        # Sin más atributos que src: defer o async dejarían ver el tema equivocado.
+        script = re.search(r'<script src="[^"]*js/tema-inicial\.js"></script>', contenido)
+        self.assertIsNotNone(script)
+        self.assertLess(script.start(), contenido.index('rel="stylesheet"'))
+        codigo = (settings.BASE_DIR / "static" / "js" / "tema-inicial.js").read_text(encoding="utf-8")
+        self.assertIn('localStorage.getItem("motoservice-tema")', codigo)
+        self.assertIn('raiz.setAttribute("data-bs-theme"', codigo)
+        self.assertIn("try {", codigo)
 
     def test_metas_de_color_para_ambos_temas(self):
         response = self.client.get(reverse("login"))

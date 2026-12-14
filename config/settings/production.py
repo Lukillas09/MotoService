@@ -4,10 +4,12 @@ from .base import *  # noqa: F403
 DEBUG = False
 EMAIL_BACKEND = "apps.core.email_backends.BrevoEmailBackend"
 
+# WhiteNoise va después de las cabeceras de seguridad (posiciones 0 y 1 de base)
+# para que los estáticos que sirve también las lleven.
 MIDDLEWARE = [  # noqa: F405
-    "django.middleware.security.SecurityMiddleware",
+    *MIDDLEWARE[:2],  # noqa: F405
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    *MIDDLEWARE[1:],  # noqa: F405
+    *MIDDLEWARE[2:],  # noqa: F405
 ]
 
 STORAGES = {
@@ -85,9 +87,9 @@ CSRF_COOKIE_HTTPONLY = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 
-# HSTS: apagado por defecto. Una vez que el dominio definitivo sirva todo por
-# HTTPS, subirlo de a poco (3600, luego 86400 y recién después 31536000): un
-# navegador que lo recibió no vuelve a HTTP hasta que venza. Ver README.
+# HSTS: apagado por defecto; render.yaml lo fija en un año para onrender.com. Un
+# navegador que lo recibió no vuelve a HTTP hasta que venza: en otro dominio,
+# subirlo de a poco. Ver README.
 SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0)  # noqa: F405
 if SECURE_HSTS_SECONDS < 0:
     raise ImproperlyConfigured("SECURE_HSTS_SECONDS must be zero or greater.")  # noqa: F405
