@@ -2,11 +2,24 @@
 
 TEMAS = (
     {
+        "slug": "primer-dia",
+        "titulo": "Primer día con MotoService",
+        "descripcion": "El orden para arrancar cuando el taller todavía no cargó nada.",
+        "icono": "check",
+        "keywords": (
+            "empezar comenzar arrancar vacío reglas sin intervalo configurar "
+            "usuarios invitación primer cliente primera moto primer servicio"
+        ),
+    },
+    {
         "slug": "primeros-pasos",
-        "titulo": "Primeros pasos",
-        "descripcion": "Conocé el inicio y el recorrido de trabajo del taller.",
+        "titulo": "Inicio: Hoy en el taller",
+        "descripcion": "Aprendé a leer el inicio y el medidor de service.",
         "icono": "home",
-        "keywords": "inicio dashboard atención alertas últimos servicios empezar",
+        "keywords": (
+            "inicio dashboard primeros pasos atención alertas últimos servicios "
+            "medidor en el taller abiertos"
+        ),
     },
     {
         "slug": "clientes",
@@ -15,7 +28,7 @@ TEMAS = (
         "icono": "users",
         "keywords": (
             "persona nombre teléfono contacto llamada whatsapp alta crear "
-            "restaurar eliminar"
+            "restaurar eliminar borrar archivar archivados"
         ),
     },
     {
@@ -23,7 +36,10 @@ TEMAS = (
         "titulo": "Motos",
         "descripcion": "Agregá una moto y consultá su ficha e historial.",
         "icono": "moto-solid",
-        "keywords": "patente propietario dueño transferencia kilometraje marca modelo",
+        "keywords": (
+            "patente propietario dueño transferencia kilometraje marca modelo "
+            "archivar archivadas restaurar"
+        ),
     },
     {
         "slug": "servicios",
@@ -33,7 +49,9 @@ TEMAS = (
         "keywords": (
             "service nuevo abierto finalizado cancelado precio aceite historial "
             "buscar moto patente cliente sugerencias otro trabajo reparación "
-            "próximos cambios faltan km vencido aviso hacerlo hoy pendiente"
+            "próximos cambios faltan km vencido aviso hacerlo hoy pendiente "
+            "en el taller abiertos sin registro previo sin intervalo "
+            "cancelar servicio confirmar"
         ),
     },
     {
@@ -43,7 +61,8 @@ TEMAS = (
         "icono": "wrench",
         "keywords": (
             "alerta vencido próximo al día sin registro datos insuficientes "
-            "meses kilómetros intervalos anticipación"
+            "meses kilómetros intervalos anticipación reglas sin intervalo "
+            "sin alertas configurar"
         ),
     },
     {
@@ -54,6 +73,17 @@ TEMAS = (
         "keywords": (
             "whatsapp pendiente contactado pospuesto turno acordado no interesado "
             "mensaje automático atención"
+        ),
+    },
+    {
+        "slug": "buscar-y-apariencia",
+        "titulo": "Búsqueda, atajos y apariencia",
+        "descripcion": "Encontrá todo más rápido y elegí cómo se ve la pantalla.",
+        "icono": "search",
+        "keywords": (
+            "buscar buscador global atajo ctrl k teclado modo oscuro claro "
+            "automático tema apariencia listados paginación página filtros "
+            "confirmar confirmación cancelar servicio"
         ),
     },
     {
@@ -70,7 +100,7 @@ TEMAS = (
         "icono": "plus",
         "keywords": (
             "pwa aplicación app iphone ios safari android chrome internet conexión "
-            "pantalla principal"
+            "pantalla principal sin conexión"
         ),
     },
     {
@@ -80,7 +110,7 @@ TEMAS = (
         "icono": "shield",
         "keywords": (
             "usuario propietario cuenta acceso invitación correo email contraseña "
-            "recuperar desactivar reactivar"
+            "recuperar desactivar reactivar reenviar invitación roles"
         ),
     },
     {
@@ -90,7 +120,8 @@ TEMAS = (
         "icono": "help",
         "keywords": (
             "faq ayuda eliminar dueño alerta whatsapp contactado posponer turno "
-            "cancelado descargar internet cuenta contraseña email usuario propietario"
+            "cancelado descargar internet cuenta contraseña email usuario propietario "
+            "borrar empezar vacío sin registro previo sin conexión reglas modo oscuro"
         ),
     },
 )
@@ -99,19 +130,22 @@ TEMAS = (
 CAPTURAS = {
     "dashboard": (
         "01-dashboard.webp",
-        "Inicio de MotoService con una alerta de ejemplo en Requieren atención.",
+        (
+            "Inicio «Hoy en el taller» con indicadores y la cola Requieren atención "
+            "con patente y medidor de próximo service."
+        ),
     ),
     "clientes": (
         "02-clientes-nuevo.webp",
-        "Formulario Nuevo cliente con datos ficticios y campos de contacto.",
+        "Formulario Nuevo cliente con datos ficticios.",
     ),
     "motos": (
         "03-moto-nueva.webp",
-        "Formulario Nueva moto con propietario, patente, marca y modelo de ejemplo.",
+        "Formulario Nueva moto con datos ficticios.",
     ),
     "ficha": (
         "04-moto-ficha.webp",
-        "Ficha de una moto de ejemplo con propietario, kilometraje y Registrar servicio.",
+        "Ficha de la moto DEMO01 con Registrar servicio y sus datos.",
     ),
     "servicios": (
         "05-servicio-nuevo.webp",
@@ -123,19 +157,23 @@ CAPTURAS = {
     ),
     "mantenimientos": (
         "06-mantenimientos.webp",
-        "Alertas de mantenimiento con estados técnicos y filtros de seguimiento.",
+        "Alertas de mantenimiento con filtros de estado y seguimiento.",
     ),
     "configuracion": (
         "07-configuracion.webp",
-        "Edición de una regla de ejemplo con intervalos y aviso anticipado.",
+        "Edición de la regla Cambio de aceite con intervalos y aviso anticipado.",
     ),
     "seguimiento": (
         "08-seguimiento.webp",
-        "Panel de seguimiento con acciones de contacto, posposición y turno.",
+        "Panel de seguimiento con contacto, posposición y turno.",
     ),
     "exportaciones": (
         "09-exportaciones.webp",
-        "Pantalla de exportaciones con descargas CSV por tipo de información.",
+        "Exportaciones con descargas CSV, Excel completo y bloque de backup.",
+    ),
+    "tema": (
+        "11-selector-tema.webp",
+        "Mi cuenta con el selector Tema: Automático, Claro y Oscuro.",
     ),
     "ios": (
         "10-pwa-ios.webp",
