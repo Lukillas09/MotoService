@@ -2,29 +2,36 @@
 
 La guía vive en templates bajo `templates/guia/`. No utiliza base de datos, modelos, CMS ni servicios externos. Las rutas requieren autenticación y el service worker no almacena el HTML privado. La categoría y los enlaces de Exportaciones se muestran sólo a Propietarios y superusers; un Usuario autenticado que intenta abrir directamente ese tutorial recibe HTTP 403. La categoría “Usuarios y acceso” explica roles, invitaciones, Mi cuenta, recuperación y desactivación sin necesitar capturas adicionales.
 
+## Temas
+
+Los temas se declaran en `apps/core/guia.py` (`TEMAS`) y cada uno tiene su template en `templates/guia/temas/`. Las acciones que sólo puede hacer el Propietario van dentro de `{% if es_propietario_actual %}`; el Usuario ve una línea que le dice a quién pedírselo. Los `id` usados como ancla (por la FAQ o por los enlaces de la aplicación) quedan fuera de esos bloques.
+
 ## Capturas
 
-Las capturas fueron tomadas de la aplicación real ejecutada localmente contra una base SQLite temporal y aislada. Esa base contenía exclusivamente datos ficticios:
+Se tomaron el 14/12/2026 sobre la versión 1.3.2, desde la aplicación real ejecutada localmente contra una base SQLite temporal y aislada. Datos ficticios:
 
-- usuario `Operador Demo`;
+- usuario `Operador Demo` (Propietario);
 - cliente `Cliente Demo`;
-- moto `Moto de ejemplo Urbana 150`, patente `DEMO01`;
+- moto `Moto de ejemplo Urbana 150`, patente `DEMO01` (el formulario Nueva moto se muestra completado con `DEMO02`, sin guardar);
 - teléfonos, emails y direcciones vacíos;
-- un servicio y una regla creados sólo para representar una alerta.
+- reglas con intervalos en Cambio de aceite, Filtro de aceite y Líquido de freno, tres servicios finalizados antiguos y uno abierto, para que haya alertas, medidor y «En el taller».
 
-No se usó Supabase ni información del entorno habitual. Antes de incorporarlas se revisaron visualmente para confirmar que no contienen datos personales reales.
+No se usó Supabase ni información del entorno habitual. Antes de incorporarlas se revisaron una por una.
 
-Assets creados:
+Método: Playwright con Chromium, modo claro, ventana de 1383 px de ancho (el área de contenido queda de 1120 px), recorte de 1120×872 y conversión a WebP con `canvas`. `08-seguimiento.webp` es el panel lateral, de 496×1000, recortado desde debajo de la barra superior.
 
-- `01-dashboard.webp`: Inicio y Requieren atención;
+Assets:
+
+- `01-dashboard.webp`: Inicio, indicadores y Requieren atención con el medidor;
 - `02-clientes-nuevo.webp`: formulario Nuevo cliente;
 - `03-moto-nueva.webp`: formulario Nueva moto;
-- `04-moto-ficha.webp`: ficha y acción Registrar servicio;
-- `05-servicio-nuevo.webp`: formulario Nuevo servicio;
+- `04-moto-ficha.webp`: ficha, Registrar servicio y Estado de mantenimientos;
+- `05-servicio-nuevo.webp`: Nuevo servicio con Próximos cambios (se conserva la de la versión 1.3.0: la pantalla no cambió);
 - `06-mantenimientos.webp`: alertas, filtros y estado técnico;
 - `07-configuracion.webp`: regla de mantenimiento;
-- `08-seguimiento.webp`: panel real de seguimiento;
-- `09-exportaciones.webp`: CSV, Excel y backup.
+- `08-seguimiento.webp`: panel de seguimiento;
+- `09-exportaciones.webp`: CSV, Excel y backup;
+- `11-selector-tema.webp`: Mi cuenta, selector de tema.
 
 ## Captura pendiente
 
@@ -32,6 +39,4 @@ Assets creados:
 
 ## Actualización
 
-Cada entrada de `apps/core/guia.py` declara el nombre esperado y un texto alternativo. La vista comprueba que el archivo exista antes de ofrecerlo al template. Para reemplazar una captura, se debe conservar el encuadre legible, optimizarla como WebP y volver a revisar que sólo muestre información ficticia.
-
-La FAQ también cubre que no hay registro público, por qué el email es necesario, cómo recuperar una contraseña y por qué desactivar una cuenta conserva el historial.
+Cada entrada de `apps/core/guia.py` declara el nombre esperado y un texto alternativo. La vista comprueba que el archivo exista antes de ofrecerlo al template. Para reemplazar una captura, se debe conservar el encuadre legible, optimizarla como WebP y volver a revisar que sólo muestre información ficticia. Al cambiar un texto de pantalla, buscalo también en `templates/guia/temas/`.
