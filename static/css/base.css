@@ -565,6 +565,14 @@ time,
   outline: none;
 }
 
+/* view-transition-name encierra las capas de <main>: sin esto, un panel lateral y su
+   fondo quedan debajo de la barra superior (1020), el riel (1030) y la barra móvil
+   (1040). Va por debajo de las ventanas de confirmación (1050). */
+.app-content:has(.offcanvas.show, .offcanvas.showing, .offcanvas.hiding) {
+  position: relative;
+  z-index: 1045;
+}
+
 .dashboard-wrap,
 .content-wrap {
   width: 100%;

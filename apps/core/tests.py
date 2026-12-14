@@ -512,6 +512,18 @@ class ProductionReadinessTests(TestCase):
         self.assertIn("--shadow-md", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
 
+    def test_css_sube_el_contenido_mientras_hay_un_panel_lateral(self):
+        # Sin esta regla el panel «Gestionar» queda tapado por las barras de navegación.
+        regla = re.search(
+            r"\.app-content:has\(\.offcanvas\.show, \.offcanvas\.showing, "
+            r"\.offcanvas\.hiding\) \{[^}]*z-index: (\d+);",
+            css_completo(),
+        )
+
+        self.assertIsNotNone(regla)
+        # Encima de la barra móvil (1040) y debajo de la confirmación (1050).
+        self.assertIn(int(regla.group(1)), range(1041, 1050))
+
     def test_badge_de_version_permanece_en_el_flujo_del_layout(self):
         css = css_completo()
         reglas_version = [
