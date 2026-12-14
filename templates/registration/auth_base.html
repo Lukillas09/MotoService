@@ -1,4 +1,23 @@
 {% extends "base.html" %}
+{% load static formato %}
+
+{% block extra_head %}
+  {# Vista previa al compartir el enlace. Sin request no hay URL absoluta que armar. #}
+  {% if request %}
+    <meta property="og:title" content="MotoService">
+    <meta property="og:description" content="Gestión simple para taller de motos: clientes, motos, services y avisos de mantenimiento.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="MotoService">
+    <meta property="og:url" content="{% url_absoluta %}">
+    {% static 'icons/icon-512.png' as icono %}
+    <meta property="og:image" content="{% url_absoluta icono %}">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="Ícono de MotoService">
+    <meta name="twitter:card" content="summary">
+  {% endif %}
+{% endblock %}
 
 {% block body_class %}login-page{% endblock %}
 
