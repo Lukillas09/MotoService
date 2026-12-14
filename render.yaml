@@ -30,6 +30,9 @@ services:
       # Render fija 1 por defecto en planes de 512 MB; 2 workers sync entran.
       - key: WEB_CONCURRENCY
         value: "2"
+      # HSTS de 1 año. Sin includeSubDomains ni preload: el dominio es un subdominio de onrender.com.
+      - key: SECURE_HSTS_SECONDS
+        value: "31536000"
       - key: SECRET_KEY
         sync: false
       # Pooler de Supabase en modo Session: *.pooler.supabase.com:5432.

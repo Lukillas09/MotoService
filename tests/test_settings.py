@@ -354,6 +354,7 @@ class ProductionDeploymentTests(SimpleTestCase):
         self.assertEqual(reverse("core:healthz"), "/healthz/")
         self.assertRegex(blueprint, r"- key: PYTHON_VERSION\s+value: 3\.13\.\d+")
         self.assertRegex(blueprint, r"- key: WEB_CONCURRENCY\s+value: \"2\"")
+        self.assertRegex(blueprint, r"- key: SECURE_HSTS_SECONDS\s+value: \"31536000\"")
         for secreto in (
             "SECRET_KEY",
             "DATABASE_URL",
