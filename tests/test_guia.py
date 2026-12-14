@@ -1,3 +1,6 @@
+import re
+import unicodedata
+from html import unescape
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -11,6 +14,22 @@ from apps.usuarios.roles import GRUPO_PROPIETARIO
 
 
 TEMAS_USUARIO = tuple(tema for tema in TEMAS if tema["slug"] != "exportaciones")
+
+
+def _articulo(response):
+    contenido = response.content.decode()
+    return contenido.split('<article class="guide-article">')[1].split(
+        "</article>"
+    )[0]
+
+
+def _normalizar(valor):
+    # Réplica de normalize() en static/js/guide.js.
+    return "".join(
+        letra
+        for letra in unicodedata.normalize("NFD", valor)
+        if not "\u0300" <= letra <= "\u036f"
+    ).lower().strip()
 
 
 class GuiaTests(TestCase):
@@ -155,11 +174,12 @@ class GuiaTests(TestCase):
 
     def test_capturas_reales_se_cargan_solo_en_su_tutorial(self):
         self.client.force_login(self.usuario)
-        for clave, (archivo, _alt) in CAPTURAS.items():
-            if clave == "ios":
-                continue
-            with self.subTest(captura=archivo):
-                self.assertIsNotNone(finders.find(f"guide/{archivo}"))
+        faltantes = {
+            clave
+            for clave, (archivo, _alt) in CAPTURAS.items()
+            if finders.find(f"guide/{archivo}") is None
+        }
+        self.assertEqual(faltantes, {"ios"})
 
         primeros_pasos = self.client.get(
             reverse("core:guia_tema", args=["primeros-pasos"])
@@ -183,7 +203,7 @@ class GuiaTests(TestCase):
         response = self.client.get(
             reverse("core:guia_tema", args=["preguntas-frecuentes"])
         )
-        self.assertContains(response, 'data-bs-toggle="collapse"', count=12)
+        self.assertContains(response, 'data-bs-toggle="collapse"', count=17)
         self.assertContains(response, 'aria-controls="respuesta-whatsapp"')
         self.assertContains(response, '<noscript>')
         self.assertContains(response, 'id="respuesta-whatsapp"')
@@ -192,7 +212,7 @@ class GuiaTests(TestCase):
         response = self.client.get(
             reverse("core:guia_tema", args=["preguntas-frecuentes"])
         )
-        self.assertContains(response, 'data-bs-toggle="collapse"', count=13)
+        self.assertContains(response, 'data-bs-toggle="collapse"', count=18)
         self.assertContains(response, 'id="respuesta-descargar"')
 
     def test_clientes_explica_contacto_rapido_sin_seguimiento_automatico(self):
@@ -208,3 +228,102 @@ class GuiaTests(TestCase):
             response,
             "no marca automáticamente al cliente como contactado",
         )
+
+    def test_temas_nuevos_responden_a_ambos_roles(self):
+        for usuario in (self.usuario, self.propietario):
+            self.client.force_login(usuario)
+            for slug in ("primer-dia", "buscar-y-apariencia"):
+                with self.subTest(usuario=usuario.username, tema=slug):
+                    response = self.client.get(
+                        reverse("core:guia_tema", args=[slug])
+                    )
+                    self.assertEqual(response.status_code, 200)
+
+    def test_contenido_del_propietario_no_se_muestra_al_usuario(self):
+        for slug, texto in (
+            ("primer-dia", "En el inicio vacío vas a ver"),
+            ("primeros-pasos", "Como Propietario también ves"),
+            ("motos", "Configurar mantenimientos"),
+            ("servicios", "Para cambiar los intervalos, usá"),
+            ("mantenimientos", "Vos además tenés las pestañas"),
+            ("buscar-y-apariencia", "Como Propietario también la vas a ver"),
+            ("usuarios-acceso", "El enlace anterior deja de funcionar"),
+            ("preguntas-frecuentes", 'id="respuesta-descargar"'),
+        ):
+            url = reverse("core:guia_tema", args=[slug])
+            with self.subTest(tema=slug):
+                self.client.force_login(self.usuario)
+                self.assertNotContains(self.client.get(url), texto)
+                self.client.force_login(self.propietario)
+                self.assertContains(self.client.get(url), texto, count=1)
+
+    def test_enlaces_entre_temas_apuntan_a_secciones_existentes(self):
+        for usuario, temas in (
+            (self.usuario, TEMAS_USUARIO),
+            (self.propietario, TEMAS),
+        ):
+            self.client.force_login(usuario)
+            paginas = {}
+            for tema in temas:
+                response = self.client.get(
+                    reverse("core:guia_tema", args=[tema["slug"]])
+                )
+                with self.subTest(usuario=usuario.username, tema=tema["slug"]):
+                    self.assertEqual(response.status_code, 200)
+                paginas[tema["slug"]] = _articulo(response)
+
+            for origen, pagina in paginas.items():
+                enlaces = re.findall(
+                    r'href="/guia/([^/"#]+)/(?:#([^"]*))?"', pagina
+                )
+                enlaces += [
+                    (origen, ancla)
+                    for ancla in re.findall(r'href="#([^"]*)"', pagina)
+                ]
+                for destino, ancla in enlaces:
+                    with self.subTest(
+                        usuario=usuario.username,
+                        origen=origen,
+                        destino=f"{destino}#{ancla}",
+                    ):
+                        # Un destino ausente es un tema que el rol no puede ver.
+                        self.assertIn(destino, paginas)
+                        if ancla:
+                            self.assertIn(f'id="{ancla}"', paginas[destino])
+
+            # Evita que el test pase en vacío si cambia el formato del enlace.
+            self.assertIn(
+                'href="/guia/instalar/#sin-conexion"',
+                paginas["preguntas-frecuentes"],
+            )
+            self.assertIn('href="#reglas-primero"', paginas["primer-dia"])
+
+    def test_buscador_encuentra_el_tema_esperado(self):
+        self.client.force_login(self.usuario)
+        portada = self.client.get(reverse("core:guia")).content.decode()
+        tarjetas = [
+            (slug, _normalizar(unescape(keywords)))
+            for keywords, slug in re.findall(
+                r'data-guide-keywords="([^"]*)">\s*<a[^>]*href="/guia/([^/"]+)/"',
+                portada,
+            )
+        ]
+        self.assertEqual(len(tarjetas), len(TEMAS_USUARIO))
+
+        for consulta, esperado in (
+            ("modo oscuro", "buscar-y-apariencia"),
+            ("sin conexión", "instalar"),
+            ("primer día", "primer-dia"),
+            ("medidor", "primeros-pasos"),
+            ("atajo", "buscar-y-apariencia"),
+        ):
+            with self.subTest(consulta=consulta):
+                palabras = _normalizar(consulta).split()
+                self.assertIn(
+                    esperado,
+                    [
+                        slug
+                        for slug, keywords in tarjetas
+                        if all(palabra in keywords for palabra in palabras)
+                    ],
+                )
