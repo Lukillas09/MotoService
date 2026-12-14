@@ -297,24 +297,37 @@ class KilometrosYMesesJuntosTests(ProximosCambiosBase):
             "se pasó por 300 km (tocaba a los 14.200 km) · y vence hoy (16/12/2026)",
         )
 
-    def test_limite_en_cero_va_primero_si_tiene_mas_avance(self):
+    def test_vencido_por_km_no_muestra_la_fecha_que_falta(self):
+        self.registrar(self.tipo_mixto, date(2026, 9, 23), 12000)
+
+        fila = self.fila(self.proximos(kilometraje=15200), self.tipo_mixto)
+
+        self.assertEqual(fila.detalle, "se pasó por 200 km (tocaba a los 15.000 km)")
+        self.assertEqual(fila.corto, "se pasó por 200 km")
+
+    def test_vencido_por_fecha_no_muestra_el_km_que_falta(self):
+        self.registrar(self.tipo_mixto, date(2025, 12, 1), 12000)
+
+        fila = self.fila(
+            self.proximos(kilometraje=13000, hoy=date(2026, 12, 16)),
+            self.tipo_mixto,
+        )
+
+        self.assertEqual(fila.detalle, "venció hace 15 días (el 01/12/2026)")
+        self.assertEqual(fila.corto, "venció hace 15 días")
+
+    def test_limite_en_cero_no_muestra_el_que_falta(self):
         self.registrar(self.tipo_mixto, date(2026, 12, 11), 11000)
         # Km: faltan 0 (toca ahora); tiempo: faltan 365 días.
         fila = self.fila(self.proximos(kilometraje=14000), self.tipo_mixto)
-        self.assertEqual(
-            fila.detalle,
-            "toca ahora (a los 14.000 km) · o el 11/12/2027 (faltan 365 días)",
-        )
+        self.assertEqual(fila.detalle, "toca ahora (a los 14.000 km)")
 
         tipo_dias = self.tipo(
             "Frenos", intervalo_km=100000, intervalo_meses=12, aviso_dias=0
         )
         self.registrar(tipo_dias, date(2026, 12, 11), 11000)
         fila = self.fila(self.proximos(hoy=date(2027, 12, 11)), tipo_dias)
-        self.assertEqual(
-            fila.detalle,
-            "vence hoy (11/12/2027) · o a los 111.000 km (faltan 99.000 km)",
-        )
+        self.assertEqual(fila.detalle, "vence hoy (11/12/2027)")
 
 
 class FilasSinCalculoCompletoTests(ProximosCambiosBase):

@@ -9,6 +9,15 @@ from apps.core.numeros import formatear_miles
 register = template.Library()
 
 
+@register.simple_tag(takes_context=True)
+def url_absoluta(context, ruta=None):
+    """URL completa de ``ruta`` o, sin ella, de la página actual sin query string."""
+    request = context.get("request")
+    if request is None:
+        return ""
+    return request.build_absolute_uri(ruta or request.path)
+
+
 @register.filter
 def miles(valor):
     if valor is None or valor == "":

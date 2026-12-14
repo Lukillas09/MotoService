@@ -30,6 +30,7 @@ RECURSOS_PRECARGADOS = (
     "fonts/barlow/barlow-latin-700-normal.woff2",
     "fonts/barlow/barlow-semi-condensed-latin-600-normal.woff2",
     "fonts/barlow/barlow-semi-condensed-latin-700-normal.woff2",
+    "js/tema-inicial.js",
     "js/app.js",
     "js/guide.js",
     "manifest.webmanifest",

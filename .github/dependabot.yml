@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    versioning-strategy: increase
+    groups:
+      pip-parches-y-menores:
+        patterns: ["*"]
+    # Son los techos de requirements.txt: si subís uno allí, subilo acá.
+    ignore:
+      # Django sigue en la LTS 5.2.
+      - dependency-name: "django"
+        versions: [">=5.3"]
+      - dependency-name: "gunicorn"
+        versions: [">=24"]
+      - dependency-name: "psycopg"
+        versions: [">=3.3"]
+      - dependency-name: "dj-database-url"
+        versions: [">=3"]
+      - dependency-name: "python-dotenv"
+        versions: [">=2"]
+      - dependency-name: "whitenoise"
+        versions: [">=7"]
+      - dependency-name: "openpyxl"
+        versions: [">=4"]
+      - dependency-name: "brevo-python"
+        versions: [">=6"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      acciones:
+        patterns: ["*"]

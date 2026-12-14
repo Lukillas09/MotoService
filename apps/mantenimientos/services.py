@@ -501,7 +501,10 @@ def _construir_fila(resultado):
                 f"(tocaba a los {_km(resultado.proximo_km)})"
             )
     else:
+        # Si algún límite ya venció, el que todavía falta no se muestra.
+        vencido = {"km": resultado.vencido_por_km, "fecha": resultado.vencido_por_fecha}
         limites = _limites(resultado)
+        limites = [limite for limite in limites if vencido[limite[1]]] or limites
         frases = {"km": _frase_km, "fecha": _frase_fecha}
         detalle = " · ".join(
             frases[dimension](resultado, primero=indice == 0)

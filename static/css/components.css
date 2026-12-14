@@ -1089,6 +1089,11 @@ legend {
   animation: fila-entra 260ms var(--ease-out) backwards;
 }
 
+/* HTMX no inyecta sus estilos (includeIndicatorStyles: false). */
+.htmx-indicator {
+  opacity: 0;
+}
+
 .htmx-request.htmx-indicator,
 .htmx-request .htmx-indicator {
   opacity: 1;

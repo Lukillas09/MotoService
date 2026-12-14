@@ -12,7 +12,7 @@ Cliente → Moto → Servicio → Mantenimiento → Alerta → Contacto
 
 ## Versión
 
-Versión actual: **v1.3.0**.
+Versión actual: **v1.3.1**.
 
 `config/version.py` es la fuente de verdad de la versión de la aplicación. Los tags Git y releases deben coincidir con el valor definido en ese archivo, usando el prefijo `v`.
 
@@ -152,6 +152,7 @@ PASSWORD_RESET_WINDOW_SECONDS=3600
 TEST_DATABASE_URL=
 LISTADO_POR_PAGINA=25
 LOG_LEVEL=INFO
+CSP_MODO=enforce
 ```
 
 `WHATSAPP_DEFAULT_COUNTRY_CODE` se usa para normalizar teléfonos sin prefijo internacional y `TALLER_NOMBRE` personaliza el mensaje precargado. En producción, `SECRET_KEY` y `DATABASE_URL` son obligatorias; `SECRET_KEY=change-me` se rechaza.
@@ -159,6 +160,8 @@ LOG_LEVEL=INFO
 `LISTADO_POR_PAGINA` define cuántos registros muestran por página los listados de clientes, motos, servicios y alertas (entero positivo, 25 por defecto).
 
 `LOG_LEVEL` controla el nivel de los loggers `django` y `apps` (`DEBUG`, `INFO`, `WARNING`, `ERROR` o `CRITICAL`; `INFO` por defecto y `WARNING` en tests). Los registros salen por stdout con fecha, nivel, logger y mensaje, así quedan en los logs de Render. `django.request` y `django.security` nunca bajan de `WARNING`, por lo que los errores 500 quedan registrados aunque no haya `ADMINS`. Los logs no incluyen cuerpos de email, tokens, contraseñas, destinatarios ni secretos.
+
+`CSP_MODO` controla la Content-Security-Policy: `enforce` (por defecto, también si está vacía), `report-only` (el navegador sólo avisa en la consola) u `off`. Cualquier otro valor corta el arranque.
 
 Los seis valores `*_MAX_ATTEMPTS` y `*_WINDOW_SECONDS` controlan las ventanas del login normal, el login del admin y la recuperación. Deben ser enteros positivos. Los contadores se guardan en PostgreSQL con sujetos HMAC, vencen por ventana y pueden purgarse sin un worker mediante `python manage.py limpiar_limites_autenticacion`.
 
@@ -190,12 +193,14 @@ Las pruebas marcadas como PostgreSQL se omiten honestamente con SQLite. Para eje
 
 ### Integración continua
 
-`.github/workflows/tests.yml` corre en cada push y pull request con Python 3.13 y un service `postgres:17` propio del job. Define `TEST_DATABASE_URL` hacia ese service, de modo que los tests de concurrencia e índice de email normalizado se ejecutan en vez de omitirse; un paso previo falla si la conexión no es PostgreSQL. El job ejecuta `makemigrations --check --dry-run`, `check`, `check --deploy` con settings de producción y valores ficticios, y la suite completa. La única advertencia esperada de `check --deploy` es `security.W004` (HSTS), que se habilitará al confirmar el dominio definitivo.
+`.github/workflows/tests.yml` corre en cada push y pull request con Python 3.13 y un service `postgres:17` propio del job. Define `TEST_DATABASE_URL` hacia ese service, de modo que los tests de concurrencia e índice de email normalizado se ejecutan en vez de omitirse; un paso previo falla si la conexión no es PostgreSQL. El job ejecuta `makemigrations --check --dry-run`, `check`, `check --deploy` con settings de producción y valores ficticios, y la suite completa. La única advertencia esperada de `check --deploy` en el CI es `security.W004` (HSTS): el CI no lee `render.yaml`, que es donde producción lo activa.
+
+Dependabot (`.github/dependabot.yml`) abre cada semana PRs agrupados para las dependencias de Python y las acciones de GitHub. No propone versiones por encima de los techos de `requirements.txt` (Django sigue en la LTS 5.2): si subís un techo ahí, subilo también en ese archivo.
 
 ## Estructura
 
 ```text
-.github/workflows/      CI de tests sobre PostgreSQL
+.github/                CI de tests sobre PostgreSQL y Dependabot
 render.yaml             Blueprint de Render (única definición del despliegue)
 gunicorn.conf.py        Configuración de Gunicorn
 config/                 Configuración Django y settings por entorno
@@ -266,7 +271,7 @@ Como segunda barrera, cada `migrate` (incluido el del arranque en Render) activa
    TALLER_NOMBRE=<nombre del taller; puede quedar vacío>
    ```
 
-   Opcionales, desde Environment en el dashboard: `WHATSAPP_DEFAULT_COUNTRY_CODE`, `LOG_LEVEL`, `LISTADO_POR_PAGINA`, `AUTH_RATE_LIMIT_CLIENT_IP_HEADER`, `GUNICORN_TIMEOUT`, `GUNICORN_GRACEFUL_TIMEOUT`, `PASSWORD_RESET_TIMEOUT` y los límites `AUTH_LOGIN_*` / `PASSWORD_RESET_*`.
+   Opcionales, desde Environment en el dashboard: `CSP_MODO`, `WHATSAPP_DEFAULT_COUNTRY_CODE`, `LOG_LEVEL`, `LISTADO_POR_PAGINA`, `AUTH_RATE_LIMIT_CLIENT_IP_HEADER`, `GUNICORN_TIMEOUT`, `GUNICORN_GRACEFUL_TIMEOUT`, `PASSWORD_RESET_TIMEOUT` y los límites `AUTH_LOGIN_*` / `PASSWORD_RESET_*`.
 5. **Apply**. El primer deploy construye, migra y arranca. Verificá `https://<app>.onrender.com/healthz/`: tiene que responder `{"status": "ok", "database": "ok"}`.
 6. Creá el primer Propietario desde tu PC, porque Render free no tiene shell: con `DATABASE_URL` del Session pooler definida sólo en esa terminal (nunca en un archivo versionado), corré `python manage.py createsuperuser`.
 
@@ -289,13 +294,17 @@ Cada ping ejecuta un `SELECT 1`, no crea sesión ni consume el rate limiting y n
 
 En producción el ping apunta a `https://motoservice-xar1.onrender.com/healthz/`. Las alertas por falla llegan al email configurado en el cronjob (se define con el taller; no se escriben direcciones en el repositorio). Para comprobar que funciona, el historial de cron-job.org tiene que mostrar respuestas 200 y, tras 20 minutos sin tráfico propio, `/healthz/` tiene que responder en menos de 2 segundos (un arranque en frío de Render free tarda decenas de segundos).
 
-### HSTS (cuando el dominio definitivo ya sirva todo por HTTPS)
+### Seguridad: cabeceras y buscadores
 
-`SECURE_HSTS_SECONDS` viene en `0` (apagado) y por eso `check --deploy` muestra el aviso `security.W004`. Se activa desde Environment en Render, sin tocar código. Un navegador que recibió el encabezado no vuelve a HTTP hasta que vence, así que se sube de a poco y sólo cuando todo el sitio responde bien por HTTPS:
+- **Content-Security-Policy** se aplica por defecto. Si algo se rompe, poné `CSP_MODO=report-only` en Environment del panel de Render (reinicia el servicio, sin deploy de código); `off` la quita. Para volver, borrá la variable. No está en `render.yaml` para que el Blueprint no pise ese cambio.
+- **Permissions-Policy** deshabilita cámara, micrófono, geolocalización, pagos, USB y Topics.
+- **La app no se indexa**: `/robots.txt` con `Disallow: /`, encabezado `X-Robots-Tag` y `<meta name="robots">`. Aviso: con `Disallow: /`, algunos bots de vista previa que respetan `robots.txt` pueden no armar la tarjeta al compartir el link.
 
-1. `SECURE_HSTS_SECONDS=3600` (1 hora). Navegá la app y revisá que nada falle.
-2. Después de unos días, `86400` (1 día).
-3. Recién entonces `31536000` (1 año).
+### HSTS
+
+`render.yaml` declara `SECURE_HSTS_SECONDS=31536000` (1 año), así que producción envía `Strict-Transport-Security`. Un navegador que recibió el encabezado no vuelve a HTTP hasta que vence ese plazo, aunque después se apague. `includeSubDomains` y `preload` siguen apagados: el dominio es un subdominio de `onrender.com`.
+
+El default de los settings sigue en `0` (apagado). Para cambiar el valor de producción editá `render.yaml`, porque el Blueprint pisa lo que se cambie desde el panel. Si se pasa a un dominio propio, conviene subirlo de a poco (`3600`, `86400` y recién después `31536000`), a medida que todo el sitio responda bien por HTTPS.
 
 | Variable | Default | Qué hace |
 | --- | --- | --- |

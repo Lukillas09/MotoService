@@ -20,7 +20,7 @@ Render (plan free) es el hosting de la aplicacion Django. Supabase (plan free) s
 
 La configuración de producción exige `SECRET_KEY` y `DATABASE_URL`, mantiene `DEBUG=False`, requiere PostgreSQL con SSL y toma hosts y orígenes CSRF desde variables de entorno. Django confía en el encabezado `X-Forwarded-Proto` del proxy de Render, redirige a HTTPS y marca como seguras las cookies de sesión y CSRF. El rate limiting toma la IP del header configurable descripto más abajo y nunca confía en la primera entrada de `X-Forwarded-For`.
 
-WhiteNoise sirve los estáticos generados por `collectstatic` con el backend comprimido y con manifiesto configurado mediante `STORAGES`. El service worker se renderiza desde una vista en la raíz requerida por su alcance, precarga las URLs con hash del manifiesto y la página `/offline/`, responde cache-first sólo a GET bajo `/static/` y deja las navegaciones en la red, con la página offline como respaldo sin conexión (ver docs/ui-ux.md). Un middleware central marca el HTML autenticado como `private, no-store` sin modificar estáticos, manifest, service worker, login público ni descargas con política propia. HSTS se habilitará al cerrar el despliegue, después de confirmar el dominio y HTTPS de extremo a extremo.
+WhiteNoise sirve los estáticos generados por `collectstatic` con el backend comprimido y con manifiesto configurado mediante `STORAGES`. El service worker se renderiza desde una vista en la raíz requerida por su alcance, precarga las URLs con hash del manifiesto y la página `/offline/`, responde cache-first sólo a GET bajo `/static/` y deja las navegaciones en la red, con la página offline como respaldo sin conexión (ver docs/ui-ux.md). Un middleware central marca el HTML autenticado como `private, no-store` sin modificar estáticos, manifest, service worker, login público ni descargas con política propia. HSTS está activo en producción por un año (`SECURE_HSTS_SECONDS=31536000` en `render.yaml`), sin `includeSubDomains` ni `preload` porque el dominio es un subdominio de `onrender.com`.
 
 La versión oficial de la aplicación se define explícitamente en `config/version.py` y llega a los templates mediante un context processor de `core`. No depende de Git ni del filesystem del contenedor, y los tags publicados deben coincidir con esa fuente de verdad.
 
@@ -28,7 +28,7 @@ La arquitectura evita Redis, Celery, servicios adicionales y frontend separado m
 
 Las vistas privadas usan Django Auth.
 
-Toda vista exige sesión por defecto: `LoginRequeridoPorDefecto` (`apps/core/middleware.py`) deja pasar sin iniciar sesión sólo a las vistas marcadas con `@login_not_required` (login, recuperación de contraseña, cierre de sesión, `/healthz/`, `/offline/` y el service worker), así que una vista nueva a la que se le olvide `@login_required` nace privada. Consulta esa marca antes que `request.user` para no cargar la sesión en las rutas públicas (el healthcheck y el login siguen respondiendo si la base cae) y exceptúa el admin, que autentica con su propio login. `tests/test_acceso.py` recorre todas las rutas y falla si alguna queda pública sin figurar en su lista cerrada.
+Toda vista exige sesión por defecto: `LoginRequeridoPorDefecto` (`apps/core/middleware.py`) deja pasar sin iniciar sesión sólo a las vistas marcadas con `@login_not_required` (login, recuperación de contraseña, cierre de sesión, `/healthz/`, `/offline/`, `/robots.txt` y el service worker), así que una vista nueva a la que se le olvide `@login_required` nace privada. Consulta esa marca antes que `request.user` para no cargar la sesión en las rutas públicas (el healthcheck y el login siguen respondiendo si la base cae) y exceptúa el admin, que autentica con su propio login. `tests/test_acceso.py` recorre todas las rutas y falla si alguna queda pública sin figurar en su lista cerrada.
 
 Los listados y filtros conservan un fallback HTTP normal y HTMX se limita a reemplazar resultados o mostrar el contexto de la moto seleccionada. Clientes, motos, servicios y alertas se paginan con `Paginator.get_page` (`LISTADO_POR_PAGINA`, 25 por defecto); cada QuerySet tiene orden explícito con desempate por PK y las alertas, calculadas en memoria, se paginan después de filtrar y ordenar sin alterar los conteos del encabezado ni del dashboard. HTMX no conserva historial en `localStorage`: volver atrás recarga la página completa desde el servidor.
 
@@ -77,6 +77,31 @@ Los listados de clientes, motos y servicios buscan con `unaccent__icontains` en 
 ### Logging
 
 `LOGGING` envía todo a stdout, que Render conserva sin servicios extra, con el formato `fecha nivel logger mensaje`. `LOG_LEVEL` regula `django` y los loggers propios bajo `apps`; `django.request` y `django.security` se mantienen en `WARNING` o más, de modo que un 500 se registra con su traceback aunque no exista `ADMINS`. Los mensajes propios sólo llevan identificadores técnicos (endpoint, clase de error, código HTTP o del proveedor, `usuario_id`) y nunca cuerpos de email, tokens, contraseñas, destinatarios ni secretos. En tests el nivel por defecto es `WARNING` y la consola usa `NullHandler`; los registros se verifican con `assertLogs`.
+
+## Cabeceras de seguridad
+
+`CabecerasSeguridadMiddleware` (`apps/core/middleware.py`) va segundo en `MIDDLEWARE`, justo después de `SecurityMiddleware`, para que las cabeceras lleguen también a las redirecciones al login, a las páginas de error y a los estáticos que sirve WhiteNoise. Manda siempre `Permissions-Policy` y `X-Robots-Tag: noindex, nofollow`, y la CSP según `CSP_MODO` (`enforce`, `report-only` u `off`). La política (`CSP_POLITICA` en `config/settings/base.py`) es:
+
+```text
+default-src 'self';
+script-src 'self';
+style-src 'self' 'unsafe-inline';
+img-src 'self' data:;
+font-src 'self';
+connect-src 'self';
+manifest-src 'self';
+worker-src 'self';
+form-action 'self';
+frame-ancestors 'none';
+base-uri 'self';
+object-src 'none'
+```
+
+`style-src` admite `'unsafe-inline'` porque varios templates tienen estilos en línea: `style="--i: …"` en varias listas, `--meter-pct` en `templates/shared/medidor_service.html` y los `<style>` de `templates/error_base.html` y `templates/guia/tema.html`. `script-src` no lo admite, que es lo que protege frente a XSS: los scripts se sirven desde `static/` (el tema inicial vive en `static/js/tema-inicial.js`), HTMX se configura con `allowEval: false` e `includeIndicatorStyles: false`, y ningún template puede llevar scripts ni handlers en línea.
+
+En desarrollo con `DEBUG=True`, la página de error técnica de Django pierde sus desplegables porque la CSP bloquea sus scripts en línea; para depurar se puede usar `CSP_MODO=report-only` en local.
+
+La app no se indexa: además de `X-Robots-Tag`, `/robots.txt` pide `Disallow: /` y los templates declaran `<meta name="robots">`. Si algún día se agrega una página pública de venta en este mismo Django, hay que excluirla de las tres cosas.
 
 ## Concurrencia e integridad operativa
 

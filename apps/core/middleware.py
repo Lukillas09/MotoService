@@ -28,6 +28,32 @@ class LoginRequeridoPorDefecto(LoginRequiredMiddleware):
         return super().process_view(request, view_func, view_args, view_kwargs)
 
 
+class CabecerasSeguridadMiddleware:
+    """CSP, Permissions-Policy y X-Robots-Tag en todas las respuestas."""
+
+    CABECERAS_CSP = {
+        "enforce": "Content-Security-Policy",
+        "report-only": "Content-Security-Policy-Report-Only",
+    }
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        # CSP_MODO="off" quita sólo la CSP; las otras dos se mandan siempre.
+        cabecera_csp = self.CABECERAS_CSP.get(settings.CSP_MODO)
+        if cabecera_csp:
+            response[cabecera_csp] = settings.CSP_POLITICA
+        # Si algún día se usa la cámara (p. ej. para leer patentes) hay que
+        # habilitar camera=(self) en settings.PERMISSIONS_POLICY.
+        response["Permissions-Policy"] = settings.PERMISSIONS_POLICY
+        # Si algún día se agrega una página pública de venta en este mismo Django,
+        # hay que excluirla de X-Robots-Tag, robots.txt y el meta robots.
+        response["X-Robots-Tag"] = "noindex, nofollow"
+        return response
+
+
 class PrivateHtmlNoStoreMiddleware:
     """Evita que el navegador conserve páginas privadas autenticadas."""
 
