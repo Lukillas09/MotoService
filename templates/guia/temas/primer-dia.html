@@ -1,0 +1,64 @@
+<p>Si MotoService está vacío, este es el orden para arrancar. Sirve para que desde el primer servicio la app te avise cuándo tiene que volver cada moto.</p>
+<p><a href="#reglas-primero">1. Reglas</a> · <a href="#usuarios">2. Accesos</a> · <a href="#clientes-motos">3. Clientes y motos</a> · <a href="#primer-servicio">4. Primer servicio</a></p>
+
+<h2 id="reglas-primero">1. Configurá las reglas</h2>
+<p>MotoService ya trae 11 tipos de mantenimiento (<strong>Cambio de aceite</strong>, <strong>Filtro de aceite</strong> y otros), pero vienen sin intervalos y con la marca <strong>Sin alertas</strong>.</p>
+<p>Van primero porque sin intervalos no hay alertas, ni medidor, ni cálculo en <strong>Próximos cambios</strong>.</p>
+{% if es_propietario_actual %}
+<p>En el inicio vacío vas a ver <strong>Configurá las reglas del taller</strong> y el botón <strong>Configurar mantenimientos</strong>. También podés seguir estos pasos.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Abrí las reglas" texto="Entrá en <strong>Mantenimientos</strong> y tocá <strong>Configurar reglas</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí un mantenimiento" texto="Tocá <strong>Editar</strong>. Repetí estos pasos con cada trabajo que haga el taller." %}
+  {% include "guia/_step.html" with numero=3 titulo="Activá las alertas" texto="Marcá <strong>Participa en alertas de mantenimiento</strong>." %}
+  {% include "guia/_step.html" with numero=4 titulo="Poné el intervalo" texto="Completá <strong>Cada cuántos meses</strong>, <strong>Cada cuántos kilómetros</strong> o los dos. Usá los valores reales del taller." %}
+  {% include "guia/_step.html" with numero=5 titulo="Definí los avisos" texto="Completá <strong>Avisar cuántos días antes</strong> y <strong>Avisar cuántos kilómetros antes</strong>." %}
+  {% include "guia/_step.html" with numero=6 titulo="Guardá" texto="Tocá <strong>Guardar configuración</strong>." %}
+</ol>
+<a class="btn btn-primary" href="{% url 'mantenimientos:configuracion' %}">Ir a Configurar reglas</a>
+{% else %}
+<p>Las reglas las configura el Propietario: pedíselo antes de empezar a cargar servicios.</p>
+{% endif %}
+<p class="mt-3">Más detalle en <a href="{% url 'core:guia_tema' 'mantenimientos' %}#reglas">Configurar una regla</a>.</p>
+
+<h2 id="usuarios">2. Creá los accesos</h2>
+<p>Cada persona del taller entra con su propia cuenta y su propia contraseña.</p>
+{% if es_propietario_actual %}
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Abrí la pantalla de cuentas" texto="Entrá en <strong>Usuarios</strong> y tocá <strong>Nuevo usuario</strong>. En el celular, <strong>Usuarios</strong> está en <strong>Más</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Completá los datos" texto="Completá <strong>Nombre</strong>, <strong>Apellido</strong>, <strong>Nombre de usuario</strong>, <strong>Correo electrónico</strong> y <strong>Rol</strong>." %}
+  {% include "guia/_step.html" with numero=3 titulo="Enviá la invitación" texto="Tocá <strong>Crear y enviar invitación</strong>. La persona recibe un correo y elige su contraseña." %}
+</ol>
+<a class="btn btn-outline-primary" href="{% url 'usuarios:list' %}">Ir a Usuarios</a>
+{% else %}
+<p>Las cuentas las crea el Propietario. Si alguien del taller necesita entrar, pedíselo.</p>
+{% endif %}
+<p class="mt-3">Más detalle en <a href="{% url 'core:guia_tema' 'usuarios-acceso' %}#crear">Crear una cuenta</a>.</p>
+
+<h2 id="clientes-motos">3. Cargá clientes y motos</h2>
+<p>No hace falta cargar todos de una vez: podés sumar cada cliente cuando llega al taller.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Cargá el primer cliente" texto="En <strong>Clientes</strong>, tocá <strong>Crear primer cliente</strong>. El <strong>Nombre</strong> es obligatorio; sumá el <strong>Teléfono</strong> para poder escribirle. Guardá con <strong>Crear cliente</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Cargá su moto" texto="En <strong>Motos</strong>, tocá <strong>Crear primera moto</strong>. Elegí el <strong>Propietario</strong>, completá <strong>Marca</strong> y <strong>Modelo</strong> y guardá con <strong>Crear moto</strong>." %}
+</ol>
+<p>Más detalle en las guías de <a href="{% url 'core:guia_tema' 'clientes' %}">Clientes</a> y <a href="{% url 'core:guia_tema' 'motos' %}">Motos</a>.</p>
+<a class="btn btn-outline-primary" href="{% url 'clientes:list' %}">Ir a Clientes</a>
+
+<h2 id="primer-servicio" class="mt-4">4. Registrá el primer servicio</h2>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Empezá el ingreso" texto="Tocá <strong>Registrar primer servicio</strong>, en el inicio o en <strong>Servicios</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí la moto" texto="Buscala por patente o cliente y elegila de la lista." %}
+  {% include "guia/_step.html" with numero=3 titulo="Revisá los datos" texto="Poné la <strong>Fecha</strong> real del trabajo y el <strong>Kilometraje</strong>." %}
+  {% include "guia/_step.html" with numero=4 titulo="Marcá lo que hiciste" texto="Tildá los trabajos en <strong>Mantenimientos realizados</strong>." %}
+  {% include "guia/_step.html" with numero=5 titulo="Revisá el estado" texto="Para un trabajo terminado, <strong>Estado</strong> tiene que decir <strong>Finalizado</strong>. Ya viene así." %}
+  {% include "guia/_step.html" with numero=6 titulo="Guardá" texto="Tocá <strong>Registrar servicio</strong>." %}
+</ol>
+{% include "guia/_tip.html" with importante=True texto="Solo un servicio <strong>Finalizado</strong>, con fecha de hoy o anterior, inicia el ciclo de los mantenimientos marcados." %}
+<p>Más detalle en la guía de <a href="{% url 'core:guia_tema' 'servicios' %}">Servicios</a>.</p>
+<a class="btn btn-primary" href="{% url 'servicios:create' %}">Registrar servicio</a>
+
+<h2 class="mt-4">Si algo no sale</h2>
+<ul>
+  <li><strong>La moto no aparece al registrar el servicio:</strong> revisá que la moto y su cliente no estén archivados.</li>
+  <li><strong>Guardaste y no ves alertas:</strong> es normal. Aparecen cuando el mantenimiento está próximo o vencido.</li>
+  <li><strong>No llegó la invitación:</strong> revisá el correo no deseado. El Propietario puede usar <strong>Reenviar invitación</strong>.</li>
+</ul>

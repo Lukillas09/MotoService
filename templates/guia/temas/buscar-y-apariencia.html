@@ -1,0 +1,52 @@
+<p>Para encontrar cosas rápido, moverte por los listados y ver la pantalla como te resulte más cómoda.</p>
+
+<h2 id="busqueda">Buscar en todo el taller</h2>
+<p>Te lleva a un cliente, una moto o un servicio sin recorrer los listados.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Abrí la búsqueda" texto="En computadora, usá la caja <strong>Buscar clientes, motos, servicios...</strong> de arriba. En el celular, tocá la lupa." %}
+  {% include "guia/_step.html" with numero=2 titulo="Escribí un dato" texto="Puede ser nombre, teléfono, patente, marca, modelo o un trabajo. Apretá Enter para buscar. No importan las mayúsculas ni las tildes." %}
+  {% include "guia/_step.html" with numero=3 titulo="Abrí el resultado" texto="Salen en tres bloques: <strong>Clientes</strong>, <strong>Motos</strong> y <strong>Servicios</strong>. Tocá <strong>Ver</strong>." %}
+</ol>
+<p>En clientes y motos aparecen solo los activos. Los clientes también se encuentran por email, y los servicios por sus observaciones. Cada bloque muestra hasta 8 resultados; con <strong>Ver todos</strong> o <strong>Ver todas</strong> abrís el listado.</p>
+<a class="btn btn-primary" href="{% url 'core:search' %}">Ir a la búsqueda</a>
+
+<h2 id="atajos" class="mt-4">Atajo de teclado</h2>
+<p>En computadora, apretá <strong>Ctrl K</strong> y el cursor va directo a la búsqueda. En Mac, iPhone y iPad con teclado es <strong>⌘K</strong>.</p>
+
+<h2 id="tema">Modo claro y oscuro</h2>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Buscá el selector" texto="Entrá en <strong>Mi cuenta</strong> y bajá hasta <strong>Apariencia</strong>. En el celular también está en el menú <strong>Más</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí en Tema" texto="<strong>Automático</strong> sigue la configuración del dispositivo. <strong>Claro</strong> y <strong>Oscuro</strong> dejan ese modo fijo." %}
+</ol>
+<p>La elección <strong>Se guarda sólo en este navegador.</strong> En otro celular o computadora tenés que elegirlo de nuevo.</p>
+{% include "guia/_screenshot.html" with captura=capturas.tema %}
+<a class="btn btn-primary" href="{% url 'usuarios:cuenta' %}">Ir a Mi cuenta</a>
+
+<h2 id="listados" class="mt-4">Moverte por los listados</h2>
+<p>Los clientes, motos, servicios y alertas se muestran de a 25. Abajo ves <strong>Mostrando 1–25 de N</strong> (N es el total), <strong>Anterior</strong>, <strong>Siguiente</strong> y los números de página. La búsqueda y los filtros se conservan al cambiar de página.</p>
+<ul>
+  <li><a href="{% url 'clientes:list' %}">Clientes</a>: elegí <strong>Activos</strong> o <strong>Archivados</strong>.</li>
+  <li><a href="{% url 'motos:list' %}">Motos</a>: elegí <strong>Activas</strong> o <strong>Archivadas</strong>.</li>
+  <li><a href="{% url 'servicios:list' %}">Servicios</a>: usá <strong>Buscar</strong>, <strong>Estado</strong>, <strong>Desde</strong> y <strong>Hasta</strong>. Aplicá con <strong>Filtrar</strong>. <strong>Limpiar</strong> aparece cuando hay filtros puestos y los quita.</li>
+</ul>
+
+<h2 id="confirmaciones">Ventanas de confirmación</h2>
+<p>Antes de archivar, cancelar, desactivar o marcar no interesado se abre una ventana que explica qué va a pasar. <strong>Cancelar</strong> la cierra sin cambiar nada. Para seguir, tocá el botón con el nombre de la acción:</p>
+<ul>
+  <li><strong>Archivar cliente</strong></li>
+  <li><strong>Archivar moto</strong></li>
+  <li><strong>Cancelar servicio</strong></li>
+  <li><strong>Marcar no interesado</strong></li>
+</ul>
+{% if es_propietario_actual %}
+<p>Como Propietario también la vas a ver con <strong>Desactivar tipo</strong>, <strong>Desactivar usuario</strong> y <strong>Reenviar invitación</strong>.</p>
+{% else %}
+<p>Desactivar tipos de mantenimiento o usuarios y reenviar invitaciones lo hace el Propietario: si lo necesitás, pedíselo.</p>
+{% endif %}
+
+<h2>Si algo no sale</h2>
+<ul>
+  <li><strong>Sin clientes</strong>, <strong>Sin motos</strong> o <strong>Sin servicios:</strong> no hay coincidencias en ese bloque. Probá con menos palabras, porque tienen que coincidir todas.</li>
+  <li><strong>No aparece un cliente o una moto:</strong> puede estar archivado. Miralo en <strong>Archivados</strong> o <strong>Archivadas</strong>.</li>
+  <li><strong>El tema no es el que elegiste:</strong> se guarda por navegador. Elegilo otra vez en el que estás usando.</li>
+</ul>

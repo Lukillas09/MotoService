@@ -1,37 +1,71 @@
 {% load formato %}
+<p>Acá MotoService te muestra qué motos tienen que volver al taller. Sirve para avisarle al cliente a tiempo y no depender de la memoria.</p>
+
+<h2 id="alertas">Ver las alertas del día</h2>
+<ol>
+  <li>Entrá en <strong>Mantenimientos</strong> (en el celular, <strong>Más</strong> → <strong>Mantenimientos</strong>). Se abre <strong>Alertas de mantenimiento</strong>.</li>
+  <li>Al entrar ves solo las que <strong>Requieren atención</strong>.</li>
+  <li>Para achicar la lista, elegí <strong>Todos</strong>, <strong>Vencidos</strong> o <strong>Próximos</strong>, filtrá por <strong>Mantenimiento</strong> o buscá en <strong>Patente, moto, cliente o teléfono</strong>.</li>
+  <li>Según lo que ya hablaste con el cliente, podés ver <strong>Todos</strong>, <strong>Contactados</strong>, <strong>Pospuestos</strong>, <strong>Con turno</strong> o <strong>No interesados</strong>.</li>
+  <li>En cada alerta, tocá <strong>Gestionar</strong> para <a href="{% url 'core:guia_tema' 'seguimiento' %}#whatsapp">contactar al cliente</a> o <strong>Ver moto</strong> para abrir su ficha.</li>
+</ol>
+<p>Cuando la moto venga, tocá <strong>Registrar servicio</strong>. La alerta se actualiza cuando el servicio queda <strong>Finalizado</strong>.</p>
+{% if es_propietario_actual %}
+<p>Vos además tenés las pestañas <strong>Alertas</strong> y <strong>Configuración</strong>, y el botón <strong>Configurar reglas</strong>.</p>
+{% endif %}
+
 <h2>Cómo se calcula la próxima visita</h2>
-<p>MotoService toma el último mantenimiento realizado y le suma la regla configurada. Si hay un límite de tiempo y otro de kilómetros, necesita atención cuando alcance cualquiera de los dos.</p>
+<p>MotoService toma el último mantenimiento realizado y le suma la regla configurada. Si la regla tiene tiempo y kilómetros, vence con lo que se cumpla primero.</p>
 <div class="p-3 rounded border mb-3">
   <p class="fw-bold mb-2">Ejemplo ilustrativo</p>
-  <p class="mb-1">Último cambio: <strong>23/09/2026 · 30.000 km</strong>.</p>
-  <p class="mb-1">Regla: <strong>12 meses o 6.000 km</strong>.</p>
-  <p class="mb-0">Próximo: <strong>23/09/2027 o 36.000 km</strong>, lo que ocurra primero.</p>
+  <p class="mb-1">Último cambio: 23/09/2026 · 30.000 km.</p>
+  <p class="mb-1">Regla: 12 meses o 6.000 km.</p>
+  <p class="mb-0">Próximo: 23/09/2027 o 36.000 km, lo que ocurra primero.</p>
 </div>
+<p>Para los kilómetros, MotoService usa los que están anotados en el sistema. No sabe cuánto anduvo la moto desde la última vez.</p>
 {% include "guia/_tip.html" with texto="Usá los intervalos reales que maneja el taller. MotoService no impone valores universales. Los valores del ejemplo no son una recomendación mecánica." %}
+
 <h2 id="estados">Cómo leer los estados técnicos</h2>
 <dl>
-  <dt><span class="badge {{ 'VENCIDO'|mantenimiento_badge }}">Vencido</span></dt><dd>Ya alcanzó alguno de los límites configurados.</dd>
-  <dt><span class="badge {{ 'PROXIMO'|mantenimiento_badge }}">Próximo</span></dt><dd>Está entrando en la ventana de aviso anticipado.</dd>
-  <dt><span class="badge {{ 'AL_DIA'|mantenimiento_badge }}">Al día</span></dt><dd>Los límites que se pueden calcular todavía no requieren atención.</dd>
-  <dt><span class="badge {{ 'SIN_REGISTRO'|mantenimiento_badge }}">Sin registro</span></dt><dd>No existe un mantenimiento anterior válido de ese tipo.</dd>
-  <dt><span class="badge {{ 'DATOS_INSUFICIENTES'|mantenimiento_badge }}">Datos insuficientes</span></dt><dd>Falta información para calcular el estado, por ejemplo kilometraje para una regla basada solo en kilómetros.</dd>
+  <dt><span class="badge {{ 'VENCIDO'|mantenimiento_badge }}">Vencido</span></dt><dd>Ya llegó a la fecha o a los kilómetros de la regla.</dd>
+  <dt><span class="badge {{ 'PROXIMO'|mantenimiento_badge }}">Próximo</span></dt><dd>Todavía no venció, pero ya entró en el aviso anticipado. Solo aparece si la regla tiene un aviso mayor que 0.</dd>
+  <dt><span class="badge {{ 'AL_DIA'|mantenimiento_badge }}">Al día</span></dt><dd>Todavía no necesita atención.</dd>
+  <dt><span class="badge {{ 'SIN_REGISTRO'|mantenimiento_badge }}">Sin registro</span></dt><dd>Esa moto no tiene ese mantenimiento anotado en un servicio.</dd>
+  <dt><span class="badge {{ 'DATOS_INSUFICIENTES'|mantenimiento_badge }}">Datos insuficientes</span></dt><dd>Falta un dato para calcular. Por ejemplo, la regla es solo por kilómetros y no hay kilometraje anotado.</dd>
 </dl>
+<p>La lista de alertas muestra solo <strong>Vencido</strong> y <strong>Próximo</strong>. Los demás estados se ven en la <a href="{% url 'core:guia_tema' 'motos' %}#ficha">ficha de la moto</a>. Al cargar un servicio, el panel <a href="{% url 'core:guia_tema' 'servicios' %}#proximos-cambios"><strong>Próximos cambios</strong></a> te dice cuánto falta.</p>
 {% include "guia/_screenshot.html" with captura=capturas.mantenimientos %}
+
 <h2 id="reglas">Configurar una regla</h2>
+<p>MotoService trae 11 tipos de mantenimiento, como <strong>Cambio de aceite</strong> o <strong>Filtro de aceite</strong>, sin intervalos ni alertas: se ven como <strong>Sin alertas</strong>. Hasta que se configuren, no avisan.</p>
 {% if es_propietario_actual %}
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Entrá en Mantenimientos" texto="Tocá Configurar reglas para abrir Reglas de mantenimiento." %}
-  {% include "guia/_step.html" with numero=2 titulo="Tocá Editar en el mantenimiento" texto="Si necesitás otro trabajo, podés agregarlo con Nuevo tipo." %}
-  {% include "guia/_step.html" with numero=3 titulo="Activá el recordatorio" texto="Mantené Activo y marcá Participa en alertas de mantenimiento." %}
-  {% include "guia/_step.html" with numero=4 titulo="Configurá el intervalo" texto="Completá Cada cuántos meses, Cada cuántos kilómetros o ambos. Hace falta al menos un intervalo." %}
-  {% include "guia/_step.html" with numero=5 titulo="Definí el aviso anticipado" texto="Completá Avisar cuántos días antes y Avisar cuántos kilómetros antes según el criterio del taller." %}
-  {% include "guia/_step.html" with numero=6 titulo="Tocá Guardar configuración" texto="Si estás creando un tipo nuevo, el botón se llama Crear mantenimiento." %}
+  {% include "guia/_step.html" with numero=1 titulo="Entrá en Mantenimientos" texto="Tocá <strong>Configurar reglas</strong> para abrir <strong>Reglas de mantenimiento</strong>." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí el mantenimiento" texto="Tocá <strong>Editar</strong>. Si te falta un trabajo, agregalo con <strong>Nuevo tipo</strong>." %}
+  {% include "guia/_step.html" with numero=3 titulo="Activá el recordatorio" texto="Dejá marcado <strong>Activo</strong> y marcá <strong>Participa en alertas de mantenimiento</strong>." %}
+  {% include "guia/_step.html" with numero=4 titulo="Configurá el intervalo" texto="Completá <strong>Cada cuántos meses</strong>, <strong>Cada cuántos kilómetros</strong> o los dos." %}
+  {% include "guia/_step.html" with numero=5 titulo="Definí el aviso anticipado" texto="Completá <strong>Avisar cuántos días antes</strong> y <strong>Avisar cuántos kilómetros antes</strong>. Con 0 no hay aviso previo: la alerta aparece recién cuando vence." %}
+  {% include "guia/_step.html" with numero=6 titulo="Guardá" texto="Tocá <strong>Guardar configuración</strong>. Si el tipo es nuevo, el botón dice <strong>Crear mantenimiento</strong>." %}
 </ol>
+<p>Si activás las alertas sin ningún intervalo, aparece <strong>Para activar el recordatorio configurá un intervalo en meses, en kilómetros o ambos.</strong></p>
+<p>Para dejar de usar un tipo, tocá <strong>Desactivar</strong>. En <strong>¿Desactivar este tipo de mantenimiento?</strong>, confirmá con <strong>Desactivar tipo</strong>. Deja de generar alertas y no aparece en servicios nuevos, pero el historial se conserva. Para volver a usarlo, tocá <strong>Restaurar</strong>.</p>
 {% include "guia/_screenshot.html" with captura=capturas.configuracion %}
 {% else %}
 <p>Solo el Propietario puede crear, editar o desactivar las reglas de mantenimiento. Si necesitás cambiar un intervalo o agregar un trabajo nuevo, pedíselo.</p>
 {% endif %}
-<h2 id="sin-alerta">Si no aparece una alerta</h2>
-<p>Revisá que el cliente y la moto estén activos, que la regla participe en alertas y que exista un servicio Finalizado con ese mantenimiento y fecha no futura. Comprobá también el kilometraje y los filtros del listado.</p>
-<p>La lista de alertas reúne estados Próximo y Vencido. Para consultar también los otros estados, abrí la ficha de la moto. Si una alerta está pospuesta o tiene un turno futuro, buscala con el filtro de seguimiento <strong>Todos</strong>.</p>
-{% if es_propietario_actual %}<a class="btn btn-primary" href="{% url 'mantenimientos:configuracion' %}">Ir a Configurar reglas</a>{% endif %}
+
+<h2 id="sin-alerta">Si algo no sale: no aparece una alerta</h2>
+<p>Revisá estos puntos:</p>
+<ul>
+  <li>La regla tiene un intervalo, está en <strong>Activo</strong> y tiene marcado <strong>Participa en alertas de mantenimiento</strong>.</li>
+  <li>Hay un servicio <strong>Finalizado</strong>, con fecha de hoy o anterior, que tenga marcado ese mantenimiento. Lo que anotás como <strong>Otro</strong> no cuenta.</li>
+  <li>El cliente y la moto no están archivados.</li>
+  <li>Puede que todavía no sea el momento y la moto esté <strong>Al día</strong>.</li>
+  <li>Si la regla es solo por kilómetros y falta el kilometraje, queda en <strong>Datos insuficientes</strong>.</li>
+  <li>Un filtro puede estar escondiéndola: en seguimiento elegí <strong>Todos</strong> y borrá la búsqueda.</li>
+</ul>
+<p>Si la pantalla dice <strong>Configurá la primera regla</strong> o <strong>Todavía no hay reglas de mantenimiento</strong>, ninguna regla tiene las alertas activadas.</p>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{% url 'notificaciones:alertas' %}">Ir a Mantenimientos</a>
+  {% if es_propietario_actual %}<a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">Ir a Configurar reglas</a>{% endif %}
+</div>

@@ -1,23 +1,44 @@
+<p>En <strong>Clientes</strong> guardás los datos de cada persona para encontrarla y contactarla. Desde su ficha ves sus motos.</p>
 <h2>Cómo registrar un cliente</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Entrá en Clientes" texto="Podés hacerlo desde la barra lateral o la navegación inferior del celular." %}
-  {% include "guia/_step.html" with numero=2 titulo="Tocá Nuevo cliente" texto="Se abre el formulario con los datos de contacto." %}
-  {% include "guia/_step.html" with numero=3 titulo="Completá los datos disponibles" texto="El nombre es obligatorio. Podés agregar apellido, teléfono, email, dirección y observaciones." %}
-  {% include "guia/_step.html" with numero=4 titulo="Tocá Crear cliente" texto="Vas a ver su ficha y desde allí podés agregar una moto." %}
+  {% include "guia/_step.html" with numero=1 titulo="Entrá en Clientes" texto="Desde la barra lateral o la navegación de abajo del celular." %}
+  {% include "guia/_step.html" with numero=2 titulo="Tocá Nuevo cliente" texto="Se abre el formulario." %}
+  {% include "guia/_step.html" with numero=3 titulo="Completá los datos" texto="<strong>Nombre</strong> es obligatorio. Podés sumar <strong>Apellido</strong>, <strong>Teléfono</strong>, <strong>Email</strong>, <strong>Dirección</strong> y <strong>Observaciones</strong>." %}
+  {% include "guia/_step.html" with numero=4 titulo="Tocá Crear cliente" texto="Vas a ver <strong>Cliente creado correctamente.</strong> y su ficha." %}
+  {% include "guia/_step.html" with numero=5 titulo="Agregá su moto" texto="En la ficha tocá <strong>Agregar moto</strong>. Si no tiene ninguna, también está <strong>Agregar primera moto</strong>." %}
 </ol>
-{% include "guia/_tip.html" with texto="No necesitás completar todos los datos de un cliente para guardarlo. Un teléfono correcto te va a servir después para abrir WhatsApp." %}
+{% include "guia/_tip.html" with texto="No hace falta completar todo. Un teléfono correcto te va a servir después para llamar o escribir por WhatsApp." %}
 {% include "guia/_screenshot.html" with captura=capturas.clientes %}
+
+<h3 class="h5">Cómo encontrar un cliente</h3>
+<p>Elegí <strong>Activos</strong> o <strong>Archivados</strong> y escribí en <strong>Nombre, apellido, teléfono o email</strong>. Tocá <strong>Ver cliente</strong> para abrir la ficha.</p>
+
 <h2 id="contacto-rapido">Contacto rápido</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Tocá Contactar" texto="Encontrás el botón en el listado, en la ficha del cliente y en los resultados de búsqueda." %}
-  {% include "guia/_step.html" with numero=2 titulo="Elegí Llamar o WhatsApp" texto="La opción está disponible cuando el teléfono registrado tiene un formato válido para esa aplicación." %}
-  {% include "guia/_step.html" with numero=3 titulo="Continuá en la aplicación correspondiente" texto="MotoService abre el marcador o el chat; vos decidís si completás la llamada o enviás un mensaje." %}
+  {% include "guia/_step.html" with numero=1 titulo="Tocá Contactar" texto="Está en el listado, en la ficha del cliente y en los resultados de búsqueda." %}
+  {% include "guia/_step.html" with numero=2 titulo="Elegí Llamar o WhatsApp" texto="Depende del teléfono. Si una opción no sirve, dice <strong>Llamada no disponible para este número.</strong> o <strong>WhatsApp no disponible para este número.</strong>" %}
+  {% include "guia/_step.html" with numero=3 titulo="Seguí en la otra aplicación" texto="Se abre el marcador o el chat. Vos decidís si llamás o mandás el mensaje." %}
 </ol>
+<p>Si no hay un teléfono que sirva, el botón queda apagado. Dice <strong>Sin teléfono</strong> si no hay número y <strong>Contacto no disponible</strong> si el número está mal cargado.</p>
 {% include "guia/_tip.html" with importante=True texto="El contacto rápido es general y no marca automáticamente al cliente como contactado en un mantenimiento. El seguimiento se registra por separado desde la alerta correspondiente." %}
+
 <h2 id="editar">Editar datos</h2>
-<p>Buscá al cliente, abrí su ficha y tocá <strong>Editar</strong>. Corregí los datos y tocá <strong>Guardar cambios</strong>.</p>
+<p>Abrí la ficha y tocá <strong>Editar</strong>. Corregí y tocá <strong>Guardar cambios</strong>. Vas a ver <strong>Cliente actualizado correctamente.</strong></p>
+
 <h2 id="archivar">Archivar y restaurar</h2>
-<p>En la ficha, tocá <strong>Archivar</strong> y confirmá. El cliente sale del listado de activos, pero <strong>archivar no elimina el historial</strong>.</p>
-<p>Para recuperarlo, entrá en Clientes, elegí <strong>Archivados</strong>, abrí su ficha y tocá <strong>Restaurar cliente</strong>. Sus motos conservan su propio estado; archivar al cliente no las archiva automáticamente.</p>
-{% include "guia/_tip.html" with importante=True texto="Para registrar nuevos servicios o agregar motos, el cliente debe estar activo. Las alertas operativas también requieren un cliente y una moto activos." %}
+<p>Los clientes no se borran. Si alguien ya no viene, archivalo: <strong>archivar no elimina el historial</strong>.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Tocá Archivar en la ficha" texto="Aparece <strong>¿Archivar este cliente?</strong>" %}
+  {% include "guia/_step.html" with numero=2 titulo="Tocá Archivar cliente" texto="Vas a ver <strong>Cliente archivado. Sus motos conservaron su estado actual.</strong>" %}
+  {% include "guia/_step.html" with numero=3 titulo="Para recuperarlo, entrá en Archivados" texto="En el listado tocá <strong>Restaurar</strong>. En su ficha, <strong>Restaurar cliente</strong>." %}
+</ol>
+{% include "guia/_tip.html" with importante=True texto="Se puede archivar aunque tenga motos o servicios abiertos: las motos siguen activas. Mientras esté archivado no podés agregarle motos ni cargar servicios, y sus motos no generan alertas." %}
+
+<h2>Si algo no sale</h2>
+<dl>
+  <dt>Ingresá el nombre del cliente.</dt><dd>Falta el <strong>Nombre</strong>. Completalo y guardá de nuevo.</dd>
+  <dt>No puedo llamar o mandar WhatsApp</dt><dd>Tocá <strong>Editar</strong> y revisá el teléfono. Cargá un solo número, con código de área. Sin letras ni aclaraciones.</dd>
+  <dt>No encuentro un cliente</dt><dd>Probá también en <strong>Archivados</strong>. Más en <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#busqueda">cómo buscar</a>.</dd>
+  <dt>No puedo agregarle una moto</dt><dd>Está archivado: no tiene <strong>Agregar moto</strong> ni aparece en <strong>Propietario</strong>. Tocá <strong>Restaurar cliente</strong>.</dd>
+</dl>
 <a class="btn btn-primary" href="{% url 'clientes:list' %}">Ir a Clientes</a>

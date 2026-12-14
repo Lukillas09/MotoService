@@ -1,5 +1,5 @@
 <h2>Usar MotoService como una aplicación</h2>
-<p>Podés agregar MotoService a la pantalla de inicio del celular para abrirlo directamente, sin buscarlo cada vez en el navegador.</p>
+<p>Podés agregar MotoService a la pantalla de inicio del celular para abrirlo directamente, sin buscarlo cada vez en el navegador. Queda con el nombre <strong>MotoService</strong>.</p>
 <h2 id="iphone">iPhone · Safari</h2>
 <ol class="guide-steps">
   {% include "guia/_step.html" with numero=1 titulo="Abrí MotoService en Safari" texto="Usá la dirección que te compartió quien administra la aplicación." %}
@@ -17,5 +17,16 @@
   {% include "guia/_step.html" with numero=4 titulo="Confirmá" texto="El icono de MotoService queda disponible para abrir la aplicación." %}
 </ol>
 <p class="small">Más detalles en la <a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&amp;hl=es">ayuda de instalación de Chrome</a>.</p>
-{% include "guia/_tip.html" with importante=True texto="MotoService requiere conexión a internet para consultar y guardar datos del taller. Instalarla no habilita el trabajo sin conexión." %}
-<p>Si la opción no aparece, comprobá que estés en Safari o Chrome, usando la dirección segura de MotoService. No hace falta descargarla desde una tienda de aplicaciones.</p>
+
+<h2 id="sin-conexion">Qué pasa sin señal</h2>
+<p>MotoService necesita internet, también cuando está instalada. No guarda nada para mandar después.</p>
+<ul>
+  <li>Si abrís una pantalla sin señal (tocás un menú o un enlace), aparece <strong>No hay conexión a internet</strong> con el botón <strong>Reintentar</strong>.</li>
+  <li>Si la señal se corta mientras guardás un formulario, aparece la página de error del navegador, no la de MotoService. Lo más probable es que no se haya guardado. No cuentes con que volver atrás conserve lo que escribiste.</li>
+  <li>Mientras no hay señal, el panel <strong>Próximos cambios</strong> y las búsquedas no se actualizan, y no avisan.</li>
+</ul>
+{% include "guia/_tip.html" with importante=True texto="Cuando vuelva la señal, entrá en <strong>Servicios</strong> y revisá si quedó guardado antes de cargarlo de nuevo, para no duplicar." %}
+
+<h2>Si algo no sale</h2>
+<p>Si no aparece la opción para instalar, comprobá que estés en Safari o Chrome y en la dirección segura de MotoService. No hace falta descargarla desde una tienda de aplicaciones.</p>
+<a class="btn btn-primary" href="{% url 'servicios:list' %}">Ir a Servicios</a>

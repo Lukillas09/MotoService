@@ -75,3 +75,7 @@ Nuevo servicio suma el panel «Próximos cambios»: al elegir la moto y mientras
 ## Mejora técnica — Endurecimiento de cabeceras, fuera de buscadores y vista previa del link — Implementada
 
 Content-Security-Policy sin scripts en línea (`CSP_MODO`: `enforce`, `report-only` u `off`), Permissions-Policy y HSTS de un año en `render.yaml`. La app pide no ser indexada con `/robots.txt`, `X-Robots-Tag` y meta robots, y las páginas de acceso declaran Open Graph para la vista previa al compartir el link. Dependabot revisa cada semana las dependencias de Python y las acciones de GitHub. En «Próximos cambios», cuando un límite ya venció no se muestra el que todavía falta. Se publica como versión 1.3.1; no agrega migraciones ni dependencias.
+
+## Guía de uso actualizada a v1.3.2 — Implementada
+
+La guía se reescribió contra las pantallas actuales: inicio «Hoy en el taller» y medidor, búsqueda y atajos, tema claro/oscuro, listados, confirmaciones, sin conexión, Próximos cambios, roles y exportaciones. Suma los temas «Primer día con MotoService» y «Búsqueda, atajos y apariencia», preguntas frecuentes nuevas y capturas rehechas; queda pendiente la captura de iPhone. No agrega migraciones ni dependencias.

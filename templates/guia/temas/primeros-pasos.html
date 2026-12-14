@@ -1,27 +1,89 @@
-<p>MotoService te permite guardar clientes y motos, registrar los trabajos del taller y saber cuándo una moto necesita volver para un mantenimiento.</p>
+<p>MotoService guarda los clientes, las motos y los trabajos del taller. Te muestra qué mantenimientos están por vencer y te ayuda a avisarle al cliente.</p>
+<p>¿Es tu primer día? Empezá por <a href="{% url 'core:guia_tema' 'primer-dia' %}">la guía del primer día</a>.</p>
 <h2>El recorrido del trabajo</h2>
 <p class="d-flex flex-wrap gap-2 fw-semibold"><span>Cliente</span><span aria-hidden="true">→</span><span>Moto</span><span aria-hidden="true">→</span><span>Servicio</span><span aria-hidden="true">→</span><span>Mantenimiento</span><span aria-hidden="true">→</span><span>Seguimiento</span></p>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Registrá al cliente y su moto" texto="Guardá los datos disponibles para encontrar la moto cuando vuelva al taller." %}
-  {% include "guia/_step.html" with numero=2 titulo="Cargá el servicio realizado" texto="Anotá fecha, kilometraje y trabajos. Marcá Finalizado cuando el trabajo esté hecho." %}
-  {% include "guia/_step.html" with numero=3 titulo="Revisá mantenimientos y contactá" texto="Con las reglas configuradas, podés ver qué está próximo o vencido y registrar el contacto con el cliente." %}
+  {% include "guia/_step.html" with numero=1 titulo="Registrá al cliente y su moto" texto="Guardá los datos que tengas para encontrar la moto cuando vuelva." %}
+  {% include "guia/_step.html" with numero=2 titulo="Cargá el servicio" texto="Anotá fecha, kilometraje y trabajos. El estado <strong>Finalizado</strong> indica que el trabajo ya está hecho." %}
+  {% include "guia/_step.html" with numero=3 titulo="Revisá los mantenimientos y contactá" texto="Con las reglas configuradas, ves qué está próximo o vencido y anotás el contacto con el cliente." %}
 </ol>
+
 <h2 id="inicio">Qué revisar al entrar</h2>
-<p>Al entrar a MotoService, lo primero que conviene revisar es <strong>Requieren atención</strong>. Reúne mantenimientos próximos o vencidos que necesitan seguimiento.</p>
-<dl>
-  <dt>Mantenimientos vencidos</dt><dd>Alcanzaron un límite de fecha o kilometraje.</dd>
-  <dt>Próximos mantenimientos</dt><dd>Están dentro del aviso anticipado que configuró el taller.</dd>
-  <dt>Clientes y Motos</dt><dd>Muestran la cantidad de registros activos y permiten abrir sus listados.</dd>
-  <dt>Últimos servicios</dt><dd>Permite retomar las visitas registradas recientemente y abrir su detalle.</dd>
-</dl>
+<p>La pantalla de inicio se llama <strong>Hoy en el taller</strong>. Arriba te saluda con <strong>¡Buenas, …!</strong>, tu nombre y la fecha.</p>
+<ol class="guide-steps">
+  {% include "guia/_step.html" with numero=1 titulo="Mirá los indicadores" texto="Tocá cualquiera para abrir su listado." %}
+  {% include "guia/_step.html" with numero=2 titulo="Revisá Requieren atención" texto="Arriba está lo más urgente." %}
+  {% include "guia/_step.html" with numero=3 titulo="Contactá al cliente" texto="En la fila tenés <strong>WhatsApp</strong> y <strong>Seguimiento</strong>." %}
+  {% include "guia/_step.html" with numero=4 titulo="Cargá lo que entra" texto="En pantallas grandes tenés <strong>Nuevo cliente</strong> y <strong>Registrar servicio</strong>. En el celular, escribí en <strong>Patente, cliente o moto</strong> y tocá <strong>Buscar</strong>. El botón <strong>+</strong> de abajo abre <strong>Nuevo servicio</strong>." %}
+</ol>
 {% include "guia/_screenshot.html" with captura=capturas.dashboard %}
-<h2>Encontrá cada sección</h2>
+
+<h3 class="h5">Los indicadores</h3>
+<dl>
+  <dt>Mantenimientos vencidos</dt><dd>Trabajos que ya alcanzaron su límite de fecha o kilometraje.</dd>
+  <dt>Próximos mantenimientos</dt><dd>Trabajos que entraron en el aviso anticipado del taller.</dd>
+  <dt>En el taller</dt><dd>Servicios en estado <strong>Abierto</strong>. Abre la lista de servicios abiertos.</dd>
+  <dt>Clientes</dt><dd>Clientes activos.</dd>
+  <dt>Motos</dt><dd>Motos activas.</dd>
+</dl>
+
+<h3 class="h5">Requieren atención</h3>
+<p><strong>Vencidos o próximos con un contacto pendiente, lo más urgente primero.</strong> Muestra hasta 5. El cartel <strong>N ahora</strong> cuenta todos los pendientes y <strong>Ver todas las alertas</strong> abre la lista completa.</p>
+<p>Cada fila trae la patente (o <strong>Sin patente</strong>), marca y modelo, cliente, mantenimiento, estados y <a href="#medidor">medidor</a>. Tiene dos botones:</p>
 <ul>
-  <li><a href="{% url 'core:dashboard' %}">Inicio</a>: atención pendiente y actividad reciente.</li>
-  <li><a href="{% url 'clientes:list' %}">Clientes</a>: datos de contacto y motos de cada persona.</li>
-  <li><a href="{% url 'motos:list' %}">Motos</a>: ficha, propietario e historial.</li>
-  <li><a href="{% url 'servicios:list' %}">Servicios</a>: trabajos registrados y nuevos ingresos.</li>
-  <li><a href="{% url 'notificaciones:alertas' %}">Mantenimientos</a>: alertas, seguimiento y reglas.</li>
-  {% if es_propietario_actual %}<li><a href="{% url 'exportaciones:index' %}">Exportaciones</a>: descargas de información.</li>{% endif %}
+  <li><strong>WhatsApp</strong>: abre el chat con un mensaje ya escrito. Vos decidís si lo mandás. Si el teléfono no sirve, ves <strong>Sin teléfono</strong>, apagado.</li>
+  <li><strong>Seguimiento</strong>: abre esa alerta para anotar qué pasó. Más en <a href="{% url 'core:guia_tema' 'seguimiento' %}">Seguimiento y WhatsApp</a>.</li>
 </ul>
-{% include "guia/_tip.html" with texto="Buscá por patente, nombre, teléfono, marca o modelo desde la barra superior. En el celular, tocá la lupa; el menú Más reúne las otras secciones." %}
+{% include "guia/_tip.html" with importante=True texto="Un cliente <strong>Contactado</strong> sigue en la lista. Los pospuestos y los que tienen turno salen solo hasta que llega esa fecha. Los marcados como <strong>No interesado</strong> no aparecen." %}
+<p>Si la lista está vacía, podés ver:</p>
+<dl>
+  <dt>No hay clientes que requieran seguimiento ahora</dt><dd>Hay alertas, pero están pospuestas, con turno o como no interesadas. <strong>Ver todos</strong> las muestra.</dd>
+  <dt>Todo al día</dt><dd>No hay mantenimientos próximos ni vencidos.</dd>
+</dl>
+{% if es_propietario_actual %}
+  <p>Si ves <strong>Configurá las reglas del taller</strong>, tocá <a href="{% url 'mantenimientos:configuracion' %}">Configurar mantenimientos</a>. Sin reglas no hay alertas.</p>
+{% else %}
+  <p>Si ves <strong>Todavía no hay reglas de mantenimiento</strong>, pedile al Propietario que las configure.</p>
+{% endif %}
+
+<h3 class="h5">Últimos servicios</h3>
+<p>Las visitas más recientes. Tocá una para ver el detalle. <strong>Ver todos</strong> abre la lista completa y <strong>+ Servicio</strong> (en pantallas más anchas) carga uno nuevo.</p>
+
+<h2 id="medidor">Cómo leer el medidor</h2>
+<p>La barra muestra cuánto del intervalo ya se usó. Si el trabajo se mide por kilómetros y por tiempo, manda el que esté más avanzado.</p>
+<dl>
+  <dt>Faltan N km · Faltan N días</dt><dd>Lo que queda hasta el límite.</dd>
+  <dt>Excedido N km</dt><dd>Llegó o se pasó del kilometraje.</dd>
+  <dt>Vence hoy · Vencido hace N días</dt><dd>La fecha límite es hoy o ya pasó.</dd>
+</dl>
+<p>Rojo es vencido, ámbar es próximo y verde es al día. Las rayitas cada 25 % son solo una referencia visual: no marcan ningún aviso ni dato.</p>
+{% include "guia/_tip.html" with texto="Los kilómetros se calculan con el último que anotó el taller. MotoService no estima cuánto anduvo la moto después. Sin intervalo o sin un registro anterior no hay medidor." %}
+
+<h2 id="navegacion">Cómo moverte</h2>
+<h3 class="h5">En la computadora</h3>
+<p>Usá la barra lateral:</p>
+<ul>
+  <li><a href="{% url 'core:dashboard' %}">Inicio</a>: lo pendiente y lo último hecho.</li>
+  <li><a href="{% url 'clientes:list' %}">Clientes</a>: datos de contacto y sus motos.</li>
+  <li><a href="{% url 'motos:list' %}">Motos</a>: ficha, propietario e historial.</li>
+  <li><a href="{% url 'servicios:list' %}">Servicios</a>: trabajos cargados y nuevos ingresos.</li>
+  <li><a href="{% url 'notificaciones:alertas' %}">Mantenimientos</a>: alertas y seguimiento.</li>
+  <li><strong>Mi cuenta</strong>, <strong>Guía de uso</strong> y <strong>Salir</strong>.</li>
+</ul>
+<h3 class="h5">En el celular</h3>
+<p>Abajo tenés <strong>Inicio</strong>, <strong>Clientes</strong>, el botón <strong>+</strong> (abre <strong>Nuevo servicio</strong>), <strong>Motos</strong> y <strong>Más</strong>.</p>
+<p>En <strong>Más</strong> están <strong>Servicios</strong>, <strong>Mantenimientos</strong>, <strong>Mi cuenta</strong>, <strong>Guía de uso</strong>, <strong>Búsqueda global</strong>, <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#tema">Tema</a> y <strong>Salir</strong>.</p>
+{% if es_propietario_actual %}
+  <p>Como Propietario también ves <a href="{% url 'exportaciones:index' %}">Exportaciones</a> y <a href="{% url 'usuarios:list' %}">Usuarios</a>. En <strong>Más</strong> tenés además <strong>Configurar reglas</strong>.</p>
+{% else %}
+  <p><strong>Exportaciones</strong>, <strong>Usuarios</strong> y <strong>Configurar reglas</strong> son del Propietario. Si necesitás una descarga, un acceso o cambiar un intervalo, pedíselo.</p>
+{% endif %}
+<p>Para buscar, usá la barra de arriba. En el celular, tocá la lupa. Más en <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#busqueda">cómo buscar</a>.</p>
+
+<h2>Si algo no sale</h2>
+<dl>
+  <dt>El indicador marca más vencidos o próximos que la lista</dt><dd>Los indicadores cuentan cada mantenimiento, también los pospuestos, con turno o no interesados. Además, la lista muestra hasta 5.</dd>
+  <dt>No aparece ninguna alerta</dt><dd>Revisá que haya <a href="{% url 'core:guia_tema' 'mantenimientos' %}#reglas">reglas activas</a> y que el servicio anterior esté <strong>Finalizado</strong>.</dd>
+  <dt>La pantalla no carga</dt><dd>MotoService necesita internet. Mirá <a href="{% url 'core:guia_tema' 'instalar' %}#sin-conexion">qué hacer sin conexión</a>.</dd>
+</dl>
+<a class="btn btn-primary" href="{% url 'core:dashboard' %}">Ir a Inicio</a>
