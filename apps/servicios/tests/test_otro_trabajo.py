@@ -249,8 +249,19 @@ class OtroTrabajoPaginaTests(OtroTrabajoBase):
         self.assertNotIn("checked", casilla)
         self.assertRegex(
             bloque,
-            r'<div><label for="id_otro_trabajo"><input[^>]*>\s*Otro</label></div>\s*</div>\s*</div>',
+            r'<div><label for="id_otro_trabajo"><input[^>]*><svg class="casilla-tilde"[^>]*>.*?</svg>\s*Otro</label></div>\s*</div>\s*</div>',
         )
+
+    def test_cada_casilla_lleva_su_tilde_animado_pegado_al_input(self):
+        bloque = self.bloque_grilla(self.html_alta())
+        tipos = TipoMantenimiento.objects.filter(activo=True).count()
+
+        self.assertGreater(tipos, 0)
+        # El CSS usa `input:checked + .casilla-tilde`: el SVG tiene que ser el hermano que sigue al input.
+        pegados = re.findall(r'<input[^>]*type="checkbox"[^>]*><svg class="casilla-tilde"', bloque)
+        self.assertEqual(len(pegados), tipos + 1)
+        self.assertEqual(bloque.count('class="casilla-tilde"'), tipos + 1)
+        self.assertEqual(bloque.count('pathLength="1"'), tipos + 1)
 
     def test_alta_explica_cuando_marcar_otro(self):
         response = self.client.get(reverse("servicios:create"))

@@ -109,6 +109,11 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Duraciones: al presionar, al pasar el cursor, al aparecer y al salir (la salida es la más corta). */
+  --dur-press: 140ms;
+  --dur-hover: 200ms;
+  --dur-enter: 240ms;
+  --dur-exit: 160ms;
   --transition-fast: 150ms var(--ease-out);
   --transition-normal: 220ms var(--ease-out);
 }

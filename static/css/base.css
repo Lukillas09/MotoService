@@ -105,8 +105,10 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  color: var(--color-primary-strong);
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--color-primary-strong);
+  }
 }
 
 button,
@@ -440,7 +442,7 @@ time,
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .topbar-search input::placeholder {
@@ -495,11 +497,12 @@ time,
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   text-decoration: none;
-  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), scale var(--dur-press) var(--ease-out);
 }
 
 .topbar-icon-link:active {
-  transform: scale(0.95);
+  scale: 0.95;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -521,9 +524,14 @@ time,
   text-decoration: none;
 }
 
-.topbar-user:hover .topbar-user-copy strong,
 .topbar-user:focus-visible .topbar-user-copy strong {
   color: var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topbar-user:hover .topbar-user-copy strong {
+    color: var(--color-primary);
+  }
 }
 
 .topbar-user-copy {
@@ -702,11 +710,12 @@ time,
   border-radius: var(--radius-md);
   font-weight: 600;
   text-decoration: none;
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--transition-fast), scale var(--dur-press) var(--ease-out);
 }
 
 .mobile-more-nav a:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 
 .mobile-more-nav a[aria-current="page"] {

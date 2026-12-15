@@ -9,20 +9,73 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Tarjetas: al pasar el cursor suben 2 px sin empujar a nadie. La sombra de elevación vive
+   en un pseudo-elemento fijo y sólo cambia su opacidad: animar box-shadow repinta en cada cuadro. */
 .record-card,
 .interactive-card {
-  transition: border-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-normal);
+  /* Ya es contexto de apilamiento en reposo: así subir o hundir la tarjeta no crea uno nuevo
+     (hacerlo obliga al navegador a recalcular el layout de la tarjeta al empezar el hover). */
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--transition-fast), translate var(--dur-hover) var(--ease-out), scale var(--dur-press) var(--ease-out);
+}
+
+.record-card::after,
+.interactive-card::after {
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease-out);
+  content: "";
 }
 
 @media (hover: hover) and (pointer: fine) {
   .record-card:hover,
   .interactive-card:hover {
+    z-index: 1;
     border-color: var(--border-accent);
-    box-shadow: var(--shadow-md);
+    translate: 0 -2px;
+  }
+
+  .record-card:hover::after,
+  .interactive-card:hover::after {
+    opacity: 1;
+  }
+
+  /* Al subir, el puntero quedaría fuera por el último píxel de abajo y la tarjeta parpadearía:
+     mientras hay hover, una franja de 3 px bajo la tarjeta la mantiene activa. */
+  .record-card:hover::before,
+  .interactive-card:hover::before {
+    pointer-events: auto;
   }
 }
 
-/* Botones: respuesta inmediata al presionar; el hover sólo cambia color. */
+.record-card::before,
+.interactive-card::before {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 3px;
+  pointer-events: none;
+  content: "";
+}
+
+/* Las tarjetas de listado tienen botones adentro: tocar «Ver» o «Contactar» no las hunde. */
+.record-card:active:not(:has(a:active, button:active)),
+.interactive-card:active {
+  scale: 0.985;
+}
+
+/* Una tarjeta elevada no tapa el menú abierto de su vecina. */
+.record-card:has(.dropdown-menu.show),
+.interactive-card:has(.dropdown-menu.show) {
+  z-index: 2;
+}
+
+/* Botones: respuesta inmediata al presionar; el hover cambia color (y sube 1 px el primario). */
 .btn {
   --bs-btn-border-radius: var(--radius-md);
   --bs-btn-font-family: var(--font-body);
@@ -30,12 +83,13 @@
   padding: 0.55rem 1rem;
   font-weight: 600;
   letter-spacing: 0.005em;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), translate var(--dur-hover) var(--ease-out), scale var(--dur-press) var(--ease-out);
 }
 
 .btn:active,
 .btn.active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 .btn-sm {
@@ -62,6 +116,44 @@
   --bs-btn-disabled-bg: var(--color-primary-fill);
   --bs-btn-disabled-border-color: var(--color-primary-fill);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -4px rgba(7, 94, 229, 0.55);
+}
+
+/* Elevación del botón principal: sombra en ::before (el ::after es de .dropdown-toggle). */
+.btn-primary:not(:disabled):not(.disabled) {
+  position: relative;
+  isolation: isolate;
+}
+
+.btn-primary:not(:disabled):not(.disabled)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease-out);
+  content: "";
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:not(:disabled):not(.disabled):hover {
+    translate: 0 -1px;
+  }
+
+  .btn-primary:not(:disabled):not(.disabled):hover::before {
+    opacity: 1;
+  }
+
+  /* Pegado a un campo (buscador), subir 1 px lo despegaría. */
+  .input-group > .btn-primary:not(:disabled):not(.disabled):hover {
+    translate: none;
+  }
+}
+
+/* Después del hover (misma especificidad): al presionar baja y conserva la escala. */
+.btn-primary:not(:disabled):not(.disabled):active {
+  translate: 0;
 }
 
 .btn-outline-primary {
@@ -130,17 +222,30 @@
   --bs-modal-border-color: var(--border-color);
 }
 
+/* El modal queda centrado y sólo escala y funde: entra en --dur-enter y sale en --dur-exit.
+   Bootstrap espera la primera duración de cada lista (.modal al cerrar, .modal-dialog al abrir),
+   así que cada estado lleva una sola. `transform: none` anula el translate(0, -50px) de Bootstrap. */
+.modal.fade {
+  transition: opacity var(--dur-exit) var(--ease-out);
+}
+
+.modal.show {
+  transition-duration: var(--dur-enter);
+}
+
 .modal.fade .modal-dialog {
-  transform: translateY(0.75rem) scale(0.97);
-  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+  transform: none;
+  scale: 0.96;
+  transition: scale var(--dur-exit) var(--ease-out);
 }
 
 .modal.show .modal-dialog {
-  transform: none;
+  scale: 1;
+  transition-duration: var(--dur-enter);
 }
 
 .offcanvas {
-  --bs-offcanvas-transition: transform 320ms var(--ease-drawer);
+  --bs-offcanvas-transition: transform var(--dur-enter) var(--ease-drawer);
 }
 
 .confirm-modal .modal-content {
@@ -177,7 +282,7 @@
   background-color: var(--surface);
   border-color: var(--border-strong);
   border-radius: var(--radius-md);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
 
 .input-group-text {
@@ -265,12 +370,13 @@ legend {
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), scale var(--dur-press) var(--ease-out);
 }
 
 .nav-pills .nav-link:active,
 .filter-chip:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -474,12 +580,16 @@ legend {
   border-radius: inherit;
   transform: scaleX(calc(var(--meter-pct, 0) / 100));
   transform-origin: left center;
-  transition: transform 900ms var(--ease-out);
 }
 
-/* Al aparecer, la barra se llena desde cero: muestra el avance en lugar de afirmarlo. */
+/* Sólo en la ficha de la moto (donde se mira un solo medidor) la barra se llena desde cero.
+   En el inicio y en Alertas aparece ya llena: son muchos medidores y se ven cada día. */
+.maintenance-state-meter .service-meter-fill {
+  transition: transform 450ms var(--ease-out);
+}
+
 @starting-style {
-  .service-meter-fill {
+  .maintenance-state-meter .service-meter-fill {
     transform: scaleX(0);
   }
 }
@@ -665,9 +775,22 @@ legend {
   box-shadow: var(--shadow-md);
 }
 
+/* Crece desde el borde por el que Popper lo ancla al botón (en celular se alinea a la izquierda). */
 .dropdown-menu.show {
-  animation: menu-in 180ms var(--ease-out);
+  animation: menu-in var(--dur-hover) var(--ease-out);
+  transform-origin: top left;
+}
+
+.dropdown-menu.show[data-popper-placement="bottom-end"] {
   transform-origin: top right;
+}
+
+.dropdown-menu.show[data-popper-placement="top-start"] {
+  transform-origin: bottom left;
+}
+
+.dropdown-menu.show[data-popper-placement="top-end"] {
+  transform-origin: bottom right;
 }
 
 .contacto-cliente-menu {
@@ -693,20 +816,32 @@ legend {
   height: 1.15rem;
 }
 
-.contacto-cliente-opcion:hover,
 .contacto-cliente-opcion:focus {
   color: var(--color-primary-strong);
   background: var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contacto-cliente-opcion:hover {
+    color: var(--color-primary-strong);
+    background: var(--color-primary-soft);
+  }
 }
 
 .contacto-cliente-whatsapp {
   color: var(--color-success-strong);
 }
 
-.contacto-cliente-whatsapp:hover,
 .contacto-cliente-whatsapp:focus {
   color: var(--color-success-strong);
   background: var(--color-success-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contacto-cliente-whatsapp:hover {
+    color: var(--color-success-strong);
+    background: var(--color-success-soft);
+  }
 }
 
 .contacto-cliente-opcion.disabled {
@@ -810,18 +945,20 @@ legend {
   text-decoration: none;
 }
 
-.back-link:hover {
-  color: var(--color-primary);
-}
-
 .back-link .ui-icon {
   width: 1rem;
   height: 1rem;
-  transition: transform var(--transition-fast);
+  transition: translate var(--transition-fast);
 }
 
-.back-link:hover .ui-icon {
-  transform: translateX(-0.15rem);
+@media (hover: hover) and (pointer: fine) {
+  .back-link:hover {
+    color: var(--color-primary);
+  }
+
+  .back-link:hover .ui-icon {
+    translate: -0.15rem 0;
+  }
 }
 
 .info-card {
@@ -856,6 +993,13 @@ legend {
   height: 1.6rem;
 }
 
+/* «Todo al día»: el círculo y el tilde se dibujan una sola vez al aparecer. 64 cubre el círculo
+   del sprite (2π·9 ≈ 56,5) y el tilde (≈ 12); el trazo se hereda dentro del <use>. */
+.empty-state-icon-trazo .ui-icon {
+  stroke-dasharray: 64;
+  animation: trazo-tilde 300ms var(--ease-out) backwards;
+}
+
 /* Toasts: entran desde arriba a la derecha, donde viven, y salen por el mismo lado. */
 .app-toast-stack {
   position: fixed;
@@ -880,7 +1024,7 @@ legend {
   box-shadow: var(--shadow-lg);
   color: var(--color-ink);
   font-weight: 500;
-  animation: toast-in 420ms var(--ease-out) backwards;
+  animation: toast-in var(--dur-enter) var(--ease-out) backwards;
 }
 
 .app-toast.alert-success .app-toast-icon { color: var(--color-success); }
@@ -889,8 +1033,8 @@ legend {
 .app-toast.alert-info .app-toast-icon { color: var(--color-primary); }
 
 .app-toast.fade:not(.show) {
-  transform: translateX(1rem);
-  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  translate: 1rem 0;
+  transition: opacity var(--dur-exit) var(--ease-out), translate var(--dur-exit) var(--ease-out);
 }
 
 .app-toast-icon {
@@ -965,17 +1109,20 @@ legend {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), scale var(--dur-press) var(--ease-out);
 }
 
 .pagination-link:active {
-  transform: scale(0.96);
+  scale: 0.96;
 }
 
-.pagination-link:hover {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border-color: var(--border-accent);
+@media (hover: hover) and (pointer: fine) {
+  .pagination-link:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    border-color: var(--border-accent);
+  }
 }
 
 .pagination-link.active,
@@ -1061,12 +1208,12 @@ legend {
 }
 
 ::view-transition-new(contenido) {
-  animation: vista-entra 340ms var(--ease-out) both;
+  animation: vista-entra 200ms var(--ease-out) both;
 }
 
 ::view-transition-group(indicador-riel),
 ::view-transition-group(indicador-movil) {
-  animation-duration: 380ms;
+  animation-duration: var(--dur-enter);
   animation-timing-function: var(--ease-out);
   /* El indicador viaja por encima del riel: en modo pantalla, el texto y los iconos
      siguen viéndose a través de él mientras se desliza. */
@@ -1077,16 +1224,17 @@ legend {
   animation-duration: 200ms;
 }
 
-/* Listas que se arman al entrar: cada fila 40 ms después de la anterior. El estado
-   final es el visible: sin animación, todo está ahí. */
+/* Listas que se arman al entrar: cada fila 25 ms después de la anterior, hasta la sexta.
+   El estado final es el visible: sin animación, todo está ahí. El shorthand va antes del delay. */
 .stagger > :not(.offcanvas) {
-  animation: fila-entra 420ms var(--ease-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+  animation: fila-entra var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * 25ms);
 }
 
-/* Resultados que trae HTMX: aparecen sin saltos. */
-.htmx-added {
-  animation: fila-entra 260ms var(--ease-out) backwards;
+/* app.js pone esta clase en <html> tras el primer cambio por HTMX: paginar, filtrar o
+   actuar en una lista no la vuelve a escalonar (una carga completa sí). */
+.sin-escalonado .stagger > * {
+  animation: none;
 }
 
 /* HTMX no inyecta sus estilos (includeIndicatorStyles: false). */
@@ -1112,12 +1260,17 @@ legend {
   from { opacity: 0; transform: translateY(0.5rem); }
 }
 
+/* Propiedades individuales, no `transform`: así no pisa el transform en línea de Popper. */
 @keyframes menu-in {
-  from { opacity: 0; transform: scale(0.96) translateY(-0.25rem); }
+  from { opacity: 0; scale: 0.96; translate: 0 -0.25rem; }
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(-0.75rem) scale(0.98); }
+  from { opacity: 0; translate: 0 -0.75rem; scale: 0.98; }
+}
+
+@keyframes trazo-tilde {
+  from { stroke-dashoffset: 64; }
 }
 
 @keyframes loading-bar {
