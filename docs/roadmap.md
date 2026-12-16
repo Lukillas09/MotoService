@@ -79,3 +79,7 @@ Content-Security-Policy sin scripts en línea (`CSP_MODO`: `enforce`, `report-on
 ## Guía de uso actualizada a v1.3.2 — Implementada
 
 La guía se reescribió contra las pantallas actuales: inicio «Hoy en el taller» y medidor, búsqueda y atajos, tema claro/oscuro, listados, confirmaciones, sin conexión, Próximos cambios, roles y exportaciones. Suma los temas «Primer día con MotoService» y «Búsqueda, atajos y apariencia», preguntas frecuentes nuevas y capturas rehechas; queda pendiente la captura de iPhone. No agrega migraciones ni dependencias.
+
+## Mejora UX — Animaciones pulidas — Implementada
+
+El movimiento de la interfaz se ordenó con cuatro tokens de duración (`--dur-press`, `--dur-hover`, `--dur-enter` y `--dur-exit`) y una regla simple: apretar es lo más rápido, entrar dura más que salir. Las celdas de indicadores, las tarjetas y el botón principal se elevan al pasar el cursor y todos se hunden al apretar (`:active`) sin animar `box-shadow` ni empujar a los vecinos, y las casillas de mantenimientos y «Otro» trazan un tilde animado al marcarse. Las entradas y salidas (modal, toast, listas escalonadas) son más cortas, y los contadores de Inicio cuentan solo la primera vez de cada sesión. Con movimiento reducido las entradas pasan a fundidos de opacidad y los bucles quedan quietos. Se publica como versión 1.3.3; no agrega migraciones ni dependencias.

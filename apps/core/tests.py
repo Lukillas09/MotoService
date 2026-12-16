@@ -34,9 +34,46 @@ def css_completo():
     )
 
 
+def cuerpo_entre_llaves(css, abre):
+    """Texto entre la llave que está en `abre` y su pareja, y la posición que le sigue."""
+    nivel = 0
+    for posicion in range(abre, len(css)):
+        if css[posicion] == "{":
+            nivel += 1
+        elif css[posicion] == "}":
+            nivel -= 1
+            if nivel == 0:
+                return css[abre + 1 : posicion], posicion + 1
+    raise AssertionError("El CSS tiene una llave sin cerrar.")
+
+
+def separar_movimiento_reducido(css):
+    """Devuelve (cuerpos de los bloques `reduce`, el resto del CSS), sin comentarios."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    cuerpos, resto, desde = [], [], 0
+    # `reduce` y no `no-preference`: este último no apaga nada.
+    for bloque in re.finditer(r"@media[^{]*prefers-reduced-motion:\s*reduce[^{]*\{", css):
+        if bloque.start() < desde:
+            continue
+        cuerpo, desde_siguiente = cuerpo_entre_llaves(css, bloque.end() - 1)
+        cuerpos.append(cuerpo)
+        resto.append(css[desde : bloque.start()])
+        desde = desde_siguiente
+    resto.append(css[desde:])
+    return "\n".join(cuerpos), "\n".join(resto)
+
+
+# Propiedades que mueven, escalan o redibujan: en reducido, los keyframes que las usan se reemplazan.
+PROPIEDADES_DE_MOVIMIENTO = re.compile(
+    r"(?<![\w-])(?:transform|translate|scale|rotate|filter|stroke-dash[\w-]*|box-shadow|width|height|top|left)\s*:"
+)
+# Bucles que no se reemplazan por un fundido: en reducido quedan quietos.
+KEYFRAMES_DE_BUCLE = {"loading-bar", "punto-vivo"}
+
+
 class VersionConfigurationTests(SimpleTestCase):
     def test_app_version_oficial(self):
-        self.assertEqual(APP_VERSION, "1.3.2")
+        self.assertEqual(APP_VERSION, "1.3.3")
 
     def test_context_processor_expone_version(self):
         request = RequestFactory().get("/")
@@ -58,18 +95,18 @@ class VersionRenderingTests(TestCase):
         response = self.client.get(reverse("core:dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.2", count=1)
+        self.assertContains(response, "MotoService · v1.3.3", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(
             response,
-            'aria-label="Versión de MotoService 1.3.2"',
+            'aria-label="Versión de MotoService 1.3.3"',
         )
 
     def test_login_publico_muestra_version(self):
         response = self.client.get(reverse("login"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.2", count=1)
+        self.assertContains(response, "MotoService · v1.3.3", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(response, 'class="app-public')
         self.assertNotContains(response, 'class="mobile-bottom-nav"')
@@ -640,3 +677,114 @@ class RecursosPropiosTests(TestCase):
                 ruta = settings.BASE_DIR / "static" / archivo
                 self.assertTrue(ruta.is_file())
                 self.assertNotIn("sourceMappingURL", ruta.read_text(encoding="utf-8"))
+
+
+class MovimientoTests(SimpleTestCase):
+    """Duraciones, movimiento reducido y contrato entre app.js y el CSS."""
+
+    def test_tokens_de_duracion_de_movimiento(self):
+        tokens = (settings.BASE_DIR / "static" / "css" / "tokens.css").read_text(encoding="utf-8")
+
+        for nombre, valor in {
+            "--dur-press": "140ms",
+            "--dur-hover": "200ms",
+            "--dur-enter": "240ms",
+            "--dur-exit": "160ms",
+        }.items():
+            with self.subTest(token=nombre):
+                self.assertRegex(tokens, rf"{nombre}:\s*{valor}\b")
+
+    def test_css_no_usa_transition_all(self):
+        self.assertNotRegex(css_completo(), r"transition:\s*all\b")
+
+    def test_movimiento_reducido_apaga_desplazamientos_y_escalas(self):
+        reducido, _ = separar_movimiento_reducido(css_completo())
+
+        self.assertRegex(reducido, r"(?<![\w-])translate:\s*none")
+        self.assertRegex(reducido, r"(?<![\w-])scale:\s*none")
+
+    def test_movimiento_reducido_cubre_todos_los_keyframes(self):
+        reducido, resto = separar_movimiento_reducido(css_completo())
+
+        keyframes = re.finditer(r"@keyframes\s+([\w-]+)\s*\{", resto)
+        for keyframe in keyframes:
+            nombre = keyframe.group(1)
+            cuerpo, _ = cuerpo_entre_llaves(resto, keyframe.end() - 1)
+            if not PROPIEDADES_DE_MOVIMIENTO.search(cuerpo):
+                continue
+            with self.subTest(keyframes=nombre):
+                if nombre in KEYFRAMES_DE_BUCLE:
+                    self.assertRegex(
+                        reducido,
+                        r"animation:\s*none",
+                        f"Los bucles ({nombre}) tienen que quedar quietos con movimiento reducido.",
+                    )
+                    continue
+                redefinicion = re.search(rf"@keyframes\s+{re.escape(nombre)}\s*\{{", reducido)
+                self.assertIsNotNone(
+                    redefinicion,
+                    f"@keyframes {nombre} mueve algo y no se redefine con solo opacidad "
+                    "dentro de @media (prefers-reduced-motion: reduce).",
+                )
+                reemplazo, _ = cuerpo_entre_llaves(reducido, redefinicion.end() - 1)
+                self.assertIsNone(
+                    PROPIEDADES_DE_MOVIMIENTO.search(reemplazo),
+                    f"@keyframes {nombre} se redefine en reducido pero sigue moviendo algo.",
+                )
+
+    def test_movimiento_reducido_apaga_la_transicion_de_collapsing(self):
+        # Sin esto, Bootstrap esperaría un transitionend de la altura que nunca llega.
+        reducido, _ = separar_movimiento_reducido(css_completo())
+
+        self.assertRegex(reducido, r"\.collapsing\s*\{[^}]*transition:\s*none\s*!important")
+
+    def test_casillas_de_mantenimientos_se_dibujan_con_css_propio(self):
+        pages = (settings.BASE_DIR / "static" / "css" / "pages.css").read_text(encoding="utf-8")
+
+        regla = re.search(r"\.maintenance-checkboxes\s+input\s*\{(?P<declaraciones>[^}]*)\}", pages)
+
+        self.assertIsNotNone(regla)
+        # Sin appearance: none, el tilde nativo del navegador queda debajo del SVG animado.
+        self.assertRegex(regla.group("declaraciones"), r"(?<![\w-])appearance:\s*none")
+
+    def test_app_js_cuenta_indicadores_solo_la_primera_vez(self):
+        app_js = (settings.BASE_DIR / "static" / "js" / "app.js").read_text(encoding="utf-8")
+
+        self.assertIn("sessionStorage", app_js)
+        self.assertIn("motoservice:indicadores-contados", app_js)
+        # Tras el primer cambio por HTMX las listas nuevas aparecen sin escalonado.
+        self.assertIn("htmx:beforeSwap", app_js)
+        self.assertIn("sin-escalonado", app_js)
+
+
+class EstadoVacioConTrazoTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.usuario = get_user_model().objects.create_user(
+            username="mecanico", password="clave-segura"
+        )
+
+    def setUp(self):
+        self.client.force_login(self.usuario)
+
+    def test_todo_al_dia_dibuja_el_tilde_con_trazo(self):
+        aceite = TipoMantenimiento.objects.get(nombre="Cambio de aceite")
+        aceite.genera_recordatorio = True
+        aceite.intervalo_km = 5000
+        aceite.save()
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        self.assertContains(response, "Todo al día")
+        self.assertContains(response, 'class="empty-state-icon empty-state-icon-trazo"', count=1)
+        # «Todavía no hay servicios registrados» sale en la misma página y no lleva trazo.
+        self.assertContains(response, "Todavía no hay servicios registrados")
+        self.assertContains(response, 'class="empty-state-icon"', count=1)
+
+    def test_otros_estados_vacios_no_llevan_trazo(self):
+        TipoMantenimiento.objects.update(genera_recordatorio=False)
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        self.assertContains(response, "Todavía no hay reglas de mantenimiento")
+        self.assertNotContains(response, "empty-state-icon-trazo")

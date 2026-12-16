@@ -23,7 +23,6 @@
 .status-strip {
   display: grid;
   margin-bottom: 1.25rem;
-  overflow: hidden;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--surface);
   border: 1px solid var(--border-color);
@@ -31,6 +30,8 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* La tira no recorta (sin overflow: hidden): así la celda elevada no queda cortada.
+   Por eso las celdas de los extremos llevan su propio radio de esquina. */
 .status-cell {
   position: relative;
   display: flex;
@@ -41,21 +42,66 @@
   color: var(--color-ink);
   border-left: 1px solid var(--border-color);
   text-decoration: none;
-  transition: background-color var(--transition-fast);
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate var(--dur-hover) var(--ease-out), scale var(--dur-press) var(--ease-out), background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .status-cell:first-child {
   border-left: 0;
+  border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px);
+}
+
+.status-cell:last-child {
+  border-radius: 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0;
+}
+
+/* Fondo, borde y sombra del hover en un pseudo-elemento que solo anima su opacidad.
+   Cubre su propio borde y baja 4 px: 3 tapan el hueco que deja la celda al subir y 1 se
+   apoya sobre la línea de abajo, para que no quede una línea doble. */
+.status-cell::after {
+  position: absolute;
+  z-index: -1;
+  inset: -1px -1px -4px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .status-cell:hover {
+    z-index: 1;
     color: var(--color-ink);
-    background: var(--surface-secondary);
+    border-radius: var(--radius-lg);
+    translate: 0 -3px;
+  }
+
+  .status-cell:hover::after {
+    opacity: 1;
+    /* Mientras hay hover cubre el hueco que deja la celda al subir: el puntero en el último
+       píxel de abajo no hace parpadear el estado. */
+    pointer-events: auto;
+  }
+
+  /* La franja se ensancha hacia abajo; el resto del pseudo es transparente. */
+  .status-cell-danger:hover::before,
+  .status-cell-warning:hover::before {
+    scale: 1 1.5;
   }
 }
 
+/* En celular no hay hover: el fondo va en la celda, que ya respeta las esquinas. */
 .status-cell:active {
+  background: var(--surface-tertiary);
+  scale: 0.98;
+}
+
+.status-cell:active::after {
   background: var(--surface-tertiary);
 }
 
@@ -84,17 +130,22 @@
   line-height: 1;
 }
 
-/* Los dos indicadores que piden acción llevan una franja de estado arriba. */
+/* Los dos indicadores que piden acción llevan una franja de estado arriba. Ocupa toda la
+   celda y la franja es un degradé duro, así sigue la curva de la esquina sin recortar. */
 .status-cell-danger::before,
 .status-cell-warning::before {
   position: absolute;
-  inset: 0 0 auto;
-  height: 0.2rem;
+  z-index: 0; /* ya es contexto de apilamiento: ensancharla no obliga a recalcular el layout */
+  inset: 0;
+  border-radius: inherit;
   content: "";
+  pointer-events: none;
+  transform-origin: top;
+  transition: scale var(--dur-hover) var(--ease-out);
 }
 
-.status-cell-danger::before { background: var(--color-danger); }
-.status-cell-warning::before { background: var(--color-warning); }
+.status-cell-danger::before { background: linear-gradient(var(--color-danger) 0 0.2rem, transparent 0.2rem); }
+.status-cell-warning::before { background: linear-gradient(var(--color-warning) 0 0.2rem, transparent 0.2rem); }
 .status-cell-danger .metric-value { color: var(--color-danger-strong); }
 .status-cell-warning .metric-value { color: var(--color-warning-strong); }
 .status-cell-danger .status-cell-label .ui-icon { color: var(--color-danger); }
@@ -132,7 +183,8 @@
   grid-template-columns: minmax(12rem, 0.95fr) minmax(14rem, 1.35fr) auto;
   gap: 1.25rem;
   border-bottom: 1px solid var(--border-color);
-  transition: background-color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-hover) var(--ease-out);
 }
 
 .attention-row:last-child {
@@ -144,6 +196,11 @@
   .attention-row:hover {
     background: var(--surface-secondary);
   }
+}
+
+/* Tocar WhatsApp o Seguimiento no oscurece la fila entera. */
+.attention-row:active:not(:has(a:active, .btn:active)) {
+  background: var(--surface-tertiary);
 }
 
 .attention-row-moto {
@@ -165,8 +222,10 @@
   white-space: nowrap;
 }
 
-.attention-row-title:hover {
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .attention-row-title:hover {
+    color: var(--color-primary);
+  }
 }
 
 .attention-row-moto small {
@@ -231,7 +290,8 @@
   gap: 0.9rem;
   color: inherit;
   text-decoration: none;
-  transition: background-color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-hover) var(--ease-out);
 }
 
 .recent-services li:last-child .recent-service {
@@ -242,6 +302,11 @@
   .recent-service:hover {
     color: inherit;
     background: var(--surface-secondary);
+  }
+
+  /* No hay flecha: avanza el bloque patente + estado para indicar que la fila es un enlace. */
+  .recent-service:hover .recent-service-side {
+    translate: 3px 0;
   }
 }
 
@@ -301,6 +366,7 @@
   display: grid;
   justify-items: end;
   gap: 0.35rem;
+  transition: translate var(--dur-hover) var(--ease-out);
 }
 
 /* ---------- Búsqueda ---------- */
@@ -700,11 +766,12 @@
   background: var(--surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast), transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), scale var(--dur-press) var(--ease-out);
 }
 
 .maintenance-checkboxes > div > div:active {
-  transform: scale(0.985);
+  scale: 0.985;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -721,6 +788,7 @@
 }
 
 .maintenance-checkboxes label {
+  position: relative;
   display: flex;
   margin: 0;
   align-items: center;
@@ -730,10 +798,56 @@
   font-weight: 600;
 }
 
+/* Estas casillas no llevan form-check-input (forms.py les quita la clase) y eran las nativas
+   del navegador: no dejan transicionar el fondo ni el borde y su tilde no se puede dibujar de a
+   poco. Se pintan con los colores del proyecto, como la casilla de confirmación de Bootstrap, y
+   el tilde lo traza el SVG .casilla-tilde. El foco por teclado lo da el :focus-visible global. */
 .maintenance-checkboxes input {
   width: 1.2rem;
   height: 1.2rem;
+  margin: 0;
   flex: 0 0 auto;
+  appearance: none;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.25em;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.maintenance-checkboxes input:checked {
+  background-color: var(--color-primary-fill);
+  border-color: var(--color-primary-fill);
+}
+
+/* Caja interior de la casilla (sin el borde de 1 px), viewBox 20, trazo 3 y blanco: el mismo
+   tilde que dibuja Bootstrap. Absoluto, así no entra en el flex ni agrega gap. La casilla está
+   centrada en el label (align-items: center), el SVG también. */
+.casilla-tilde {
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: calc(1.2rem - 2px);
+  height: calc(1.2rem - 2px);
+  margin-top: calc(-0.6rem + 1px);
+  fill: none;
+  pointer-events: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+/* El trazo se dibuja al marcar y se borra más rápido al desmarcar. El hueco largo del dasharray
+   y el offset 1.05 (no 1) evitan que el cap redondo dibuje un punto cuando está oculto. */
+.casilla-tilde path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+  transition: stroke-dashoffset var(--dur-exit) var(--ease-out);
+}
+
+.maintenance-checkboxes input:checked + .casilla-tilde path {
+  stroke-dashoffset: 0;
+  transition-duration: var(--dur-hover);
 }
 
 .moto-context-card {
@@ -828,6 +942,16 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
+  transform-origin: top;
+  transition: opacity var(--transition-fast), scale var(--transition-fast);
+}
+
+/* Anima al salir de [hidden], no al cambiar las opciones de una lista que ya está abierta. */
+@starting-style {
+  .moto-sugerencias {
+    opacity: 0;
+    scale: 0.98;
+  }
 }
 
 .moto-sugerencias-lista,
@@ -865,14 +989,24 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border-color);
   border-left: 3px solid transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.moto-opcion:hover,
+/* Sin transición: al recorrer con el teclado el resaltado tiene que seguir al dedo. */
+.moto-opcion:active,
 .moto-opcion:focus-visible,
 .moto-opcion[aria-selected="true"] {
   color: inherit;
   background: var(--color-primary-soft);
   border-left-color: var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .moto-opcion:hover {
+    color: inherit;
+    background: var(--color-primary-soft);
+    border-left-color: var(--color-primary);
+  }
 }
 
 .moto-opcion:focus-visible {
@@ -933,6 +1067,16 @@
   .moto-opcion:focus-visible {
     outline: 2px solid Highlight;
   }
+
+  /* El SVG no recibe los colores del sistema solo: sin esto el tilde blanco no se vería. */
+  .maintenance-checkboxes input:checked {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  .casilla-tilde {
+    stroke: HighlightText;
+  }
 }
 
 /* ---------- Nuevo servicio: próximos cambios ---------- */
@@ -967,10 +1111,21 @@
   list-style: none;
 }
 
+/* Mientras HTMX recalcula, el panel se desenfoca y baja de opacidad (único filter animado). */
+[data-proximos-cambios] {
+  transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+[data-proximos-cambios].htmx-request {
+  filter: blur(2px);
+  opacity: 0.6;
+}
+
 /* Hijos directos y sin envoltorio: cada uno se ubica por área. El estado neutro es el base;
    solo vencido y aviso cambian de color, y el texto de la etiqueta siempre nombra el estado. */
 .proximo-fila {
   --proximo-acento: var(--color-muted);
+  position: relative;
   display: grid;
   padding: 0.7rem 0.85rem;
   grid-template-areas:
@@ -983,6 +1138,30 @@
   background: var(--surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
+  isolation: isolate;
+}
+
+/* Destello al confirmar «Hacerlo hoy» (el JS agrega .confirmada). Va detrás del contenido y
+   solo anima opacidad; el radio es el interior del borde para no pisarlo. */
+.proximo-fila::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-primary-soft);
+  border-radius: calc(var(--radius-md) - 1px);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.proximo-fila.confirmada::after {
+  animation: fila-confirmada var(--dur-enter) var(--ease-out);
+}
+
+@keyframes fila-confirmada {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .proximo-fila[data-estado="vencido"] {
@@ -1287,7 +1466,9 @@
 
 .guide-search { max-width: 36rem; }
 .guide-topic { color: var(--color-ink); }
-.guide-topic:hover { color: var(--color-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .guide-topic:hover { color: var(--color-primary); }
+}
 .guide-article { max-width: 54rem; margin-inline: auto; }
 .guide-body { line-height: 1.7; }
 .guide-body p,
@@ -1315,6 +1496,10 @@
 .guide-screenshot figcaption { margin-top: 0.5rem; color: var(--color-muted); font-size: 0.86rem; }
 .guide-context-link { display: inline-flex; min-height: 44px; align-items: center; gap: 0.4rem; font-size: 0.92rem; }
 .guide-context-link .ui-icon { flex-shrink: 0; }
+/* La flecha gira en --dur-hover. La altura la anima Bootstrap (.collapsing): es la única
+   propiedad de layout que se anima y se acorta a 220 ms. */
+.accordion { --bs-accordion-btn-icon-transition: transform var(--dur-hover) var(--ease-out); }
+.accordion .collapsing { transition: height var(--transition-normal); }
 .guide-faq .accordion-button { color: var(--color-ink); font-weight: 600; line-height: 1.5; }
 .guide-faq .accordion-button:not(.collapsed) { color: var(--color-primary); background: var(--color-primary-soft); }
 .guide-faq .accordion-item { border-color: var(--border-color); }

@@ -21,11 +21,12 @@ const readTheme = () => {
   }
 };
 
-const applyTheme = (theme) => {
+const applyTheme = (theme, { alCargar = false } = {}) => {
   const root = document.documentElement;
   const dark = theme === "dark" || (theme === "auto" && Boolean(darkQuery?.matches));
-  // Sin transiciones durante el cambio: los colores no se animan.
-  root.classList.add("theme-switching");
+  // Sin transiciones durante el cambio: los colores no se animan. Al cargar no hace falta
+  // (tema-inicial.js ya fijó el tema) y cancelaría el llenado del medidor de la ficha.
+  if (!alCargar) root.classList.add("theme-switching");
   if (theme === "auto") root.removeAttribute("data-theme");
   else root.dataset.theme = theme;
   root.dataset.bsTheme = dark ? "dark" : "light";
@@ -48,7 +49,7 @@ const applyTheme = (theme) => {
 document.querySelectorAll("[data-theme-picker]").forEach((picker) => {
   picker.hidden = false;
 });
-applyTheme(readTheme());
+applyTheme(readTheme(), { alCargar: true });
 
 document.addEventListener("change", (event) => {
   const input = event.target;
@@ -401,6 +402,13 @@ const finishHtmxRequest = (event) => {
 document.body.addEventListener("htmx:afterRequest", finishHtmxRequest);
 document.body.addEventListener("htmx:responseError", finishHtmxRequest);
 
+// Después del primer cambio por HTMX (paginar, filtrar, acciones) las listas nuevas aparecen sin
+// escalonado: ya no es una pantalla que se abre. Una carga completa lo vuelve a habilitar.
+document.addEventListener("htmx:beforeSwap", () => document.documentElement.classList.add("sin-escalonado"));
+
+// Safari en iPhone no aplica :active al tocar si nada escucha el toque; la CSP prohíbe ontouchstart en línea.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 window.addEventListener("load", () => {
   document.querySelectorAll(".app-toast").forEach((toast) => {
     const tags = toast.dataset.messageTags || "";
@@ -413,16 +421,29 @@ window.addEventListener("load", () => {
   });
 });
 
-// Indicadores del inicio: los números cuentan desde cero al abrir la página, una sola
-// vez y en menos de un segundo. El valor real ya está en el HTML: sin JavaScript, o con
-// movimiento reducido, se ve directamente.
+// Indicadores del inicio: los números cuentan desde cero solo la primera vez de la sesión y en
+// menos de un segundo; después se ven fijos, porque repetir la cuenta en cada visita cansa. El valor
+// real ya está en el HTML: sin JavaScript, con movimiento reducido o si ya contaron, se ve directamente.
+// Si el navegador no deja usar sessionStorage (modo privado, almacenamiento deshabilitado), cuentan siempre.
+const CONTADOS_KEY = "motoservice:indicadores-contados";
+const indicadoresYaContados = () => {
+  try {
+    return sessionStorage.getItem(CONTADOS_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
 const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const counters = document.querySelectorAll("[data-contar]");
-if (counters.length && !reduceMotion && "requestAnimationFrame" in window) {
+if (counters.length && !reduceMotion && "requestAnimationFrame" in window && !indicadoresYaContados()) {
   const easeOut = (t) => 1 - Math.pow(1 - t, 4);
   counters.forEach((counter, index) => {
     const target = Number.parseInt(counter.dataset.contar, 10);
     if (!Number.isFinite(target) || target <= 0) return;
+    // Recién acá se sabe que se cuenta: un inicio con todo en cero no gasta la única vez.
+    try {
+      sessionStorage.setItem(CONTADOS_KEY, "1");
+    } catch {}
     const duration = Math.min(900, 420 + target * 18);
     const delay = index * 60;
     counter.textContent = "0";
@@ -480,7 +501,17 @@ document.querySelectorAll("[data-proximos-cambios]").forEach((panel) => {
   // click() y no .checked: así se dispara "change" y las tarjetas de la grilla se pintan solas.
   panel.addEventListener("click", (event) => {
     const boton = event.target.closest?.("[data-hacer-hoy]");
-    if (boton) casillaDe(boton.dataset.hacerHoy)?.click();
+    if (!boton) return;
+    const casilla = casillaDe(boton.dataset.hacerHoy);
+    casilla?.click();
+    // Destello de confirmación solo al marcar. Se reinicia a mano (reflujo) para que un segundo toque
+    // rápido vuelva a animar sin depender de animationend.
+    const fila = boton.closest(".proximo-fila");
+    fila?.classList.remove("confirmada");
+    if (casilla?.checked && fila) {
+      void fila.offsetWidth;
+      fila.classList.add("confirmada");
+    }
   });
   document.addEventListener("change", (event) => {
     if (event.target.matches?.('input[name="mantenimientos"]')) sincronizar();

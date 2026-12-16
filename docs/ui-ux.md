@@ -15,10 +15,11 @@ El CSS propio vive en `static/css/`, dividido por responsabilidad y cargado sin 
 
 No se usa `@import`, que encadenaría descargas. La alternativa de un único archivo sin `@import` sólo es posible concatenando, es decir, con un build step. Los seis `<link>` se piden en paralelo, WhiteNoise los sirve con hash y caché inmutable, y el service worker los precarga. La división se verificó con capturas píxel a píxel de 19 pantallas en escritorio y móvil, además de hover y offcanvas abiertos.
 
-Quedan siete `!important`, todos necesarios:
+Quedan doce `!important`, todos necesarios:
 
 - `.text-secondary` (`utilities.css`) reemplaza una utilidad de Bootstrap que ya usa `!important`.
-- Los cinco de `prefers-reduced-motion` (`responsive.css`) tienen que ganarle a cualquier transición o animación; uno anula las demoras escalonadas para que nada quede invisible esperando.
+- Los nueve de `prefers-reduced-motion` (`responsive.css`) tienen que ganarle a cualquier transición o animación: cinco en la regla universal (uno anula las demoras escalonadas para que nada quede invisible esperando), uno que deja quietos los bucles, uno que quita la transición de `.collapsing` y dos que devuelven los fundidos de Bootstrap.
+- `[hidden]` en el buscador de moto (`pages.css`): un `display` de autor anularía el atributo.
 - `.theme-switching` (`tokens.css`) anula las transiciones mientras cambia el tema.
 
 Se quitaron diez que no hacían falta:
@@ -132,14 +133,51 @@ Para esta entrega se ajustaron tres valores del tema claro por contraste:
 
 Un solo idioma, definido en `tokens.css` y `components.css`: curvas de salida fuertes (`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`), entradas desde un estado casi visible, salidas más rápidas que las entradas y nada de `ease-in`. Las acciones que se repiten decenas de veces por día casi no se animan; las raras pueden lucirse.
 
-- **Transiciones entre páginas** con `@view-transition { navigation: auto; }` (Chrome/Edge 126+, Safari 18.2+; en Firefox la navegación es la de siempre). El riel y la barra superior quedan quietos, el contenido entra subiendo con un desenfoque breve y **el indicador del menú se desliza** de la sección anterior a la nueva (`view-transition-name: indicador-riel` en la pastilla activa; `indicador-movil` en la barra inferior). La pastilla viaja en modo pantalla para no tapar el texto.
-- **Listas escalonadas** (`.stagger` con `--i` por fila): 40 ms entre filas, máximo diez. Se usan en Inicio, Alertas, clientes, motos, servicios y la ficha. La animación usa `fill-mode: backwards`, así nunca fija transformaciones (los offcanvas siguen deslizándose normal).
-- **Indicadores que cuentan** (`data-contar`, en `app.js`): los números de Inicio suben desde cero una vez al abrir la página. El valor real ya está en el HTML.
-- **Medidor** que se llena desde cero al aparecer (`@starting-style`).
-- **Feedback al presionar**: botones, filtros, paginación y navegación móvil bajan a `scale(0.97)`. Los hover sólo cambian color y están limitados a `(hover: hover) and (pointer: fine)`.
-- Menús desplegables que aparecen desde su botón, modal que sube apenas, offcanvas con curva de cajón, toasts que entran desde arriba.
+**Duraciones.** Cuatro tokens de `tokens.css` ordenan casi todo el movimiento:
 
-`prefers-reduced-motion: reduce` apaga las transiciones entre páginas, el conteo y todas las animaciones y demoras.
+| Token | Valor | Dónde se usa |
+| --- | --- | --- |
+| `--dur-press` | 140 ms | Apretar (`:active`): botones `.btn`, celdas de indicadores, tarjetas, tarjetas de casillas, filtros, paginación, topbar y navegación móvil. La escala va de .94 (navegación móvil) a .985 (tarjetas y casillas); .97 en botones y filtros, .98 en celdas. |
+| `--dur-hover` | 200 ms | Hover: elevación con `translate` (tarjetas, celdas, botón primario), avance de la patente y el estado en «Últimos servicios», menú «Contactar» (`menu-in`), giro de la flecha del acordeón y trazo del tilde de las casillas al marcar. |
+| `--dur-enter` | 240 ms | Entradas: modal (desde escala .96), toast, offcanvas, `.stagger` (`fila-entra`), indicador del riel y de la barra móvil, destello de «Hacerlo hoy». |
+| `--dur-exit` | 160 ms | Salidas: modal, toast y borrado del tilde de las casillas; también los fundidos de Bootstrap en movimiento reducido. |
+| `--transition-fast` | 150 ms | Se conserva: fondo, color y borde, flecha de «Volver», sugerencias del buscador de moto, barra de carga y Próximos cambios (desenfoque más opacidad mientras HTMX recalcula). |
+| `--transition-normal` | 220 ms | Se conserva: altura del acordeón, que anima Bootstrap con `.collapsing`. |
+
+Las curvas son `--ease-out` (casi todo), `--ease-drawer` (offcanvas) y `--ease-in-out` (solo el bucle de la barra de carga). Tres duraciones quedan fuera de la escala a propósito: el medidor de la ficha de la moto (450 ms, solo `.maintenance-state-meter`; en Inicio y Alertas aparece lleno), el tilde de «Todo al día» (300 ms, una sola vez, `trazo-tilde`) y la transición de página (salida del contenido 110 ms, `::view-transition-new(contenido)` 200 ms, riel y barra superior 180 ms).
+
+**Reglas.**
+
+1. Las interacciones (hover, `:active`, menús, toast, modal) usan las propiedades individuales `translate` y `scale`: siguen en el compositor, se combinan con el `transform` en línea de Popper y se apagan con una sola regla en movimiento reducido. `transform` queda para posiciones fijas, el offcanvas de Bootstrap, el enlace «saltar al contenido», el medidor y los `@keyframes` de entrada o de bucle (`fila-entra`, `vista-entra`, `placa-entra`, `loading-bar`).
+2. En el CSS propio, ninguna transición ni hover anima `box-shadow`: la sombra de elevación vive en un pseudo-elemento (`::after`; en `.btn-primary`, `::before`) y solo cambia su `opacity`. La única excepción es `punto-vivo`, el bucle del punto del estado vencido. (El CSS de Bootstrap conserva sus propias transiciones de foco.)
+3. Nunca `transition: all`: cada transición nombra sus propiedades. Un test lo exige.
+4. Todo `:hover` que cambia algo va dentro de `@media (hover: hover) and (pointer: fine)`; solo `.nav-pills .nav-link.active:hover`, `.filter-chip.active:hover` y `.pagination-link.active:hover` quedan afuera, y únicamente conservan el color del estado activo. En celular se usa `:active` con `-webkit-tap-highlight-color: transparent`, y `app.js` registra un `touchstart` vacío para que iOS aplique `:active`.
+5. La elevación no mueve a nadie: usa `translate` más `z-index`. Las tarjetas y las celdas llevan `isolation: isolate` para que el hover no cree un contexto de apilamiento, lo que dispararía un layout chico.
+6. Las casillas de mantenimientos y «Otro» se dibujan con CSS propio (`appearance: none`, relleno `--color-primary-fill`) y no usan `form-check-input` (lo quita `apps/servicios/forms.py`). El tilde es un SVG `.casilla-tilde` que se traza con `stroke-dashoffset` (`pathLength="1"`).
+7. La única propiedad de layout que se anima es la altura del acordeón, y la anima Bootstrap.
+
+**Páginas, listas, contadores y medidor.**
+
+- **Transiciones entre páginas** con `@view-transition { navigation: auto; }` (Chrome/Edge 126+, Safari 18.2+; en Firefox la navegación es la de siempre). El riel y la barra superior quedan quietos, el contenido entra subiendo con un desenfoque breve y **el indicador del menú se desliza** de la sección anterior a la nueva (`view-transition-name: indicador-riel` en la pastilla activa; `indicador-movil` en la barra inferior). La pastilla viaja en modo pantalla para no tapar el texto.
+- **Listas escalonadas** (`.stagger` con `--i` por fila): cada fila entra en 240 ms y 25 ms después de la anterior, hasta la sexta (las demás entran con ella). Se usan en Inicio, Alertas, clientes, motos, servicios y la ficha. La animación usa `fill-mode: backwards`, así nunca fija transformaciones (los offcanvas siguen deslizándose normal). Paginar, filtrar o actuar en una lista por HTMX no escalona: `app.js` pone la clase `sin-escalonado` en `<html>` desde `htmx:beforeSwap` y una carga completa la vuelve a habilitar.
+- **Indicadores que cuentan** (`data-contar`, en `app.js`): los números de Inicio suben desde cero solo la primera vez de cada sesión (`sessionStorage`, clave `motoservice:indicadores-contados`, dentro de `try/catch`: si el almacenamiento está bloqueado, cuentan siempre). El valor real ya está en el HTML.
+- **Medidor** que se llena desde cero al aparecer (`@starting-style`), solo en la ficha de la moto.
+
+**Excepciones a «nada pasa de 300 ms».**
+
+- Login: `placa-entra` (900 ms, con 120 ms de demora) y la entrada de `.login-shell` (520 ms).
+- El medidor de la ficha de la moto (450 ms).
+- Los contadores de Inicio (hasta 900 ms, una vez por sesión).
+- Los dos bucles de estado: la barra de carga (900 ms) y el punto vivo del estado vencido (2,2 s).
+
+**Movimiento reducido** (`@media (prefers-reduced-motion: reduce)` en `responsive.css`):
+
+- `translate` y `scale` quedan en `none` y se anulan las demoras de animación, así que no hay escalonado.
+- `transition-property` se limita a `opacity`, `color`, `background-color` y `border-color`: sin movimiento, sin desenfoque y sin trazo.
+- Los `@keyframes` de entrada se redefinen solo con opacidad (fundidos cortos) y los dos bucles quedan quietos. Un test (`MovimientoTests`) exige que cada `@keyframes` que mueva algo esté cubierto en ese bloque.
+- `.collapsing` queda sin transición: con la propiedad restringida a opacidad, el `transitionend` de la altura nunca llegaría y Bootstrap esperaría de más.
+- Los `.fade` de Bootstrap (modal, toast, fondo) se restituyen solo con opacidad: entran en `--dur-enter` y salen en `--dur-exit`.
+- No hay transición entre páginas (`@view-transition` solo se declara con `no-preference`), los contadores no cuentan y Próximos cambios se atenúa sin desenfocar.
 
 La interfaz conserva foco visible, labels asociados, enlace para saltar al contenido, regiones `aria-live`, textos accesibles para acciones de icono y destinos táctiles de al menos 44 px en las acciones principales. El contraste se apoya en texto oscuro y fondos suaves; el color no es la única identificación porque cada badge mantiene su etiqueta.
 

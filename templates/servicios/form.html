@@ -108,9 +108,9 @@
         <div class="maintenance-checkboxes">
           <div id="{{ form.mantenimientos.auto_id }}">
             {% for opcion in form.mantenimientos %}
-              <div><label for="{{ opcion.id_for_label }}">{{ opcion.tag }} {{ opcion.choice_label }}</label></div>
+              <div><label for="{{ opcion.id_for_label }}">{{ opcion.tag }}<svg class="casilla-tilde" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path pathLength="1" d="m6 10 3 3 6-6"/></svg> {{ opcion.choice_label }}</label></div>
             {% endfor %}
-            <div><label for="{{ form.otro_trabajo.id_for_label }}">{{ form.otro_trabajo }} {{ form.otro_trabajo.label }}</label></div>
+            <div><label for="{{ form.otro_trabajo.id_for_label }}">{{ form.otro_trabajo }}<svg class="casilla-tilde" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path pathLength="1" d="m6 10 3 3 6-6"/></svg> {{ form.otro_trabajo.label }}</label></div>
           </div>
         </div>
         {% if form.mantenimientos.help_text %}<div class="form-text mt-2">{{ form.mantenimientos.help_text }}</div>{% endif %}

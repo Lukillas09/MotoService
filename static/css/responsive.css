@@ -208,11 +208,12 @@
     font-size: 0.74rem;
     font-weight: 600;
     text-decoration: none;
-    transition: color var(--transition-fast), transform 140ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--transition-fast), scale var(--dur-press) var(--ease-out);
   }
 
   .mobile-nav-link:active {
-    transform: scale(0.94);
+    scale: 0.94;
   }
 
   .mobile-nav-link .ui-icon {
@@ -250,11 +251,12 @@
     border: 0.25rem solid var(--rail-bg);
     border-radius: var(--radius-lg);
     box-shadow: 0 10px 22px -8px rgba(7, 94, 229, 0.8);
-    transition: transform 140ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--dur-press) var(--ease-out);
   }
 
   .mobile-nav-action:active {
-    transform: scale(0.94);
+    scale: 0.94;
   }
 
   .mobile-nav-action .ui-icon {
@@ -347,6 +349,34 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  /* La franja ya no recorta con overflow: cada celda de esquina lleva su radio. Pisan a los de PC. */
+  .status-cell:nth-child(1) {
+    border-radius: calc(var(--radius-lg) - 1px) 0 0 0;
+  }
+
+  .status-cell:nth-child(2) {
+    border-radius: 0 calc(var(--radius-lg) - 1px) 0 0;
+  }
+
+  .status-cell:nth-child(3) {
+    border-radius: 0;
+  }
+
+  .status-cell:nth-child(4) {
+    border-radius: 0 0 0 calc(var(--radius-lg) - 1px);
+  }
+
+  .status-cell:nth-child(5) {
+    border-radius: 0 0 calc(var(--radius-lg) - 1px) 0;
+  }
+
+  /* En una ventana angosta con mouse, la celda elevada recupera sus cuatro esquinas redondas. */
+  @media (hover: hover) and (pointer: fine) {
+    .status-cell:nth-child(n):hover {
+      border-radius: var(--radius-lg);
+    }
   }
 
   .status-cell .metric-value {
@@ -626,16 +656,59 @@
   .account-summary > span:last-child { grid-column: 2; }
 }
 
-/* Movimiento reducido: sin desplazamientos ni escalas; los cambios de estado son
-   instantáneos y el contenido aparece en su lugar, sin esperas escalonadas. */
+/* Movimiento reducido: sin elevaciones, escalas, desplazamientos ni desenfoques. Quedan los
+   fundidos cortos de opacidad y de color, que avisan el cambio sin mover nada. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
+    translate: none !important;
+    scale: none !important;
     animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
+
+  [data-proximos-cambios].htmx-request {
+    filter: none;
+  }
+
+  /* Sin subida no hay hueco que tapar: el borde del fondo solo cubre el de la celda. */
+  .status-cell::after {
+    bottom: -1px;
+  }
+
+  /* Los dos bucles quedan quietos: el punto del estado vencido y la barra de carga
+     (visible y fija mientras carga). */
+  .status-danger::before,
+  .app-loading-bar span {
+    animation: none !important;
+  }
+
+  /* Las entradas pasan a fundidos de opacidad; ninguna mueve ni desenfoca. */
+  @keyframes fila-entra { from { opacity: 0; } }
+  @keyframes toast-in { from { opacity: 0; } }
+  @keyframes menu-in { from { opacity: 0; } }
+  @keyframes trazo-tilde { from { opacity: 0; } }
+  @keyframes vista-entra { from { opacity: 0; } }
+  @keyframes vista-sale { to { opacity: 0; } }
+  @keyframes placa-entra { from { opacity: 0; } }
+
+  /* Bootstrap espera el transitionend de la altura. Con la propiedad restringida a opacidad ese
+     evento no llega y la sección tardaría lo que dura la transición en abrirse: sin transición. */
+  .collapsing {
+    transition: none !important;
+  }
+
+  /* Bootstrap apaga sus fundidos en reducido: se devuelven, sólo de opacidad. Entran en
+     --dur-enter y salen en --dur-exit, como en el resto de la interfaz. */
+  .fade,
+  .modal.fade .modal-dialog {
+    transition: opacity var(--dur-exit) var(--ease-out) !important;
+  }
+
+  .fade.show,
+  .modal.show .modal-dialog {
+    transition-duration: var(--dur-enter) !important;
   }
 }
