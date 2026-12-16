@@ -372,13 +372,6 @@
     border-radius: 0 0 calc(var(--radius-lg) - 1px) 0;
   }
 
-  /* En una ventana angosta con mouse, la celda elevada recupera sus cuatro esquinas redondas. */
-  @media (hover: hover) and (pointer: fine) {
-    .status-cell:nth-child(n):hover {
-      border-radius: var(--radius-lg);
-    }
-  }
-
   .status-cell .metric-value {
     font-size: 2rem;
   }

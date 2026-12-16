@@ -58,14 +58,16 @@
 
 /* Fondo, borde y sombra del hover en un pseudo-elemento que solo anima su opacidad.
    Cubre su propio borde y baja 4 px: 3 tapan el hueco que deja la celda al subir y 1 se
-   apoya sobre la línea de abajo, para que no quede una línea doble. */
+   apoya sobre la línea de abajo, para que no quede una línea doble. Hereda el radio de su
+   celda: la celda elevada conserva la forma que tiene en reposo (recta en las del medio,
+   con la esquina externa redonda en las de los bordes) y no cambia de forma al pasar el mouse. */
 .status-cell::after {
   position: absolute;
   z-index: -1;
   inset: -1px -1px -4px;
   background: var(--surface-secondary);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: inherit;
   box-shadow: var(--shadow-md);
   content: "";
   opacity: 0;
@@ -77,7 +79,6 @@
   .status-cell:hover {
     z-index: 1;
     color: var(--color-ink);
-    border-radius: var(--radius-lg);
     translate: 0 -3px;
   }
 
