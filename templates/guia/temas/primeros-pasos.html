@@ -9,7 +9,7 @@
 </ol>
 
 <h2 id="inicio">Qué revisar al entrar</h2>
-<p>La pantalla de inicio se llama <strong>Hoy en el taller</strong>. Arriba te saluda con <strong>¡Buenas, …!</strong>, tu nombre y la fecha.</p>
+<p>La pantalla de inicio se llama <strong>Hoy en el taller</strong>. Arriba te saluda con <strong>¡Buenas, …!</strong>, tu nombre y la fecha. En el celular queda solo la fecha.</p>
 <ol class="guide-steps">
   {% include "guia/_step.html" with numero=1 titulo="Mirá los indicadores" texto="Tocá cualquiera para abrir su listado." %}
   {% include "guia/_step.html" with numero=2 titulo="Revisá Requieren atención" texto="Arriba está lo más urgente." %}
@@ -23,12 +23,12 @@
   <dt>Mantenimientos vencidos</dt><dd>Trabajos que ya alcanzaron su límite de fecha o kilometraje.</dd>
   <dt>Próximos mantenimientos</dt><dd>Trabajos que entraron en el aviso anticipado del taller.</dd>
   <dt>En el taller</dt><dd>Servicios en estado <strong>Abierto</strong>. Abre la lista de servicios abiertos.</dd>
-  <dt>Clientes</dt><dd>Clientes activos.</dd>
-  <dt>Motos</dt><dd>Motos activas.</dd>
 </dl>
+<p>En el celular los nombres se acortan a <strong>Vencidos</strong>, <strong>Próximos</strong> y <strong>En el taller</strong>, y los tres quedan en una sola fila. Clientes y Motos tienen su lugar en el menú.</p>
 
 <h3 class="h5">Requieren atención</h3>
-<p><strong>Vencidos o próximos con un contacto pendiente, lo más urgente primero.</strong> Muestra hasta 5. El cartel <strong>N ahora</strong> cuenta todos los pendientes y <strong>Ver todas las alertas</strong> abre la lista completa.</p>
+<p><strong>Lo que hay que resolver, lo más urgente primero.</strong> Muestra hasta 5. El cartel <strong>N por resolver</strong> cuenta todos los pendientes y <strong>Ver todas las alertas</strong> abre la lista completa.</p>
+<p>Si hay alertas pospuestas, con turno o de clientes no interesados, debajo del subtítulo aparece la línea <strong>M en espera (pospuestos, con turno o no interesados)</strong>, con un enlace a <strong>Alertas</strong> con todas. Esas alertas no hay que contactarlas por ahora, así que no cuentan como por resolver. <strong>Por resolver</strong> más <strong>en espera</strong> da lo mismo que <strong>Mantenimientos vencidos</strong> más <strong>Próximos mantenimientos</strong>.</p>
 <p>Cada fila trae la patente (o <strong>Sin patente</strong>), marca y modelo, cliente, mantenimiento, estados y <a href="#medidor">medidor</a>. Tiene dos botones:</p>
 <ul>
   <li><strong>WhatsApp</strong>: abre el chat con un mensaje ya escrito. Vos decidís si lo mandás. Si el teléfono no sirve, ves <strong>Sin teléfono</strong>, apagado.</li>
@@ -78,11 +78,11 @@
 {% else %}
   <p><strong>Exportaciones</strong>, <strong>Usuarios</strong> y <strong>Configurar reglas</strong> son del Propietario. Si necesitás una descarga, un acceso o cambiar un intervalo, pedíselo.</p>
 {% endif %}
-<p>Para buscar, usá la barra de arriba. En el celular, tocá la lupa. Más en <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#busqueda">cómo buscar</a>.</p>
+<p>Para buscar, usá la barra de arriba. En el celular, tocá la lupa; en Inicio no está, porque ya tenés el buscador en la pantalla. Más en <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#busqueda">cómo buscar</a>.</p>
 
 <h2>Si algo no sale</h2>
 <dl>
-  <dt>El indicador marca más vencidos o próximos que la lista</dt><dd>Los indicadores cuentan cada mantenimiento, también los pospuestos, con turno o no interesados. Además, la lista muestra hasta 5.</dd>
+  <dt>El indicador marca más vencidos o próximos que la lista</dt><dd>Los indicadores cuentan cada mantenimiento vencido o próximo. En <strong>Requieren atención</strong> la diferencia está en la línea <strong>en espera</strong>: son los pospuestos, con turno o no interesados, que no hay que contactar todavía. Además, la lista muestra hasta 5; <strong>N por resolver</strong> cuenta todos los pendientes.</dd>
   <dt>No aparece ninguna alerta</dt><dd>Revisá que haya <a href="{% url 'core:guia_tema' 'mantenimientos' %}#reglas">reglas activas</a> y que el servicio anterior esté <strong>Finalizado</strong>.</dd>
   <dt>La pantalla no carga</dt><dd>MotoService necesita internet. Mirá <a href="{% url 'core:guia_tema' 'instalar' %}#sin-conexion">qué hacer sin conexión</a>.</dd>
 </dl>

@@ -86,6 +86,7 @@ def dashboard(request):
     cards = [
         {
             "label": "Mantenimientos vencidos",
+            "short_label": "Vencidos",
             "value": len(resumen_alertas.vencidos),
             "tone": "danger",
             "icon": "alert",
@@ -93,29 +94,17 @@ def dashboard(request):
         },
         {
             "label": "Próximos mantenimientos",
+            "short_label": "Próximos",
             "value": len(resumen_alertas.proximos),
             "tone": "warning",
             "icon": "calendar",
             "url": f'{reverse("notificaciones:alertas")}?estado=PROXIMO&seguimiento=todos',
         },
-        {
-            "label": "Clientes",
-            "value": Cliente.objects.filter(activo=True).count(),
-            "tone": "primary",
-            "icon": "users",
-            "url": reverse("clientes:list"),
-        },
-        {
-            "label": "Motos",
-            "value": Moto.objects.filter(activo=True).count(),
-            "tone": "purple",
-            "icon": "moto-solid",
-            "url": reverse("motos:list"),
-        },
     ]
     ultimos_servicios = Servicio.objects.con_detalle()[:5]
     en_taller = {
         "label": "En el taller",
+        "short_label": "En el taller",
         "value": Servicio.objects.filter(estado=Servicio.Estado.ABIERTO).count(),
         "tone": "info",
         "icon": "moto-solid",

@@ -131,8 +131,9 @@ CAPTURAS = {
     "dashboard": (
         "01-dashboard.webp",
         (
-            "Inicio «Hoy en el taller» con indicadores y la cola Requieren atención "
-            "con patente y medidor de próximo service."
+            "Inicio «Hoy en el taller» con los indicadores de mantenimientos vencidos, "
+            "próximos y en el taller, y la cola Requieren atención con el cartel por "
+            "resolver, la línea en espera, patente y medidor de próximo service."
         ),
     ),
     "clientes": (

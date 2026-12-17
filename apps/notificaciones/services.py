@@ -102,6 +102,11 @@ class ResumenSeguimientos:
     def hay_reglas(self):
         return self.resumen_tecnico.hay_reglas
 
+    @property
+    def en_espera(self):
+        """Alertas que no hay que contactar ahora: pospuestas, con turno o no interesadas."""
+        return len(self.alertas) - len(self.accionables)
+
 
 @dataclass(frozen=True, slots=True)
 class EstadoMotoConSeguimiento:

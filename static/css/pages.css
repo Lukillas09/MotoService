@@ -18,12 +18,12 @@
   text-transform: uppercase;
 }
 
-/* Tira de indicadores: un solo bloque dividido, no cinco tarjetas iguales.
-   Vencidos y próximos llevan su color; el resto es contexto. */
+/* Tira de indicadores: un solo bloque dividido en tres, no tarjetas iguales sueltas.
+   Vencidos y próximos llevan su color; «En el taller» es contexto. */
 .status-strip {
   display: grid;
   margin-bottom: 1.25rem;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   background: var(--surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -118,9 +118,15 @@
 }
 
 .status-cell-label .ui-icon {
+  flex: none;
   width: 1.1rem;
   height: 1.1rem;
   color: var(--color-text-soft);
+}
+
+/* Etiqueta corta: solo reemplaza a la larga en móvil (ver responsive.css). */
+.status-cell-text-short {
+  display: none;
 }
 
 .status-cell .metric-value {
@@ -167,6 +173,20 @@
 .attention-section,
 .services-section {
   padding: 1.25rem;
+}
+
+/* Línea chica bajo el subtítulo. El enlace crece con padding y lo devuelve con margen
+   negativo: el área táctil llega a ~44 px sin agrandar la línea. */
+.section-heading .attention-waiting {
+  margin-top: var(--space-1);
+  font-size: 0.86rem;
+}
+
+.attention-waiting a {
+  display: inline-block;
+  margin-block: calc(var(--space-3) * -1);
+  padding-block: var(--space-3);
+  text-underline-offset: 0.15em;
 }
 
 .attention-list {
@@ -305,7 +325,7 @@
     background: var(--surface-secondary);
   }
 
-  /* No hay flecha: avanza el bloque patente + estado para indicar que la fila es un enlace. */
+  /* No hay flecha: avanza el estado para indicar que la fila es un enlace. */
   .recent-service:hover .recent-service-side {
     translate: 3px 0;
   }
@@ -345,14 +365,28 @@
 .recent-service-main {
   display: grid;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.recent-service-main strong {
+/* Marca y modelo con su patente al lado: el nombre se recorta, la patente no. */
+.recent-service-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.recent-service-title strong {
+  min-width: 0;
   overflow: hidden;
   color: var(--color-ink);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.recent-service-title .plate-chip {
+  flex: none;
 }
 
 .recent-service-main small {

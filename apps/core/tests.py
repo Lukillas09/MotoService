@@ -73,7 +73,7 @@ KEYFRAMES_DE_BUCLE = {"loading-bar", "punto-vivo"}
 
 class VersionConfigurationTests(SimpleTestCase):
     def test_app_version_oficial(self):
-        self.assertEqual(APP_VERSION, "1.3.3")
+        self.assertEqual(APP_VERSION, "1.3.4")
 
     def test_context_processor_expone_version(self):
         request = RequestFactory().get("/")
@@ -95,18 +95,18 @@ class VersionRenderingTests(TestCase):
         response = self.client.get(reverse("core:dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.3", count=1)
+        self.assertContains(response, "MotoService · v1.3.4", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(
             response,
-            'aria-label="Versión de MotoService 1.3.3"',
+            'aria-label="Versión de MotoService 1.3.4"',
         )
 
     def test_login_publico_muestra_version(self):
         response = self.client.get(reverse("login"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.3", count=1)
+        self.assertContains(response, "MotoService · v1.3.4", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(response, 'class="app-public')
         self.assertNotContains(response, 'class="mobile-bottom-nav"')
@@ -178,24 +178,32 @@ class DashboardTests(TestCase):
             f"{reverse('login')}?next={reverse('core:dashboard')}",
         )
 
-    def test_dashboard_muestra_conteos_activos(self):
+    def test_dashboard_no_muestra_conteos_de_clientes_ni_motos(self):
         activo = Cliente.objects.create(nombre="Carlos")
-        Cliente.objects.create(nombre="Archivado", activo=False)
         Moto.objects.create(cliente=activo, marca="Honda", modelo="Wave")
-        Moto.objects.create(
-            cliente=activo, marca="Yamaha", modelo="FZ", activo=False
-        )
         self.client.force_login(self.usuario)
 
         response = self.client.get(reverse("core:dashboard"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "MotoService")
-        self.assertContains(response, "Clientes")
-        self.assertContains(response, "Motos")
-        self.assertEqual(response.context["cards"][2]["value"], 1)
-        self.assertEqual(response.context["cards"][3]["value"], 1)
+        self.assertEqual(len(response.context["cards"]), 2)
+        self.assertEqual(
+            [card["label"] for card in response.context["cards"]],
+            ["Mantenimientos vencidos", "Próximos mantenimientos"],
+        )
+        self.assertNotContains(response, 'aria-label="Clientes:')
+        self.assertNotContains(response, 'aria-label="Motos:')
         self.assertTemplateUsed(response, "core/dashboard.html")
+
+    def test_dashboard_no_repite_la_lupa_movil(self):
+        self.client.force_login(self.usuario)
+
+        inicio = self.client.get(reverse("core:dashboard"))
+        clientes = self.client.get(reverse("clientes:list"))
+
+        self.assertNotContains(inicio, "mobile-search-link")
+        self.assertContains(clientes, "mobile-search-link")
 
     def test_dashboard_incluye_navegacion_responsive_y_busqueda_global(self):
         self.client.force_login(self.usuario)
@@ -206,7 +214,8 @@ class DashboardTests(TestCase):
         self.assertContains(response, 'class="desktop-sidebar"')
         self.assertContains(response, 'class="mobile-bottom-nav"')
         self.assertContains(response, 'class="topbar-search"')
-        self.assertGreaterEqual(contenido.count("icons/ui.svg#moto-solid"), 4)
+        # Barra lateral, navegación móvil y la celda «En el taller».
+        self.assertEqual(contenido.count("icons/ui.svg#moto-solid"), 3)
         self.assertGreaterEqual(contenido.count("icons/ui.svg#service-gear"), 3)
         self.assertNotIn("icons/ui.svg#motorcycle", contenido)
         self.assertNotIn("icons/ui.svg#tools", contenido)
@@ -241,6 +250,17 @@ class DashboardTests(TestCase):
         destino = urlparse(response.url)
         self.assertEqual(destino.path, reverse("login"))
         self.assertEqual(parse_qs(destino.query)["next"], ["/buscar/?q=Honda"])
+
+    def test_dashboard_antepone_el_estado_de_servicios_no_finalizados(self):
+        cliente = Cliente.objects.create(nombre="Carlos")
+        moto = Moto.objects.create(cliente=cliente, marca="Honda", modelo="Wave")
+        Servicio.objects.create(moto=moto, estado=Servicio.Estado.ABIERTO)
+        self.client.force_login(self.usuario)
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        # Va antes del nombre: la línea se recorta con elipsis por el final.
+        self.assertContains(response, '<span class="d-sm-none">Abierto · </span>Carlos')
 
     def test_dashboard_muestra_solo_los_ultimos_cinco_servicios(self):
         cliente = Cliente.objects.create(nombre="Carlos")

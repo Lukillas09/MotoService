@@ -321,64 +321,36 @@
     margin: 0.1rem 0 0;
   }
 
+  /* Tira compacta: las mismas tres celdas en una fila, con la etiqueta corta en una línea. */
   .status-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-4);
   }
 
   .status-cell {
-    padding: 0.85rem 0.9rem 0.9rem;
-  }
-
-  .status-cell:nth-child(n) {
-    border-top: 1px solid var(--border-color);
-    border-left: 0;
-  }
-
-  .status-cell:nth-child(-n + 2) {
-    border-top: 0;
-  }
-
-  .status-cell:nth-child(2),
-  .status-cell:nth-child(5) {
-    border-left: 1px solid var(--border-color);
-  }
-
-  /* Los dos indicadores de acción ocupan la primera fila; «En el taller», la segunda completa. */
-  .status-cell:nth-child(3) {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  /* La franja ya no recorta con overflow: cada celda de esquina lleva su radio. Pisan a los de PC. */
-  .status-cell:nth-child(1) {
-    border-radius: calc(var(--radius-lg) - 1px) 0 0 0;
-  }
-
-  .status-cell:nth-child(2) {
-    border-radius: 0 calc(var(--radius-lg) - 1px) 0 0;
-  }
-
-  .status-cell:nth-child(3) {
-    border-radius: 0;
-  }
-
-  .status-cell:nth-child(4) {
-    border-radius: 0 0 0 calc(var(--radius-lg) - 1px);
-  }
-
-  .status-cell:nth-child(5) {
-    border-radius: 0 0 calc(var(--radius-lg) - 1px) 0;
+    padding: 0.6rem 0.75rem 0.65rem;
+    gap: 0.15rem;
   }
 
   .status-cell .metric-value {
-    font-size: 2rem;
+    font-size: 1.6rem;
   }
 
   .status-cell-label {
-    font-size: 0.86rem;
-    white-space: normal;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+  }
+
+  .status-cell-label .ui-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .status-cell-text {
+    display: none;
+  }
+
+  .status-cell-text-short {
+    display: inline;
   }
 
   .attention-section,
@@ -403,6 +375,11 @@
 
   .recent-service {
     padding: 0.8rem 1rem;
+  }
+
+  /* El estado queda arriba, a la altura del nombre y la patente. */
+  .recent-service-side {
+    align-self: start;
   }
 
   .moto-profile-content {
@@ -582,6 +559,11 @@
     font-size: 1.9rem;
   }
 
+  /* La fecha queda sola bajo el título. */
+  .dashboard-greeting {
+    display: none;
+  }
+
   .btn-lg,
   .form-control-lg,
   .input-group-lg > .form-control,
@@ -595,16 +577,14 @@
     min-height: 2.75rem;
   }
 
+  /* A 360 px el estado le quita lugar al nombre y la patente. Los no finalizados lo dicen
+     en la línea del cliente (dashboard.html). */
   .recent-service {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
   .recent-service-side {
-    grid-column: 2;
-    display: flex;
-    justify-items: start;
-    flex-wrap: wrap;
-    align-items: center;
+    display: none;
   }
 
   .maintenance-checkboxes > div {

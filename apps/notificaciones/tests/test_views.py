@@ -276,8 +276,24 @@ class SeguimientoViewTests(TestCase):
         cards = {card["label"]: card["value"] for card in response.context["cards"]}
         self.assertEqual(cards["Mantenimientos vencidos"], 1)
         self.assertEqual(response.context["alertas_prioritarias"], ())
-        self.assertContains(response, "0 ahora")
+        self.assertContains(response, "0 por resolver")
         self.assertContains(response, "No hay clientes que requieran seguimiento ahora")
+
+    def test_dashboard_muestra_cuantas_alertas_estan_en_espera(self):
+        self.client.post(self.url("posponer"), self.datos(plazo="7"))
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        self.assertEqual(response.context["resumen_seguimientos"].en_espera, 1)
+        self.assertContains(
+            response,
+            f'<a href="{reverse("notificaciones:alertas")}?seguimiento=todos">1 en espera</a>',
+        )
+
+    def test_dashboard_no_muestra_en_espera_sin_alertas_pospuestas(self):
+        response = self.client.get(reverse("core:dashboard"))
+
+        self.assertNotContains(response, 'class="attention-waiting"')
 
     def test_moto_muestra_seguimiento_solo_en_estado_operativo(self):
         response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
