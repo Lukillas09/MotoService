@@ -295,6 +295,20 @@ class SeguimientoViewTests(TestCase):
 
         self.assertNotContains(response, 'class="attention-waiting"')
 
+    def test_dashboard_enlaza_toda_la_fila_de_la_moto_a_su_ficha(self):
+        response = self.client.get(reverse("core:dashboard"))
+
+        contenido = response.content.decode("utf-8")
+        url_moto = reverse("motos:detail", args=(self.moto.pk,))
+        apertura = f'<a class="attention-row-moto" href="{url_moto}">'
+        self.assertIn(apertura, contenido)
+        inicio = contenido.index(apertura)
+        # La patente también está en la URL de «Seguimiento»: se busca solo dentro del enlace.
+        enlace = contenido[inicio : contenido.index("</a>", inicio)]
+        self.assertIn(self.moto.patente, enlace)
+        self.assertIn("Honda Tornado", enlace)
+        self.assertNotContains(response, 'class="attention-row-title" href')
+
     def test_moto_muestra_seguimiento_solo_en_estado_operativo(self):
         response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
         self.assertContains(response, "Pendiente")

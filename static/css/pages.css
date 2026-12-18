@@ -175,6 +175,20 @@
   padding: 1.25rem;
 }
 
+/* El cartel «N por resolver» acompaña al título: si no entra al lado, baja entero. A 360 px
+   entra con un dígito y 8 px de hueco (con 12 px le faltaban 0.2 px); con dos dígitos baja
+   y responsive.css compensa la altura. */
+.attention-heading-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.attention-heading-title .status-badge {
+  flex: none;
+}
+
 /* Línea chica bajo el subtítulo. El enlace crece con padding y lo devuelve con margen
    negativo: el área táctil llega a ~44 px sin agrandar la línea. */
 .section-heading .attention-waiting {
@@ -219,16 +233,26 @@
   }
 }
 
-/* Tocar WhatsApp o Seguimiento no oscurece la fila entera. */
-.attention-row:active:not(:has(a:active, .btn:active)) {
-  background: var(--surface-tertiary);
-}
-
+/* Solo el enlace a la moto reacciona al toque: WhatsApp y Seguimiento no oscurecen la fila.
+   El padding y el margen negativo se compensan: el fondo no queda pegado al texto y el
+   diseño no se mueve. */
 .attention-row-moto {
   display: flex;
   min-width: 0;
+  min-height: 2.75rem;
+  margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-2);
   align-items: center;
   gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+
+.attention-row-moto:active {
+  background: var(--surface-tertiary);
 }
 
 .attention-row-title {
@@ -238,13 +262,12 @@
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 700;
-  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .attention-row-title:hover {
+  .attention-row-moto:hover .attention-row-title {
     color: var(--color-primary);
   }
 }
@@ -278,6 +301,13 @@
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
+}
+
+/* Los dos estados van juntos: si no caben al lado del título, bajan los dos. */
+.attention-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
 .attention-row-actions {
