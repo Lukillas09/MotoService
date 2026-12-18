@@ -16,10 +16,10 @@
 <h2 id="ficha">Qué muestra la ficha</h2>
 <p>De arriba hacia abajo:</p>
 <dl>
-  <dt>Cabecera</dt><dd>Patente, año, kilometraje y <strong>Propietario actual</strong>. Tiene los botones <strong>Registrar servicio</strong>, <strong>WhatsApp</strong>, <strong>Editar moto</strong> y <strong>Archivar</strong>.</dd>
-  <dt>Información de la moto</dt><dd>Cilindrada, color, chasis, motor y observaciones.</dd>
+  <dt>Cabecera</dt><dd>La patente, la marca y el modelo, y debajo el <strong>Año</strong> y el <strong>Kilometraje</strong> (dicen <strong>Sin registrar</strong> si falta alguno). Sigue el <strong>Propietario actual</strong>. Tiene los botones <strong>Registrar servicio</strong>, <strong>WhatsApp</strong> y <strong>Editar moto</strong>, y el texto rojo <strong>Archivar</strong>.</dd>
+  <dt>Información de la moto</dt><dd>Muestra solo lo que cargaste: cilindrada, color, chasis, motor y observaciones. Si falta algo, tocá <strong>Completar datos</strong>.</dd>
   <dt>Estado de mantenimientos</dt><dd>Por cada trabajo: cada cuánto se hace, el estado, el <strong>Próximo límite</strong> y el <a href="{% url 'core:guia_tema' 'primeros-pasos' %}#medidor">medidor</a>. Si está próximo o vencido, suma el seguimiento y <strong>Ver seguimiento</strong>.</dd>
-  <dt>Historial de servicios</dt><dd>Fecha, estado, trabajos, kilometraje, precio y <strong>Ver detalle</strong>. Si la moto cambió de dueño, dice <strong>Cliente al registrar: …</strong></dd>
+  <dt>Historial de servicios</dt><dd>Fecha, trabajos, kilometraje, precio y <strong>Ver detalle</strong>. El estado se ve solo si el servicio está <strong>Abierto</strong> o <strong>Cancelado</strong>. Si la moto cambió de dueño, dice <strong>Cliente al registrar: …</strong> Para cargar otro servicio, tocá <strong>Nuevo servicio</strong> (en el celular, <strong>+ Servicio</strong>).</dd>
 </dl>
 {% if es_propietario_actual %}
   <p>Si dice <strong>No hay reglas de mantenimiento activas.</strong>, tocá <a href="{% url 'mantenimientos:configuracion' %}">Configurar mantenimientos</a>.</p>
@@ -39,7 +39,7 @@
 
 <h2 id="archivar">Archivar y restaurar</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Tocá Archivar en la ficha" texto="Aparece <strong>¿Archivar esta moto?</strong>" %}
+  {% include "guia/_step.html" with numero=1 titulo="Tocá Archivar en la ficha" texto="Es el texto rojo, aparte de los otros botones. Aparece <strong>¿Archivar esta moto?</strong>" %}
   {% include "guia/_step.html" with numero=2 titulo="Tocá Archivar moto" texto="Vas a ver <strong>Moto archivada.</strong> Sale de los listados, de la búsqueda y de las alertas. El historial se conserva." %}
   {% include "guia/_step.html" with numero=3 titulo="Para recuperarla, entrá en Archivadas" texto="En el listado tocá <strong>Restaurar</strong>. En su ficha, <strong>Restaurar moto</strong>." %}
 </ol>

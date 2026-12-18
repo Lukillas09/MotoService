@@ -1,6 +1,8 @@
+import re
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import Client as TestClient
 from django.test import TestCase
 from django.urls import reverse
@@ -14,6 +16,7 @@ from apps.notificaciones.models import (
     SeguimientoMantenimiento,
 )
 from apps.servicios.models import Servicio
+from apps.usuarios.roles import GRUPO_PROPIETARIO
 
 
 class SeguimientoViewTests(TestCase):
@@ -308,6 +311,90 @@ class SeguimientoViewTests(TestCase):
         self.assertIn(self.moto.patente, enlace)
         self.assertIn("Honda Tornado", enlace)
         self.assertNotContains(response, 'class="attention-row-title" href')
+
+    def pagina_alertas(self, **parametros):
+        response = self.client.get(reverse("notificaciones:alertas"), parametros)
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def formulario_de_alertas(self, html):
+        return re.search(r'<form[^>]*hx-target="#lista-alertas".*?</form>', html, re.S).group(0)
+
+    def test_formulario_conserva_estado_y_seguimiento_en_campos_ocultos(self):
+        html = self.pagina_alertas(estado="VENCIDO", seguimiento="todos")
+
+        formulario = self.formulario_de_alertas(html)
+        self.assertIn('<input type="hidden" name="estado" value="VENCIDO"', formulario)
+        self.assertIn('<input type="hidden" name="seguimiento" value="todos"', formulario)
+        self.assertNotRegex(formulario, r'<select[^>]*name="(estado|seguimiento)"')
+        # Solo quedan a la vista Buscar y Mantenimiento; las píldoras eligen lo demás.
+        self.assertIn('name="q"', formulario)
+        self.assertRegex(formulario, r'<select[^>]*name="tipo"')
+
+    def test_formulario_sin_filtros_arranca_en_requieren_atencion_y_todos_los_estados(self):
+        formulario = self.formulario_de_alertas(self.pagina_alertas())
+
+        self.assertIn('<input type="hidden" name="seguimiento" value="accionables"', formulario)
+        self.assertRegex(formulario, r'<input type="hidden" name="estado"(?! value)')
+
+    def test_buscar_conserva_la_pildora_elegida_en_la_misma_consulta(self):
+        parametros = {"q": "af-123-xy", "estado": "VENCIDO", "seguimiento": "todos"}
+
+        response = self.client.get(
+            reverse("notificaciones:alertas"), parametros, HTTP_HX_REQUEST="true"
+        )
+
+        self.assertContains(response, "AF123XY")
+        self.assertEqual(len(response.context["alertas"]), 1)
+        sin_resultados = self.client.get(
+            reverse("notificaciones:alertas"),
+            {**parametros, "estado": "PROXIMO"},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertEqual(len(sin_resultados.context["alertas"]), 0)
+
+    def test_tarjeta_enlaza_la_identidad_de_la_moto_a_su_ficha(self):
+        html = self.pagina_alertas()
+
+        apertura = f'<a class="alert-moto-link" href="{reverse("motos:detail", args=(self.moto.pk,))}">'
+        self.assertIn(apertura, html)
+        inicio = html.index(apertura)
+        enlace = html[inicio : html.index("</a>", inicio)]
+        for texto in ("Vencido", "Cambio de aceite", "Honda Tornado", "AF123XY"):
+            with self.subTest(texto=texto):
+                self.assertIn(texto, enlace)
+        self.assertNotIn("alert-view-action", html)
+        self.assertNotIn("alert-view-label", html)
+        self.assertNotIn("Ver moto", html)
+
+    def test_acciones_de_la_tarjeta_son_whatsapp_y_gestionar_fuera_de_la_grilla_de_datos(self):
+        html = self.pagina_alertas()
+
+        acciones = re.search(r'<div class="alert-actions">.*?</div>', html, re.S).group(0)
+        self.assertIn("https://wa.me/", acciones)
+        self.assertIn("Gestionar", acciones)
+        self.assertIn(
+            f'data-bs-target="#followUp-{self.moto.pk}-{self.tipo.pk}"', acciones
+        )
+        self.assertIn(f'id="followUp-{self.moto.pk}-{self.tipo.pk}"', html)
+        # La grilla de datos cierra antes de las acciones: no son una celda más.
+        tras_seguimiento = html[html.index("alert-follow-cell") : html.index('class="alert-actions"')]
+        self.assertEqual(tras_seguimiento.count("</div>"), tras_seguimiento.count("<div") + 1)
+
+    def test_encabezado_de_alertas_no_repite_configurar_reglas_al_propietario(self):
+        propietario = get_user_model().objects.create_user(username="duenio", password="x")
+        propietario.groups.add(Group.objects.get_or_create(name=GRUPO_PROPIETARIO)[0])
+        self.client.force_login(propietario)
+
+        html = self.pagina_alertas()
+
+        acciones = re.search(r'<div class="page-actions">.*?</div>', html, re.S).group(0)
+        self.assertNotIn("Configurar reglas", acciones)
+        self.assertIn("Registrar servicio", acciones)
+        # La pestaña «Configuración» ya lleva a las reglas.
+        self.assertIn(
+            f'href="{reverse("mantenimientos:configuracion")}">Configuración</a>', html
+        )
 
     def test_moto_muestra_seguimiento_solo_en_estado_operativo(self):
         response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))

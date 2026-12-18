@@ -118,3 +118,19 @@ class FiltroSeguimientoTests(TestCase):
         )
         self.assertEqual(self.nombres(seguimiento="todos", q="Control turno"), {"turno"})
         self.assertEqual(self.nombres(seguimiento="pospuestos", q="Control turno"), set())
+
+    def test_buscar_con_estado_y_seguimiento_juntos_filtra_igual_que_antes(self):
+        # El formulario manda q, tipo, estado y seguimiento en la misma consulta: la píldora
+        # elegida arriba (campos ocultos) se conserva al buscar.
+        self.assertEqual(
+            self.nombres(estado="VENCIDO", seguimiento="todos", q="Control turno", tipo=""),
+            {"turno"},
+        )
+        self.assertEqual(
+            self.nombres(estado="PROXIMO", seguimiento="todos", q="Control turno", tipo=""),
+            set(),
+        )
+        self.assertEqual(
+            self.nombres(estado="", seguimiento="pospuestos", q="Control", tipo=""),
+            {"pospuesto"},
+        )

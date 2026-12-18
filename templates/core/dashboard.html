@@ -131,9 +131,11 @@
                   </small>
                   <small>{% if servicio.estado != 'FINALIZADO' %}<span class="d-sm-none">{{ servicio.get_estado_display }} · </span>{% endif %}{{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} (cliente histórico){% endif %}</small>
                 </span>
-                <span class="recent-service-side">
-                  <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
-                </span>
+                {% if servicio.estado != 'FINALIZADO' %}
+                  <span class="recent-service-side">
+                    <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
+                  </span>
+                {% endif %}
               </a>
             </li>
           {% endfor %}

@@ -11,7 +11,6 @@
       {% include "guia/_context_link.html" with slug="seguimiento" anchor="estados" texto="¿Qué significa este estado de seguimiento?" %}
     </div>
     <div class="page-actions">
-      {% if es_propietario_actual %}<a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">{% include "shared/icon.html" with name="settings" %}Configurar reglas</a>{% endif %}
       <a class="btn btn-primary" href="{% url 'servicios:create' %}">{% include "shared/icon.html" with name="plus" %}Registrar servicio</a>
     </div>
   </header>
@@ -40,11 +39,11 @@
       <form method="get" action="{% url 'notificaciones:alertas' %}"
             hx-get="{% url 'notificaciones:alertas' %}" hx-target="#lista-alertas" hx-swap="outerHTML" hx-push-url="true"
             hx-trigger="input changed delay:350ms from:#id_q, change from:select">
+        {# Las píldoras de arriba eligen estado y seguimiento; el formulario solo los conserva al buscar. #}
+        {{ filtros.estado.as_hidden }}{{ filtros.seguimiento.as_hidden }}
         <div class="row g-3 align-items-end">
-          <div class="col-12 col-lg-5"><label class="form-label" for="{{ filtros.q.id_for_label }}">{{ filtros.q.label }}</label>{{ filtros.q }}</div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="{{ filtros.estado.id_for_label }}">{{ filtros.estado.label }}</label>{{ filtros.estado }}</div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="{{ filtros.tipo.id_for_label }}">{{ filtros.tipo.label }}</label>{{ filtros.tipo }}</div>
-          <div class="col-12 col-lg-3"><label class="form-label" for="{{ filtros.seguimiento.id_for_label }}">{{ filtros.seguimiento.label }}</label>{{ filtros.seguimiento }}</div>
+          <div class="col-12 col-md-7 col-lg-6"><label class="form-label" for="{{ filtros.q.id_for_label }}">{{ filtros.q.label }}</label>{{ filtros.q }}</div>
+          <div class="col-12 col-md-5 col-lg-4"><label class="form-label" for="{{ filtros.tipo.id_for_label }}">{{ filtros.tipo.label }}</label>{{ filtros.tipo }}</div>
         </div>
         <noscript><button class="btn btn-primary mt-3" type="submit">Aplicar filtros</button></noscript>
       </form>

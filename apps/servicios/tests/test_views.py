@@ -270,6 +270,81 @@ class ServicioViewTests(TestCase):
         self.assertNotContains(htmx, "<!doctype html>")
         self.assertTrue(Servicio.objects.filter(pk=visible.pk).exists())
 
+    def test_listado_muestra_cada_servicio_como_una_fila_que_enlaza_al_detalle(self):
+        servicio = self.crear_servicio()
+
+        response = self.client.get(reverse("servicios:list"))
+
+        url = reverse("servicios:detail", args=[servicio.pk])
+        self.assertRegex(
+            response.content.decode(),
+            rf'<a [^>]*class="service-row[ "][^>]*href="{url}"',
+        )
+        self.assertNotContains(response, "Ver servicio")
+        self.assertNotContains(response, "service-list-card")
+
+    def test_listado_lleva_un_encabezado_de_columnas_oculto_para_lectores(self):
+        self.crear_servicio()
+
+        response = self.client.get(reverse("servicios:list"))
+
+        self.assertContains(response, '<div class="service-table-head" aria-hidden="true">')
+        encabezado = re.search(
+            r'<div class="service-table-head".*?</div>', response.content.decode(), re.S
+        ).group(0)
+        for columna in ("Fecha", "Moto", "Cliente", "Trabajos", "Km / precio", "Estado"):
+            with self.subTest(columna=columna):
+                self.assertIn(f">{columna}</span>", encabezado)
+        # Las etiquetas de cada fila siguen en el HTML para los lectores de pantalla.
+        self.assertContains(response, '<span class="service-row-label">Cliente</span>')
+        self.assertContains(
+            response, '<span class="service-row-label">Trabajos realizados</span>'
+        )
+
+    def test_listado_vacio_no_dibuja_encabezado_de_columnas(self):
+        response = self.client.get(reverse("servicios:list"))
+
+        self.assertContains(response, "Todavía no hay servicios registrados")
+        self.assertNotContains(response, "service-table-head")
+
+    def test_listado_solo_marca_el_estado_de_los_servicios_no_finalizados(self):
+        self.crear_servicio()
+        self.crear_servicio(estado=Servicio.Estado.ABIERTO)
+        self.crear_servicio(estado=Servicio.Estado.CANCELADO)
+
+        # El parcial no trae el formulario de filtros, que también dice «Finalizado».
+        html = self.client.get(
+            reverse("servicios:list"), HTTP_HX_REQUEST="true"
+        ).content.decode()
+
+        self.assertEqual(len(re.findall(r'class="service-row[ "]', html)), 3)
+        self.assertNotIn(">Finalizado</span>", html)
+        self.assertIn(">Abierto</span>", html)
+        self.assertIn(">Cancelado</span>", html)
+        self.assertEqual(html.count('class="service-row-estado"'), 2)
+        self.assertEqual(html.count("service-card-cancelled"), 1)
+
+    def test_listado_conserva_cliente_historico_trabajos_km_y_precio(self):
+        servicio = self.crear_servicio(
+            kilometraje=12500,
+            precio_total="75000.00",
+            trabajos_adicionales="Ajuste de embrague",
+        )
+        MantenimientoRealizado.objects.create(
+            servicio=servicio, tipo_mantenimiento=self.aceite
+        )
+        self.crear_servicio(kilometraje=None)
+        Moto.objects.filter(pk=self.moto.pk).update(cliente=self.otro_cliente)
+
+        html = self.client.get(reverse("servicios:list")).content.decode()
+        html = " ".join(html.split())
+
+        self.assertEqual(html.count("Cliente histórico"), 2)
+        self.assertIn("Cambio de aceite · Otro: Ajuste de embrague", html)
+        self.assertIn("12.500 km", html)
+        self.assertIn("Km sin registrar", html)
+        self.assertIn('<span class="plate-chip">AF123XY</span>', html)
+
     def test_edicion_conserva_moto_cliente_historico_y_creador(self):
         servicio = self.crear_servicio()
         cliente_historico = servicio.cliente

@@ -23,11 +23,11 @@
         <div class="alert alert-danger py-2" role="alert">{{ filtros.non_field_errors }}</div>
       {% endif %}
       <div class="row g-3 align-items-end">
-        <div class="col-12 col-lg-5">
+        <div class="col-12 col-lg">
           <label class="form-label" for="{{ filtros.q.id_for_label }}">{{ filtros.q.label }}</label>
           {{ filtros.q }}
         </div>
-        <div class="col-12 col-sm-4 col-lg-3">
+        <div class="col-12 col-sm-4 col-lg-2">
           <label class="form-label" for="{{ filtros.estado.id_for_label }}">{{ filtros.estado.label }}</label>
           {{ filtros.estado }}
         </div>
@@ -39,10 +39,11 @@
           <label class="form-label" for="{{ filtros.hasta.id_for_label }}">{{ filtros.hasta.label }}</label>
           {{ filtros.hasta }}
         </div>
-      </div>
-      <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-        {% if hay_filtros %}<a class="btn btn-outline-secondary" href="{% url 'servicios:list' %}">Limpiar</a>{% endif %}
-        <button class="btn btn-outline-primary" type="submit">{% include "shared/icon.html" with name="search" %} Filtrar</button>
+        {# En el celular van al final y se reparten el ancho; desde 992 px quedan en la misma fila, alineados con los campos. #}
+        <div class="col-12 col-lg-auto d-flex gap-2">
+          {% if hay_filtros %}<a class="btn btn-outline-secondary app-touch-target flex-fill" href="{% url 'servicios:list' %}">Limpiar</a>{% endif %}
+          <button class="btn btn-outline-primary app-touch-target flex-fill" type="submit">{% include "shared/icon.html" with name="search" %} Filtrar</button>
+        </div>
       </div>
     </div>
   </form>

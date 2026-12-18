@@ -7,18 +7,18 @@
           <div class="person-card">
             <span class="person-avatar" aria-hidden="true">{{ cliente.nombre|slice:":1"|upper }}{{ cliente.apellido|slice:":1"|upper }}</span>
             <div class="person-card-content">
-              <div class="d-flex align-items-center gap-2 min-width-0">
-                <h2>{{ cliente.nombre_completo }}</h2>
-                {% if not cliente.activo %}<span class="status-badge status-neutral">Archivado</span>{% endif %}
-              </div>
-              <div class="person-card-meta">
-                <span>{% include "shared/icon.html" with name="phone" %}{{ cliente.telefono|default:"Sin teléfono" }}</span>
-                <span>{% include "shared/icon.html" with name="moto-solid" %}{{ cliente.cantidad_motos }} moto{{ cliente.cantidad_motos|pluralize:"s" }} activa{{ cliente.cantidad_motos|pluralize:"s" }}</span>
+              <div class="person-card-text">
+                <div class="d-flex align-items-center gap-2 min-width-0">
+                  <h2><a class="stretched-link person-card-link" href="{% url 'clientes:detail' cliente.pk %}">{{ cliente.nombre_completo }}</a></h2>
+                  {% if not cliente.activo %}<span class="status-badge status-neutral">Archivado</span>{% endif %}
+                </div>
+                <div class="person-card-meta">
+                  {% if cliente.telefono %}<span>{% include "shared/icon.html" with name="phone" %}{{ cliente.telefono }}</span>{% endif %}
+                  <span>{% include "shared/icon.html" with name="moto-solid" %}{{ cliente.cantidad_motos }} moto{{ cliente.cantidad_motos|pluralize:"s" }} activa{{ cliente.cantidad_motos|pluralize:"s" }}</span>
+                </div>
               </div>
               <div class="person-card-actions">
                 {% contacto_cliente cliente %}
-                <a class="btn btn-sm btn-primary" href="{% url 'clientes:detail' cliente.pk %}">Ver cliente</a>
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'clientes:update' cliente.pk %}">Editar</a>
                 {% if not cliente.activo %}
                   <form method="post" action="{% url 'clientes:restore' cliente.pk %}">
                     {% csrf_token %}

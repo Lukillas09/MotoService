@@ -146,7 +146,11 @@ CAPTURAS = {
     ),
     "ficha": (
         "04-moto-ficha.webp",
-        "Ficha de la moto DEMO01 con Registrar servicio y sus datos.",
+        (
+            "Ficha de una moto con la patente, el año y el kilometraje, el propietario, "
+            "los botones Registrar servicio, WhatsApp y Editar moto, el texto Archivar, "
+            "Información de la moto con Completar datos y Estado de mantenimientos."
+        ),
     ),
     "servicios": (
         "05-servicio-nuevo.webp",
@@ -158,7 +162,11 @@ CAPTURAS = {
     ),
     "mantenimientos": (
         "06-mantenimientos.webp",
-        "Alertas de mantenimiento con filtros de estado y seguimiento.",
+        (
+            "Alertas de mantenimiento con las opciones de estado técnico y de seguimiento, "
+            "el buscador y el filtro por mantenimiento, y la primera alerta con los "
+            "botones WhatsApp y Gestionar."
+        ),
     ),
     "configuracion": (
         "07-configuracion.webp",

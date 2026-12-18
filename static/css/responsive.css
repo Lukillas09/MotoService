@@ -1,11 +1,22 @@
 /* Ajustes por ancho de pantalla y preferencias del sistema. Se carga después de
    components y pages para que las media queries ganen a las reglas base. */
 
-@media (min-width: 1200px) {
-  .alert-view-label {
+/* Ficha de moto: desde 992 px el encabezado único de la lista nombra las columnas y las etiquetas
+   de cada fila quedan sólo para lectores de pantalla (recorte de 1 px, sin display: none). */
+@media (min-width: 992px) {
+  .maintenance-state-head {
+    display: grid;
+  }
+
+  .stagger > .maintenance-state-head {
+    animation: none;
+  }
+
+  .maintenance-state-label {
     position: absolute;
     width: 1px;
     height: 1px;
+    margin: -1px;
     padding: 0;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
@@ -14,16 +25,17 @@
   }
 }
 
-/* Con sidebar, las siete columnas de una alerta no entran por debajo de ~1600 px:
-   las acciones pasan a su propia fila alineadas a la derecha. */
+/* Con sidebar, las seis columnas de datos más las acciones no entran por debajo de ~1600 px:
+   los datos pasan a dos filas de cuatro columnas y las acciones siguen a la derecha. */
 @media (min-width: 1200px) and (max-width: 1599.98px) {
   .maintenance-alert-grid {
-    grid-template-columns: minmax(12rem, 1.3fr) minmax(8rem, 0.8fr) minmax(7rem, 0.65fr) minmax(7rem, 0.65fr) minmax(9rem, 1fr) minmax(8rem, 0.8fr);
+    grid-template-columns: minmax(11rem, 1.3fr) minmax(8rem, 1fr) minmax(6.5rem, 0.7fr) minmax(6.5rem, 0.7fr);
     row-gap: 0.75rem;
   }
 
-  .alert-actions {
-    grid-column: 1 / -1;
+  .alert-meter-cell,
+  .alert-follow-cell {
+    grid-column: span 2;
   }
 
   .dashboard-grid {
@@ -78,28 +90,27 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  /* Las acciones pasan al final de la tarjeta, en una fila de dos botones. */
+  .maintenance-alert-card .card-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
   .maintenance-alert-grid {
     grid-template-columns: 1fr 1fr;
   }
 
-  .alert-moto-cell {
-    grid-column: 1 / -1;
-  }
-
+  .alert-moto-link,
   .alert-meter-cell {
     grid-column: 1 / -1;
   }
 
   .alert-actions {
-    grid-column: 1 / -1;
-    justify-content: stretch;
+    grid-template-columns: 1fr 1fr;
   }
 
-  .alert-actions .btn {
-    flex: 1;
-  }
-
-  .maintenance-state-row {
+  .maintenance-state-row,
+  .maintenance-state-head {
     grid-template-columns: minmax(10rem, 1.2fr) minmax(7rem, 0.6fr) minmax(7rem, 0.6fr) minmax(10rem, 1fr);
   }
 
@@ -108,14 +119,6 @@
   }
 
   .maintenance-state-meter:not(:has(.service-meter)) {
-    display: none;
-  }
-
-  .service-list-card .card-body {
-    grid-template-columns: minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(9rem, 1.2fr) auto;
-  }
-
-  .service-list-card .service-price-cell {
     display: none;
   }
 }
@@ -288,33 +291,116 @@
   }
 
   .maintenance-alert-grid,
-  .service-list-card .card-body,
   .maintenance-state-row,
   .service-history-row {
     grid-template-columns: 1fr 1fr;
   }
 
-  .alert-moto-cell,
-  .service-list-card .service-primary-cell,
   .maintenance-state-name,
   .maintenance-state-meter,
   .service-history-main {
     grid-column: 1 / -1;
   }
 
-  .alert-actions,
-  .service-actions-cell,
   .maintenance-state-actions,
   .service-history-actions {
     grid-column: 1 / -1;
     justify-content: stretch;
   }
 
-  .alert-actions .btn,
-  .service-actions-cell .btn,
   .maintenance-state-actions .btn,
   .service-history-actions .btn {
     flex: 1;
+  }
+
+  /* Listado de servicios: filas compactas de tres líneas. El sello de fecha va a la izquierda,
+     moto y patente arriba, «trabajos · km» en el medio y el cliente abajo. Sin encabezado. */
+  .service-table-head {
+    display: none;
+  }
+
+  .service-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "fecha moto estado"
+      "fecha detalle estado"
+      "fecha cliente estado";
+    gap: 0 0.9rem;
+  }
+
+  .service-row-date {
+    grid-area: fecha;
+  }
+
+  .service-row-moto {
+    grid-area: moto;
+    flex-wrap: nowrap;
+  }
+
+  .service-row-detalle {
+    display: flex;
+    grid-area: detalle;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+
+  .service-row-cliente {
+    grid-area: cliente;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .service-row-estado {
+    grid-area: estado;
+    align-self: start;
+  }
+
+  /* Las dos líneas secundarias se leen como las de «Últimos servicios». */
+  .service-row-detalle,
+  .service-row-cliente {
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    font-weight: 400;
+  }
+
+  .service-row-trabajos {
+    display: block;
+    flex: 0 1 auto;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -webkit-line-clamp: none;
+  }
+
+  .service-row-sep {
+    display: inline;
+    flex: none;
+  }
+
+  .service-row-km {
+    flex: none;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .service-row-km strong {
+    display: inline;
+    color: inherit;
+    font-weight: 400;
+  }
+
+  .service-row-precio {
+    display: none;
+  }
+
+  .service-row-nombre,
+  .service-row-historico {
+    display: inline;
+  }
+
+  .service-row-historico::before {
+    content: "· ";
   }
 }
 
@@ -333,6 +419,12 @@
   .page-actions > form,
   .page-actions > form .btn {
     flex: 1;
+  }
+
+  /* Archivar (enlace discreto) va solo, en la última fila de las acciones. */
+  .page-actions > form:has(.btn-archivar) {
+    flex: 1 0 100%;
+    text-align: center;
   }
 
   .dashboard-date {
@@ -392,7 +484,8 @@
     grid-column: 1;
   }
 
-  .recent-service {
+  .recent-service,
+  .service-row {
     padding: 0.8rem 1rem;
   }
 
@@ -420,13 +513,11 @@
   }
 
   .maintenance-alert-grid,
-  .service-list-card .card-body,
   .service-history-row {
     grid-template-columns: 1fr;
   }
 
   .maintenance-alert-grid > *,
-  .service-list-card .card-body > *,
   .service-history-row > * {
     grid-column: 1;
   }
@@ -435,11 +526,6 @@
   .maintenance-state-row {
     padding: 0.9rem 1.5rem;
     gap: 0.6rem 1rem;
-  }
-
-  .alert-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
   }
 
   .follow-up-drawer {
@@ -630,6 +716,19 @@
   }
 
   .recent-service-side {
+    display: none;
+  }
+
+  /* Lo mismo en el listado de servicios: el estado va antes del nombre del cliente. */
+  .service-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "fecha moto"
+      "fecha detalle"
+      "fecha cliente";
+  }
+
+  .service-row-estado {
     display: none;
   }
 
