@@ -295,7 +295,7 @@ time,
   inset: 0;
   background: var(--rail-pill);
   border-radius: inherit;
-  box-shadow: 0 6px 16px -6px rgba(7, 94, 229, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   opacity: 0;
 }
 
@@ -334,7 +334,6 @@ time,
   border-top: 1px solid var(--rail-line);
 }
 
-.workshop-card,
 .mobile-user-card {
   display: flex;
   padding: 0.7rem;
@@ -345,18 +344,10 @@ time,
   border-radius: var(--radius-md);
 }
 
-.desktop-sidebar .workshop-card {
-  padding: 0.55rem 0.6rem;
-  background: transparent;
-  border: 0;
-}
-
-.workshop-card > span:last-child,
 .mobile-user-card > span:last-child {
   display: grid;
 }
 
-.workshop-card strong,
 .mobile-user-card strong {
   overflow: hidden;
   color: var(--color-ink);
@@ -365,18 +356,9 @@ time,
   white-space: nowrap;
 }
 
-.workshop-card small,
 .mobile-user-card small {
   color: var(--color-muted);
   font-size: 0.76rem;
-}
-
-.desktop-sidebar .workshop-card strong {
-  color: var(--rail-text-strong);
-}
-
-.desktop-sidebar .workshop-card small {
-  color: var(--rail-muted);
 }
 
 .avatar {
@@ -393,13 +375,6 @@ time,
   font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-
-.avatar-brand {
-  width: 2.4rem;
-  height: 2.4rem;
-  background: #123168;
-  border-radius: var(--radius-md);
 }
 
 .sidebar-logout {
@@ -653,6 +628,7 @@ time,
   font-size: 0.92rem;
 }
 
+/* Texto plano apagado, sin chip: la versión informa, no compite con el contenido. */
 .app-version {
   max-width: calc(100% - 1.5rem);
   margin:
@@ -660,16 +636,11 @@ time,
     calc(0.75rem + env(safe-area-inset-right))
     calc(0.75rem + env(safe-area-inset-bottom))
     0.75rem;
-  padding: 0.2rem 0.55rem;
   align-self: flex-end;
   overflow: hidden;
-  color: var(--color-text-soft);
-  background: var(--surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xs);
+  color: var(--color-muted);
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
   pointer-events: none;
   text-overflow: ellipsis;

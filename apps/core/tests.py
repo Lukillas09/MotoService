@@ -21,6 +21,7 @@ from apps.servicios.models import Servicio
 from config.version import APP_VERSION
 
 from .context_processors import app_version
+from .templatetags.formato import mantenimiento_badge
 
 
 ARCHIVOS_CSS = ("tokens", "base", "components", "pages", "responsive", "utilities")
@@ -69,6 +70,18 @@ PROPIEDADES_DE_MOVIMIENTO = re.compile(
 )
 # Bucles que no se reemplazan por un fundido: en reducido quedan quietos.
 KEYFRAMES_DE_BUCLE = {"loading-bar", "punto-vivo"}
+
+
+class MantenimientoBadgeTests(SimpleTestCase):
+    def test_estados_sin_urgencia_usan_cartel_calmo(self):
+        for estado in ("AL_DIA", "SIN_REGISTRO", "DATOS_INSUFICIENTES"):
+            with self.subTest(estado=estado):
+                self.assertIn("status-calm", mantenimiento_badge(estado))
+
+    def test_estados_urgentes_no_usan_cartel_calmo(self):
+        for estado in ("VENCIDO", "PROXIMO"):
+            with self.subTest(estado=estado):
+                self.assertNotIn("status-calm", mantenimiento_badge(estado))
 
 
 class VersionConfigurationTests(SimpleTestCase):

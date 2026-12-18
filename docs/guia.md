@@ -24,12 +24,14 @@ Método: Playwright con Chromium, modo claro, ventana de 1383 px de ancho (el á
 
 `04-moto-ficha.webp` y `06-mantenimientos.webp` se rehicieron el 18/12/2026 para la versión 1.3.6, con el mismo método, porque la ficha de la moto (grilla con Año y Kilometraje, «Archivar» discreto, «Completar datos» en Información de la moto) y las alertas (filtros solo con píldoras, sin «Configurar reglas» en el encabezado, bloque de la moto enlazado) cambiaron. Usan los mismos datos ficticios de la segunda base temporal de `01-dashboard.webp` (por ejemplo, la moto `AB123CD` de «Marcela Ríos» y la alerta de `A123BCD` de «Ramón Acosta»), así que ya no muestran la moto `DEMO01`.
 
+`04-moto-ficha.webp` se rehízo de nuevo el 18/12/2026 para la versión 1.3.8, con el mismo método y los mismos datos ficticios, porque la ficha de la moto cambió (estado técnico en texto con punto, sin cuadraditos de ícono en los títulos de sección, historial que se abre tocando la visita).
+
 Assets:
 
 - `01-dashboard.webp`: Inicio, indicadores y Requieren atención con el medidor (retomada en la 1.3.5);
 - `02-clientes-nuevo.webp`: formulario Nuevo cliente;
 - `03-moto-nueva.webp`: formulario Nueva moto;
-- `04-moto-ficha.webp`: ficha, Registrar servicio y Estado de mantenimientos (retomada en la 1.3.6);
+- `04-moto-ficha.webp`: ficha, Registrar servicio y Estado de mantenimientos (retomada en la 1.3.8);
 - `05-servicio-nuevo.webp`: Nuevo servicio con Próximos cambios (se conserva la de la versión 1.3.0: la pantalla no cambió);
 - `06-mantenimientos.webp`: alertas, filtros y estado técnico (retomada en la 1.3.6);
 - `07-configuracion.webp`: regla de mantenimiento;

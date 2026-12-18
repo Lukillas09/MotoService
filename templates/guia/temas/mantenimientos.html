@@ -33,6 +33,7 @@
   <dt><span class="badge {{ 'SIN_REGISTRO'|mantenimiento_badge }}">Sin registro</span></dt><dd>Esa moto no tiene ese mantenimiento anotado en un servicio.</dd>
   <dt><span class="badge {{ 'DATOS_INSUFICIENTES'|mantenimiento_badge }}">Datos insuficientes</span></dt><dd>Falta un dato para calcular. Por ejemplo, la regla es solo por kilómetros y no hay kilometraje anotado.</dd>
 </dl>
+<p><strong>Vencido</strong> y <strong>Próximo</strong> se ven como carteles de color (rojo y ámbar) porque son los que hay que atender. <strong>Al día</strong> (punto verde), <strong>Sin registro</strong> y <strong>Datos insuficientes</strong> (punto gris) son texto apagado con un punto de color, sin cartel: no piden nada.</p>
 <p>La lista de alertas muestra solo <strong>Vencido</strong> y <strong>Próximo</strong>. Los demás estados se ven en la <a href="{% url 'core:guia_tema' 'motos' %}#ficha">ficha de la moto</a>. Al cargar un servicio, el panel <a href="{% url 'core:guia_tema' 'servicios' %}#proximos-cambios"><strong>Próximos cambios</strong></a> te dice cuánto falta.</p>
 {% include "guia/_screenshot.html" with captura=capturas.mantenimientos %}
 

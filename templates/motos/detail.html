@@ -54,7 +54,7 @@
   <section class="card mb-4" aria-labelledby="datos-moto">
     <div class="card-body p-4">
       <div class="section-heading">
-        <div class="d-flex align-items-center gap-2"><span class="section-icon">{% include "shared/icon.html" with name="info" %}</span><div><h2 id="datos-moto" class="h5">Información de la moto</h2><p>Datos técnicos y observaciones registradas.</p></div></div>
+        <div><h2 id="datos-moto" class="h5">Información de la moto</h2><p>Datos técnicos y observaciones registradas.</p></div>
       </div>
       {% if moto.cilindrada_cc != None or moto.color or moto.numero_chasis or moto.numero_motor or moto.observaciones %}
         <dl class="row detail-grid mb-0 g-3">
@@ -76,7 +76,7 @@
   <section class="card mb-4" aria-labelledby="estado-mantenimientos">
     <div class="card-body p-4">
       <div class="section-heading">
-        <div class="d-flex align-items-center gap-2"><span class="section-icon">{% include "shared/icon.html" with name="wrench" %}</span><div><h2 id="estado-mantenimientos" class="h5">Estado de mantenimientos</h2><p>Estado técnico y seguimiento humano se muestran por separado.</p></div></div>
+        <div><h2 id="estado-mantenimientos" class="h5">Estado de mantenimientos</h2><p>Estado técnico y seguimiento humano se muestran por separado.</p></div>
         {% if es_propietario_actual %}<a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'mantenimientos:configuracion' %}">Configurar reglas</a>{% endif %}
       </div>
 
@@ -140,7 +140,7 @@
   <section class="card" aria-labelledby="historial-moto">
     <div class="card-body p-4">
       <div class="section-heading">
-        <div class="d-flex align-items-center gap-2"><span class="section-icon">{% include "shared/icon.html" with name="history" %}</span><div><h2 id="historial-moto" class="h5">Historial de servicios</h2><p>Visitas y trabajos realizados sobre esta moto.</p></div></div>
+        <div><h2 id="historial-moto" class="h5">Historial de servicios</h2><p>Visitas y trabajos realizados sobre esta moto.</p></div>
         {% if moto.activo and moto.cliente.activo %}<a class="btn btn-sm btn-primary text-nowrap" href="{% url 'servicios:create' %}?moto={{ moto.pk }}" aria-label="Nuevo servicio">{% include "shared/icon.html" with name="plus" %}<span class="d-none d-sm-inline">Nuevo servicio</span><span class="d-sm-none">Servicio</span></a>{% endif %}
       </div>
 
@@ -152,17 +152,18 @@
               <div class="service-history-main">
                 {% with tipos=servicio.mantenimientos_realizados.all %}
                 {% if tipos %}
-                <strong>{% for realizado in tipos %}{{ realizado.tipo_mantenimiento.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}</strong>
+                <strong><a class="stretched-link service-history-link" href="{% url 'servicios:detail' servicio.pk %}">{% for realizado in tipos %}{{ realizado.tipo_mantenimiento.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}</a></strong>
                 <small>{% if servicio.trabajos_adicionales %}Otro: {{ servicio.trabajos_adicionales|truncatechars:100 }}{% else %}Sin otros trabajos{% endif %}</small>
                 {% else %}
-                <strong>{% if servicio.trabajos_adicionales %}Otro: {{ servicio.trabajos_adicionales|truncatechars:55 }}{% else %}Sin trabajos detallados{% endif %}</strong>
+                <strong><a class="stretched-link service-history-link" href="{% url 'servicios:detail' servicio.pk %}">{% if servicio.trabajos_adicionales %}Otro: {{ servicio.trabajos_adicionales|truncatechars:55 }}{% else %}Sin trabajos detallados{% endif %}</a></strong>
                 {% endif %}
                 {% endwith %}
                 {% if servicio.cliente_id != moto.cliente_id %}<small>Cliente al registrar: {{ servicio.cliente.nombre_completo }}</small>{% endif %}
               </div>
-              <div><span class="service-cell-label">Kilometraje</span><strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Sin registrar{% endif %}</strong></div>
-              <div><span class="service-cell-label">Precio</span><strong>{% if servicio.precio_total != None %}{{ servicio.precio_total|dinero }}{% else %}Sin registrar{% endif %}</strong></div>
-              <div class="service-history-actions d-flex justify-content-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'servicios:detail' servicio.pk %}">Ver detalle</a></div>
+              <div class="service-history-datos">
+                <div><span class="service-cell-label">Kilometraje</span><strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Km sin registrar{% endif %}</strong></div>
+                <div{% if servicio.precio_total == None %} class="service-history-sin-precio"{% endif %}><span class="service-cell-label">Precio</span><strong>{% if servicio.precio_total != None %}{{ servicio.precio_total|dinero }}{% else %}Sin registrar{% endif %}</strong></div>
+              </div>
             </li>
           {% endfor %}
         </ol>

@@ -69,6 +69,16 @@ class ShellUsuarioTests(TestCase):
         self.assertContains(response, '<span class="avatar" aria-hidden="true">LM</span>', count=2)
         self.assertContains(response, "<strong>Lucía Martínez</strong>")
 
+    def test_menu_lateral_termina_en_salir_sin_tarjeta_del_taller(self):
+        cuenta = get_user_model().objects.create_user(username="taller", password="x")
+        self.client.force_login(cuenta)
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        self.assertNotContains(response, "workshop-card")
+        self.assertNotContains(response, "Taller de motos")
+        self.assertContains(response, "<span>Salir</span>", count=1)
+
     def test_hint_de_busqueda_sale_del_servidor_como_ctrl_k(self):
         cuenta = get_user_model().objects.create_user(username="taller", password="x")
         self.client.force_login(cuenta)

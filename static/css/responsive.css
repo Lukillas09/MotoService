@@ -273,7 +273,7 @@
     background: var(--rail-pill);
     border: 0.25rem solid var(--rail-bg);
     border-radius: var(--radius-lg);
-    box-shadow: 0 10px 22px -8px rgba(7, 94, 229, 0.8);
+    box-shadow: var(--shadow-md);
     transition: scale var(--dur-press) var(--ease-out);
   }
 
@@ -302,14 +302,12 @@
     grid-column: 1 / -1;
   }
 
-  .maintenance-state-actions,
-  .service-history-actions {
+  .maintenance-state-actions {
     grid-column: 1 / -1;
     justify-content: stretch;
   }
 
-  .maintenance-state-actions .btn,
-  .service-history-actions .btn {
+  .maintenance-state-actions .btn {
     flex: 1;
   }
 
@@ -632,6 +630,42 @@
 @media (max-width: 575.98px) {
   body {
     font-size: 0.97rem;
+  }
+
+  /* Historial de la ficha de moto: las etiquetas quedan solo para lectores de pantalla (recorte de
+     1 px, sin display: none) y kilometraje y precio comparten una línea: «28.500 km · $ 45.000». */
+  .service-history-row .service-cell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .service-history-datos {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.4rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service-history-datos strong {
+    font-weight: 500;
+  }
+
+  .service-history-datos > div + div::before {
+    content: "·";
+    content: "·" / "";
+    margin-right: 0.4rem;
+  }
+
+  .service-history-sin-precio {
+    display: none;
   }
 
   .app-topbar {

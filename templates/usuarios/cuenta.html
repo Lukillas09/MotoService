@@ -8,7 +8,7 @@
       <h1 class="page-title">Mi cuenta</h1>
       <p class="page-subtitle">Actualizá tus datos y protegé tu acceso.</p>
     </div>
-    <a class="btn btn-outline-primary btn-lg" href="{% url 'usuarios:cambiar_contrasena' %}">{% include "shared/icon.html" with name="shield" %} Cambiar contraseña</a>
+    <a class="btn btn-outline-primary" href="{% url 'usuarios:cambiar_contrasena' %}">{% include "shared/icon.html" with name="shield" %} Cambiar contraseña</a>
   </header>
 
   {% if not user.email %}

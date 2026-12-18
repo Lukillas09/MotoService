@@ -39,7 +39,7 @@ El rediseño de diciembre de 2026 parte de referentes del rubro (los tableros de
 - **Tipografía Barlow**, servida desde `static/fonts/barlow/` (OFL 1.1, sin CDN, sólo subconjunto latino, ~135 KB en seis archivos woff2 con `font-display: swap`; tres se precargan y el service worker los guarda). Barlow nace de las patentes y la señalética vial: Barlow Semi Condensed 700 para títulos y números grandes, Barlow 400–600 para texto. Las cifras usan números tabulares.
 - **Patente Mercosur** (`.plate-chip`, `.plate-chip-lg`): placa blanca con franja azul arriba y letras negras espaciadas. Es la cara de cada moto en todas las pantallas.
 - **Medidor de próximo service** (`templates/shared/medidor_service.html`, `.service-meter`): barra con marcas cada cuarto que muestra cuánto del intervalo se consumió según el límite que llega primero (`ResultadoMantenimiento.avance_porcentaje`), con el texto «Faltan 571 km», «Vencido hace 12 días», etc. Sólo lo vencido va en rojo y lo próximo en ámbar; el color nunca es la única pista. Aparece en Inicio, Alertas y la ficha de la moto.
-- **Estados**: etiquetas en versalitas con un punto de color; el de «Vencido» late suave.
+- **Estados**: «Vencido» y «Próximo» son carteles en versalitas con un punto de color (el de «Vencido» late suave); «Al día», «Sin registro» y «Datos insuficientes» son texto apagado con punto, sin caja (ver «Sistema visual (1.3.8)»).
 - **Inicio «Hoy en el taller»**: tira única de tres indicadores (vencidos, próximos y en el taller; Clientes y Motos ya están en la navegación), la cola «Requieren atención» con patente, medidor y acciones, y los últimos servicios con la fecha como sello de libreta.
   - El cartel de la cola dice «N por resolver» (los pendientes de contactar) y va al lado del título «Requieren atención», en escritorio y en celular (si no entra al lado, baja entero). Debajo, una línea «M en espera (pospuestos, con turno o no interesados)» enlaza a Alertas con el seguimiento en «todos». Solo aparece si hay alertas en espera, y por resolver + en espera = vencidos + próximos de la tira (`ResumenSeguimientos.en_espera`). Hasta 575 px se oculta el subtítulo «Lo que hay que resolver, lo más urgente primero.» y la línea «en espera» queda directamente bajo el título.
   - En cada fila de la cola, toda la zona de patente, moto y cliente es un enlace a la ficha de la moto (`.attention-row-moto`), no solo el título. Solo esa zona reacciona al toque: WhatsApp y Seguimiento no oscurecen la fila. En el celular los dos badges de la alerta (estado técnico y de seguimiento) van juntos, en su propia línea bajo el nombre del mantenimiento.
@@ -62,6 +62,19 @@ Los estados técnicos y humanos permanecen separados:
 - seguimiento: pendiente, contactado, pospuesto, turno acordado y no interesado.
 
 Las clases de badges se resuelven de forma centralizada mediante los filtros de `apps/core/templatetags/formato.py`. Los templates no asignan colores distintos al mismo estado.
+
+### Sistema visual (1.3.8)
+
+Reglas para que lo urgente se lea primero y el resto no compita. Conviene repetirlas en las pantallas nuevas.
+
+- **Variante calma del estado técnico (`.status-calm`).** «Al día» (punto verde), «Sin registro» y «Datos insuficientes» (punto gris) se dibujan como texto apagado con el punto de color, sin borde ni fondo. Solo «Vencido» (rojo) y «Próximo» (ámbar) quedan como carteles destacados. La clase se asigna en un solo lugar, el filtro `mantenimiento_badge` de `apps/core/templatetags/formato.py`; los templates no la agregan a mano. Los estados de seguimiento (Pendiente, Contactado, etc.) no cambian. El color nunca es la única pista: el texto del estado siempre está.
+- **Tamaños de botón por nivel.** Las acciones del encabezado de página usan el tamaño normal (sin `btn-lg`); las del encabezado de una sección, `btn-sm`. Solo los formularios y el login pueden usar `btn-lg`, porque ahí el botón es la acción principal de toda la pantalla.
+- **`.section-icon` solo donde identifica opciones.** El cuadradito con ícono se mantiene en Exportaciones, la guía, la configuración y el formulario de reglas, donde distingue entre varias opciones parecidas. Las fichas de cliente y de moto ya no lo llevan en los títulos de sección: el título alcanza.
+- **Sin brillos.** No hay resplandores azules (ni en el «+» de la barra del celular ni en el indicador del menú lateral): se usan las sombras neutras del sistema. El azul se reserva para el botón principal.
+- **Placeholder con contraste.** El texto de ayuda de los campos cumple 4.5:1: `#5f6e86` en claro (5.17:1 sobre blanco y 4.69:1 sobre el fondo del buscador); en oscuro ya cumplía.
+- **Marca y versión.** El menú lateral no repite la marca en el pie (sin la tarjeta «MotoService · Taller de motos»): queda «Salir». La versión, abajo a la derecha, es texto chico y apagado, sin chip.
+- **Historial de la ficha de moto.** Se toca la visita para abrir el servicio (ya no hay «Ver detalle»). En el celular no se repiten las etiquetas y el kilometraje y el precio van en una línea («km · precio»).
+- **Fuera de alcance.** El contador de alertas en la barra superior quedó afuera: pediría consultas de estado técnico en cada request.
 
 ## Bootstrap y HTMX propios
 

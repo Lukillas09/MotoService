@@ -65,6 +65,14 @@ class ClienteViewTests(TestCase):
         self.assertContains(response, "1 moto activa")
         self.assertNotContains(response, "Martín")
 
+    def test_listado_encabezado_no_usa_boton_grande(self):
+        response = self.client.get(reverse("clientes:list"))
+
+        self.assertContains(
+            response, f'<a class="btn btn-primary" href="{reverse("clientes:create")}">'
+        )
+        self.assertNotContains(response, "btn-lg")
+
     def test_listado_enlaza_toda_la_tarjeta_a_la_ficha_sin_ver_ni_editar(self):
         response = self.client.get(reverse("clientes:list"))
 
@@ -291,6 +299,15 @@ class ClienteViewTests(TestCase):
             f'<a class="stretched-link moto-card-link" href="{detalle_moto}">Honda Tornado XR250</a>',
         )
         self.assertNotContains(response, "Ver moto")
+
+    def test_detalle_encabezados_de_seccion_no_llevan_cuadrado_de_icono(self):
+        response = self.client.get(
+            reverse("clientes:detail", args=(self.cliente.pk,))
+        )
+
+        self.assertContains(response, 'id="datos-cliente"')
+        self.assertContains(response, 'id="motos-cliente"')
+        self.assertNotContains(response, "section-icon")
 
     def test_editar_cliente(self):
         response = self.client.post(

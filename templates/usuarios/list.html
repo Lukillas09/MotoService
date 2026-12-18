@@ -8,7 +8,7 @@
       <h1 class="page-title">Usuarios del taller</h1>
       <p class="page-subtitle">Creá cuentas y administrá quién puede ingresar a MotoService.</p>
     </div>
-    <a class="btn btn-primary btn-lg" href="{% url 'usuarios:create' %}">{% include "shared/icon.html" with name="plus" %} Nuevo usuario</a>
+    <a class="btn btn-primary" href="{% url 'usuarios:create' %}">{% include "shared/icon.html" with name="plus" %} Nuevo usuario</a>
   </header>
 
   {% if grupos_email_duplicado %}

@@ -56,9 +56,9 @@ def mantenimiento_badge(estado):
     return {
         "VENCIDO": "status-badge status-danger",
         "PROXIMO": "status-badge status-warning",
-        "AL_DIA": "status-badge status-success",
-        "SIN_REGISTRO": "status-badge status-neutral",
-        "DATOS_INSUFICIENTES": "status-badge status-neutral",
+        "AL_DIA": "status-badge status-calm status-success",
+        "SIN_REGISTRO": "status-badge status-calm status-neutral",
+        "DATOS_INSUFICIENTES": "status-badge status-calm status-neutral",
     }.get(valor, "status-badge status-neutral")
 
 

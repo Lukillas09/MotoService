@@ -94,6 +94,14 @@ class MotoViewTests(TestCase):
         self.assertContains(response, "32.450 km")
         self.assertNotContains(response, "AG456TR")
 
+    def test_listado_encabezado_no_usa_boton_grande(self):
+        response = self.client.get(reverse("motos:list"))
+
+        self.assertContains(
+            response, f'<a class="btn btn-primary" href="{reverse("motos:create")}">'
+        )
+        self.assertNotContains(response, "btn-lg")
+
     def test_listado_enlaza_toda_la_tarjeta_a_la_ficha_sin_botones_repetidos(self):
         response = self.client.get(reverse("motos:list"))
 
@@ -306,6 +314,41 @@ class MotoViewTests(TestCase):
 
         self.assertNotContains(response, ">Finalizado</span>")
         self.assertContains(response, ">Abierto</span>")
+
+    def test_historial_enlaza_cada_visita_al_servicio_sin_boton_ver_detalle(self):
+        servicio = Servicio.objects.create(
+            moto=self.moto,
+            fecha=timezone.localdate(),
+            trabajos_adicionales="Cambio de cadena",
+            kilometraje=28500,
+        )
+
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        detalle = reverse("servicios:detail", args=(servicio.pk,))
+        self.assertContains(
+            response,
+            f'<a class="stretched-link service-history-link" href="{detalle}">Otro: Cambio de cadena</a>',
+            count=1,
+        )
+        self.assertNotContains(response, "Ver detalle")
+        self.assertContains(response, "28.500 km")
+
+    def test_historial_sin_kilometraje_dice_km_sin_registrar(self):
+        Servicio.objects.create(moto=self.moto, fecha=timezone.localdate())
+
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertContains(response, "Km sin registrar")
+        self.assertContains(response, 'class="service-history-sin-precio"')
+
+    def test_encabezados_de_seccion_no_llevan_cuadrado_de_icono(self):
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertContains(response, 'id="datos-moto"')
+        self.assertContains(response, 'id="estado-mantenimientos"')
+        self.assertContains(response, 'id="historial-moto"')
+        self.assertNotContains(response, "section-icon")
 
     def test_historial_acorta_el_boton_nuevo_servicio_en_celular(self):
         response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))

@@ -523,6 +523,29 @@ legend {
   border-color: var(--color-neutral-border);
 }
 
+/* Estado técnico sin urgencia (al día, sin registro, datos insuficientes): texto calmo
+   con el punto del estado, sin caja, para que solo Vencido y Próximo se lean primero. */
+.status-calm {
+  min-height: 1.6rem;
+  padding-inline: 0;
+  color: var(--color-muted);
+  background: transparent;
+  border-color: transparent;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.status-calm.status-success::before {
+  background: var(--color-success);
+}
+
+.status-calm.status-neutral::before {
+  background: var(--color-text-soft);
+}
+
 /* Patente Mercosur: placa blanca con franja azul superior, letras negras espaciadas.
    Es la cara de cada moto: no hay fotos. */
 .plate-chip {

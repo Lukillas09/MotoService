@@ -589,7 +589,7 @@
 
 .service-history-row {
   padding: 0.9rem 1rem;
-  grid-template-columns: minmax(6.5rem, 0.6fr) minmax(12rem, 1.5fr) minmax(7rem, 0.65fr) minmax(7rem, 0.65fr) auto;
+  grid-template-columns: minmax(6.5rem, 0.6fr) minmax(12rem, 1.5fr) minmax(7rem, 0.65fr) minmax(7rem, 0.65fr);
   gap: 0.9rem;
   background: var(--surface);
   border: 1px solid var(--border-color);
@@ -627,6 +627,34 @@
 
 .libreta > .service-history-row:first-child::before {
   background: var(--color-primary);
+}
+
+/* Cada visita es un enlace al servicio: el enlace cubre la fila (position: relative en el <li>). */
+.service-history-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-history-row:hover .service-history-link {
+    color: var(--color-primary);
+  }
+}
+
+/* Como en .record-card: el foco se dibuja en la fila entera, el contorno del enlace quedaría
+   recortado por el título (overflow: hidden). */
+.service-history-link:focus-visible {
+  outline: none;
+}
+
+.service-history-row:has(.service-history-link:focus-visible) {
+  outline: 0.16rem solid var(--focus-ring);
+  outline-offset: 0.16rem;
+}
+
+/* Kilometraje y precio siguen siendo celdas de la fila; en celular van juntos (responsive.css). */
+.service-history-datos {
+  display: contents;
 }
 
 .libreta-sello strong {
