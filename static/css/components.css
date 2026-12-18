@@ -694,7 +694,10 @@ legend {
   white-space: nowrap;
 }
 
+/* Por encima del enlace que cubre la tarjeta, para que Restaurar no abra la ficha. */
 .moto-card-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   margin-top: auto;
   padding-top: 0.7rem;
@@ -702,7 +705,7 @@ legend {
   gap: 0.45rem;
 }
 
-/* Enlace que cubre toda la tarjeta de moto (ficha del cliente). */
+/* Enlace que cubre toda la tarjeta de moto (lista de motos y ficha del cliente). */
 .moto-card-link {
   color: inherit;
   text-decoration: none;

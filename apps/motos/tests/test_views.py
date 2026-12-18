@@ -94,6 +94,19 @@ class MotoViewTests(TestCase):
         self.assertContains(response, "32.450 km")
         self.assertNotContains(response, "AG456TR")
 
+    def test_listado_enlaza_toda_la_tarjeta_a_la_ficha_sin_botones_repetidos(self):
+        response = self.client.get(reverse("motos:list"))
+
+        self.assertContains(
+            response,
+            f'<a class="stretched-link moto-card-link" href="{reverse("motos:detail", args=(self.moto.pk,))}">',
+        )
+        self.assertNotContains(response, "Ver moto")
+        self.assertNotContains(
+            response, f'href="{reverse("motos:update", args=(self.moto.pk,))}"'
+        )
+        self.assertNotContains(response, 'class="moto-card-actions"')
+
     def test_listado_de_archivadas(self):
         response = self.client.get(reverse("motos:list"), {"estado": "archivadas"})
 
