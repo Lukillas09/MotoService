@@ -40,7 +40,10 @@ El rediseño de diciembre de 2026 parte de referentes del rubro (los tableros de
 - **Patente Mercosur** (`.plate-chip`, `.plate-chip-lg`): placa blanca con franja azul arriba y letras negras espaciadas. Es la cara de cada moto en todas las pantallas.
 - **Medidor de próximo service** (`templates/shared/medidor_service.html`, `.service-meter`): barra con marcas cada cuarto que muestra cuánto del intervalo se consumió según el límite que llega primero (`ResultadoMantenimiento.avance_porcentaje`), con el texto «Faltan 571 km», «Vencido hace 12 días», etc. Sólo lo vencido va en rojo y lo próximo en ámbar; el color nunca es la única pista. Aparece en Inicio, Alertas y la ficha de la moto.
 - **Estados**: etiquetas en versalitas con un punto de color; el de «Vencido» late suave.
-- **Inicio «Hoy en el taller»**: tira única de indicadores (vencidos, próximos, en el taller, clientes, motos), la cola «Requieren atención» con patente, medidor y acciones, y los últimos servicios con la fecha como sello de libreta.
+- **Inicio «Hoy en el taller»**: tira única de tres indicadores (vencidos, próximos y en el taller; Clientes y Motos ya están en la navegación), la cola «Requieren atención» con patente, medidor y acciones, y los últimos servicios con la fecha como sello de libreta.
+  - El cartel de la cola dice «N por resolver» (los pendientes de contactar) y, bajo el subtítulo, una línea «M en espera (pospuestos, con turno o no interesados)» enlaza a Alertas con el seguimiento en «todos». Solo aparece si hay alertas en espera, y por resolver + en espera = vencidos + próximos de la tira (`ResumenSeguimientos.en_espera`).
+  - En el celular (hasta 767 px) la tira queda en una sola fila con etiquetas cortas («Vencidos», «Próximos», «En el taller»; el texto largo sigue en el `aria-label`). Hasta 991 px, donde Inicio ya tiene su buscador en la página, no se muestra la lupa de la barra superior (`block topbar_busqueda` vacío en `dashboard.html`).
+  - En «Últimos servicios» la patente va al lado del modelo. Hasta 575 px se oculta el saludo (queda la fecha) y la columna del estado: los servicios no finalizados muestran la palabra del estado en la línea del cliente.
 - **Ficha de moto**: la patente grande encabeza la ficha y el historial se dibuja como libreta de service sobre una línea de tiempo.
 - Se retiraron las etiquetas sobre los títulos (`page-eyebrow`), el hero con degradé y las cuatro tarjetas iguales de KPIs.
 
@@ -75,7 +78,7 @@ La topbar muestra el nombre completo de la persona o, si no lo cargó, su userna
 
 La búsqueda global (`/buscar/`) muestra hasta 8 clientes activos, 8 motos activas y 8 servicios de cualquier estado. Los servicios se encuentran por patente, marca o modelo de la moto, cliente, teléfono, mantenimientos realizados, trabajos adicionales y observaciones, con la misma lógica de `Servicio.objects.buscar()` que usa el listado de servicios.
 
-Los KPIs usan una grilla 4×1 en escritorio y 2×2 en anchos menores. Las filas de servicios, mantenimientos e historial pasan progresivamente a dos columnas y luego a cards verticales. Los formularios agrupan campos por tarea y la selección de mantenimientos usa controles táctiles completos. La casilla «Otro» de Nuevo servicio es solo de formulario (no es un tipo del catálogo): al marcarla, «Otros trabajos realizados» pasa a ser obligatorio (asterisco y `aria-required` desde `app.js`, con la validación real en el servidor) y no se marca sola al escribir.
+La tira de indicadores de Inicio usa tres columnas en escritorio y en el celular (en el celular, más compacta y con etiquetas cortas). Las filas de servicios, mantenimientos e historial pasan progresivamente a dos columnas y luego a cards verticales. Los formularios agrupan campos por tarea y la selección de mantenimientos usa controles táctiles completos. La casilla «Otro» de Nuevo servicio es solo de formulario (no es un tipo del catálogo): al marcarla, «Otros trabajos realizados» pasa a ser obligatorio (asterisco y `aria-required` desde `app.js`, con la validación real en el servidor) y no se marca sola al escribir.
 
 ## Motos sin fotos
 

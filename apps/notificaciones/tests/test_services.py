@@ -270,6 +270,20 @@ class SeguimientoServiceTests(TestCase):
             ],
         )
 
+    def test_en_espera_cuenta_las_alertas_que_no_hay_que_contactar_ahora(self):
+        resumen = obtener_resumen_seguimientos(hoy=self.HOY, ahora=self.ahora)
+        self.assertEqual(resumen.en_espera, 0)
+
+        posponer_seguimiento(
+            **self.kwargs_accion(),
+            pospuesto_hasta=self.HOY + timedelta(days=7),
+        )
+        resumen = obtener_resumen_seguimientos(hoy=self.HOY, ahora=self.ahora)
+
+        self.assertEqual(len(resumen.alertas), 1)
+        self.assertEqual(len(resumen.accionables), 0)
+        self.assertEqual(resumen.en_espera, 1)
+
     def test_no_reabre_un_seguimiento_que_ya_esta_pendiente(self):
         SeguimientoMantenimiento.objects.create(
             mantenimiento_base=self.base,
