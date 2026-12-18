@@ -11,7 +11,6 @@
       {% include "guia/_context_link.html" with slug="seguimiento" anchor="estados" texto="¿Qué significa este estado de seguimiento?" %}
     </div>
     <div class="page-actions">
-      {% if es_propietario_actual %}<a class="btn btn-outline-primary" href="{% url 'mantenimientos:configuracion' %}">{% include "shared/icon.html" with name="settings" %}Configurar reglas</a>{% endif %}
       <a class="btn btn-primary" href="{% url 'servicios:create' %}">{% include "shared/icon.html" with name="plus" %}Registrar servicio</a>
     </div>
   </header>
@@ -29,22 +28,22 @@
 
       <span class="filter-label">Estado de seguimiento</span>
       <div class="d-flex flex-wrap gap-2 mb-4">
-        <a class="filter-chip {% if not request.GET.seguimiento or request.GET.seguimiento == 'accionables' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=accionables">Requieren atención <span class="filter-chip-count">{{ resumen.accionables|length }}</span></a>
-        <a class="filter-chip {% if request.GET.seguimiento == 'todos' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=todos">Todos <span class="filter-chip-count">{{ resumen.alertas|length }}</span></a>
-        <a class="filter-chip {% if request.GET.seguimiento == 'contactados' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=contactados">Contactados <span class="filter-chip-count">{{ resumen.contactados|length }}</span></a>
-        <a class="filter-chip {% if request.GET.seguimiento == 'pospuestos' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=pospuestos">Pospuestos <span class="filter-chip-count">{{ resumen.pospuestos|length }}</span></a>
-        <a class="filter-chip {% if request.GET.seguimiento == 'turnos' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=turnos">Con turno <span class="filter-chip-count">{{ resumen.turnos|length }}</span></a>
-        <a class="filter-chip {% if request.GET.seguimiento == 'no_interesados' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=no_interesados">No interesados <span class="filter-chip-count">{{ resumen.no_interesados|length }}</span></a>
+        <a class="filter-chip {% if not request.GET.seguimiento or request.GET.seguimiento == 'accionables' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=accionables{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Requieren atención <span class="filter-chip-count">{{ resumen.accionables|length }}</span></a>
+        <a class="filter-chip {% if request.GET.seguimiento == 'todos' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=todos{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Todos <span class="filter-chip-count">{{ resumen.alertas|length }}</span></a>
+        <a class="filter-chip {% if request.GET.seguimiento == 'contactados' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=contactados{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Contactados <span class="filter-chip-count">{{ resumen.contactados|length }}</span></a>
+        <a class="filter-chip {% if request.GET.seguimiento == 'pospuestos' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=pospuestos{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Pospuestos <span class="filter-chip-count">{{ resumen.pospuestos|length }}</span></a>
+        <a class="filter-chip {% if request.GET.seguimiento == 'turnos' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=turnos{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">Con turno <span class="filter-chip-count">{{ resumen.turnos|length }}</span></a>
+        <a class="filter-chip {% if request.GET.seguimiento == 'no_interesados' %}active{% endif %}" href="{% url 'notificaciones:alertas' %}?seguimiento=no_interesados{% if request.GET.estado %}&estado={{ request.GET.estado|urlencode }}{% endif %}">No interesados <span class="filter-chip-count">{{ resumen.no_interesados|length }}</span></a>
       </div>
 
       <form method="get" action="{% url 'notificaciones:alertas' %}"
             hx-get="{% url 'notificaciones:alertas' %}" hx-target="#lista-alertas" hx-swap="outerHTML" hx-push-url="true"
             hx-trigger="input changed delay:350ms from:#id_q, change from:select">
+        {# Las píldoras de arriba eligen estado y seguimiento; el formulario solo los conserva al buscar. #}
+        {{ filtros.estado.as_hidden }}{{ filtros.seguimiento.as_hidden }}
         <div class="row g-3 align-items-end">
-          <div class="col-12 col-lg-5"><label class="form-label" for="{{ filtros.q.id_for_label }}">{{ filtros.q.label }}</label>{{ filtros.q }}</div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="{{ filtros.estado.id_for_label }}">{{ filtros.estado.label }}</label>{{ filtros.estado }}</div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="{{ filtros.tipo.id_for_label }}">{{ filtros.tipo.label }}</label>{{ filtros.tipo }}</div>
-          <div class="col-12 col-lg-3"><label class="form-label" for="{{ filtros.seguimiento.id_for_label }}">{{ filtros.seguimiento.label }}</label>{{ filtros.seguimiento }}</div>
+          <div class="col-12 col-md-7 col-lg-6"><label class="form-label" for="{{ filtros.q.id_for_label }}">{{ filtros.q.label }}</label>{{ filtros.q }}</div>
+          <div class="col-12 col-md-5 col-lg-4"><label class="form-label" for="{{ filtros.tipo.id_for_label }}">{{ filtros.tipo.label }}</label>{{ filtros.tipo }}</div>
         </div>
         <noscript><button class="btn btn-primary mt-3" type="submit">Aplicar filtros</button></noscript>
       </form>

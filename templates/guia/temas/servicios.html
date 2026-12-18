@@ -2,7 +2,7 @@
 <p>Un servicio es cada visita de una moto: fecha, kilometraje, trabajos y precio. Con eso MotoService calcula cuándo le toca volver.</p>
 <h2>Cómo registrar un servicio</h2>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Empezá por la moto o por Servicios" texto="En la ficha de la moto, <strong>Registrar servicio</strong> ya la deja elegida. En Servicios, tocá <strong>Nuevo servicio</strong>. En el celular, el botón <strong>+</strong>." %}
+  {% include "guia/_step.html" with numero=1 titulo="Empezá por la moto o por Servicios" texto="En la ficha de la moto, <strong>Registrar servicio</strong> ya la deja elegida. En Servicios, tocá <strong>Nuevo servicio</strong>. En el celular, el botón <strong>+</strong> (<strong>Servicio</strong>) de la barra de abajo." %}
   {% include "guia/_step.html" with numero=2 titulo="Buscá y elegí la moto" texto="En <strong>Buscá por patente o cliente</strong> escribí al menos 2 caracteres: patente, cliente, marca, modelo o teléfono. Elegí tocando, o con las flechas y Enter. Si te equivocaste, tocá <strong>Cambiar</strong>." %}
   {% include "guia/_step.html" with numero=3 titulo="Revisá Fecha y Estado" texto="Vienen con la fecha de hoy y <strong>Finalizado</strong>. Si la moto queda en el taller, elegí <strong>Abierto</strong>. Para una visita vieja, poné su fecha real." %}
   {% include "guia/_step.html" with numero=4 titulo="Anotá el Kilometraje" texto="El que tiene la moto en esa visita." %}
@@ -63,7 +63,7 @@
 <p>Para calcular la próxima visita, cada mantenimiento necesita una <a href="{% url 'core:guia_tema' 'mantenimientos' %}#reglas">regla activa</a>.</p>
 
 <h3 class="h5">Buscar y corregir</h3>
-<p>En Servicios filtrá con <strong>Buscar</strong>, <strong>Estado</strong> (<strong>Todos</strong>, <strong>Abierto</strong>, <strong>Finalizado</strong> o <strong>Cancelado</strong>), <strong>Desde</strong> y <strong>Hasta</strong>. Tocá <strong>Filtrar</strong>. Con <strong>Limpiar</strong> sacás los filtros. <strong>Ver servicio</strong> abre el detalle.</p>
+<p>En Servicios filtrá con <strong>Buscar</strong>, <strong>Estado</strong> (<strong>Todos</strong>, <strong>Abierto</strong>, <strong>Finalizado</strong> o <strong>Cancelado</strong>), <strong>Desde</strong> y <strong>Hasta</strong>. Tocá <strong>Filtrar</strong>. Con <strong>Limpiar</strong> sacás los filtros. Tocá una fila para abrir el servicio. El estado se ve solo si el servicio está <strong>Abierto</strong> o <strong>Cancelado</strong>; si no dice nada, está <strong>Finalizado</strong>.</p>
 <p>Para corregir un dato o cerrar un servicio abierto, tocá <strong>Editar servicio</strong> y después <strong>Guardar cambios</strong>. Vas a ver <strong>Servicio actualizado correctamente.</strong> La moto no se puede cambiar.</p>
 
 <h2 id="cancelar">Cancelar un servicio</h2>

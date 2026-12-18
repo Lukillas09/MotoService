@@ -40,13 +40,6 @@
   </nav>
 
   <div class="sidebar-bottom">
-    <div class="workshop-card">
-      <span class="avatar avatar-brand">MS</span>
-      <span class="min-width-0">
-        <strong>MotoService</strong>
-        <small>Taller de motos</small>
-      </span>
-    </div>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
       <button class="sidebar-link sidebar-logout" type="submit">

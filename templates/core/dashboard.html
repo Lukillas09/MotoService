@@ -36,16 +36,17 @@
     <section class="card attention-section" aria-labelledby="atencion-title">
       <div class="section-heading">
         <div>
-          <h2 id="atencion-title" class="h4">Requieren atención</h2>
-          <p>Lo que hay que resolver, lo más urgente primero.</p>
+          <div class="attention-heading-title">
+            <h2 id="atencion-title" class="h4">Requieren atención</h2>
+            <span class="status-badge {% if resumen_seguimientos.accionables %}status-danger{% else %}status-neutral{% endif %}">{{ resumen_seguimientos.accionables|length }} por resolver</span>
+          </div>
+          <p class="attention-subtitle">Lo que hay que resolver, lo más urgente primero.</p>
           {% if resumen_seguimientos.en_espera %}
             <p class="attention-waiting"><a href="{% url 'notificaciones:alertas' %}?seguimiento=todos">{{ resumen_seguimientos.en_espera }} en espera</a> (pospuestos, con turno o no interesados)</p>
           {% endif %}
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <span class="status-badge {% if resumen_seguimientos.accionables %}status-danger{% else %}status-neutral{% endif %}">{{ resumen_seguimientos.accionables|length }} por resolver</span>
-          <a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'notificaciones:alertas' %}">Ver todas las alertas</a>
-        </div>
+        {# Sin envoltorio: oculto en móvil no deja un hueco con gap en el encabezado. #}
+        <a class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex" href="{% url 'notificaciones:alertas' %}">Ver todas las alertas</a>
       </div>
 
       {% if alertas_prioritarias %}
@@ -53,18 +54,20 @@
           {% for alerta in alertas_prioritarias %}
             {% with tecnica=alerta.alerta_tecnica %}
             <article class="attention-row {% if tecnica.estado.value == 'VENCIDO' %}attention-row-danger{% else %}attention-row-warning{% endif %}" style="--i: {{ forloop.counter0 }}">
-              <div class="attention-row-moto">
+              <a class="attention-row-moto" href="{% url 'motos:detail' tecnica.moto.pk %}">
                 <span class="plate-chip">{{ tecnica.moto.patente|default:"Sin patente" }}</span>
                 <div class="min-width-0">
-                  <a class="attention-row-title" href="{% url 'motos:detail' tecnica.moto.pk %}">{{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}</a>
+                  <strong class="attention-row-title">{{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}</strong>
                   <small>{{ tecnica.moto.cliente.nombre_completo }}</small>
                 </div>
-              </div>
+              </a>
               <div class="attention-row-job">
                 <div class="attention-row-job-head">
                   <h3>{{ tecnica.tipo_mantenimiento.nombre }}</h3>
-                  <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
-                  <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>
+                  <div class="attention-row-badges">
+                    <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
+                    <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>
+                  </div>
                 </div>
                 {% include "shared/medidor_service.html" with alerta=tecnica %}
               </div>
@@ -128,9 +131,11 @@
                   </small>
                   <small>{% if servicio.estado != 'FINALIZADO' %}<span class="d-sm-none">{{ servicio.get_estado_display }} · </span>{% endif %}{{ servicio.cliente.nombre_completo }}{% if servicio.cliente_id != servicio.moto.cliente_id %} (cliente histórico){% endif %}</small>
                 </span>
-                <span class="recent-service-side">
-                  <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
-                </span>
+                {% if servicio.estado != 'FINALIZADO' %}
+                  <span class="recent-service-side">
+                    <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
+                  </span>
+                {% endif %}
               </a>
             </li>
           {% endfor %}

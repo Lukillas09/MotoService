@@ -15,7 +15,7 @@
           <div class="min-width-0">
             <div class="d-flex flex-wrap align-items-center gap-2">
               <h1 class="page-title text-break">{{ cliente.nombre_completo }}</h1>
-              {% if not cliente.activo %}<span class="status-badge status-neutral">Archivado</span>{% else %}<span class="status-badge status-success">Activo</span>{% endif %}
+              {% if not cliente.activo %}<span class="status-badge status-neutral">Archivado</span>{% endif %}
             </div>
             <p class="page-subtitle">Cliente del taller · {{ cliente.motos_activas|length }} moto{{ cliente.motos_activas|length|pluralize:"s" }} activa{{ cliente.motos_activas|length|pluralize:"s" }}</p>
           </div>
@@ -24,9 +24,9 @@
           {% contacto_cliente cliente variante="detalle" %}
           <a class="btn btn-outline-primary" href="{% url 'clientes:update' cliente.pk %}">{% include "shared/icon.html" with name="edit" %}Editar</a>
           {% if cliente.activo %}
-            <form method="post" action="{% url 'clientes:archive' cliente.pk %}" data-confirm-title="¿Archivar este cliente?" data-confirm-message="El cliente deja de aparecer en los listados y en la búsqueda. Sus motos conservan su estado actual. Podés restaurarlo después." data-confirm-button="Archivar cliente" data-confirm-tone="danger">
+            <form class="ms-lg-3" method="post" action="{% url 'clientes:archive' cliente.pk %}" data-confirm-title="¿Archivar este cliente?" data-confirm-message="El cliente deja de aparecer en los listados y en la búsqueda. Sus motos conservan su estado actual. Podés restaurarlo después." data-confirm-button="Archivar cliente" data-confirm-tone="danger">
               {% csrf_token %}
-              <button class="btn btn-outline-danger" type="submit">{% include "shared/icon.html" with name="archive" %}Archivar</button>
+              <button class="btn btn-link btn-archivar" type="submit">{% include "shared/icon.html" with name="archive" %}Archivar</button>
             </form>
           {% else %}
             <form method="post" action="{% url 'clientes:restore' cliente.pk %}">
@@ -46,26 +46,27 @@
   <section class="card mb-4" aria-labelledby="datos-cliente">
     <div class="card-body p-4">
       <div class="section-heading">
-        <div class="d-flex align-items-center gap-2">
-          <span class="section-icon">{% include "shared/icon.html" with name="user" %}</span>
-          <div><h2 id="datos-cliente" class="h5">Datos de contacto</h2><p>Información disponible para identificar y contactar al cliente.</p></div>
-        </div>
+        <div><h2 id="datos-cliente" class="h5">Datos de contacto</h2><p>Información disponible para identificar y contactar al cliente.</p></div>
       </div>
-      <dl class="row detail-grid mb-0 g-3">
-        <div class="col-12 col-md-6"><dt>Teléfono</dt><dd>{{ cliente.telefono|default:"Sin registrar" }}</dd></div>
-        <div class="col-12 col-md-6"><dt>Email</dt><dd class="text-break">{{ cliente.email|default:"Sin registrar" }}</dd></div>
-        <div class="col-12"><dt>Dirección</dt><dd>{{ cliente.direccion|default:"Sin registrar" }}</dd></div>
-        <div class="col-12"><dt>Observaciones</dt><dd class="preserve-lines">{{ cliente.observaciones|default:"Sin observaciones" }}</dd></div>
-      </dl>
+      {% if cliente.telefono or cliente.email or cliente.direccion or cliente.observaciones %}
+        <dl class="row detail-grid mb-0 g-3">
+          {% if cliente.telefono %}<div class="col-12 col-md-6"><dt>Teléfono</dt><dd>{{ cliente.telefono }}</dd></div>{% endif %}
+          {% if cliente.email %}<div class="col-12 col-md-6"><dt>Email</dt><dd class="text-break">{{ cliente.email }}</dd></div>{% endif %}
+          {% if cliente.direccion %}<div class="col-12"><dt>Dirección</dt><dd>{{ cliente.direccion }}</dd></div>{% endif %}
+          {% if cliente.observaciones %}<div class="col-12"><dt>Observaciones</dt><dd class="preserve-lines">{{ cliente.observaciones }}</dd></div>{% endif %}
+        </dl>
+      {% else %}
+        <p class="text-secondary mb-0">Todavía no cargaste teléfono, email, dirección ni observaciones.</p>
+      {% endif %}
+      {% if not cliente.telefono or not cliente.email or not cliente.direccion or not cliente.observaciones %}
+        <a class="btn btn-link px-0 mt-2" href="{% url 'clientes:update' cliente.pk %}">Completar datos</a>
+      {% endif %}
     </div>
   </section>
 
   <section aria-labelledby="motos-cliente">
     <div class="section-heading">
-      <div class="d-flex align-items-center gap-2">
-        <span class="section-icon">{% include "shared/icon.html" with name="moto-solid" %}</span>
-        <div><h2 id="motos-cliente" class="h4">Motos</h2><p>Vehículos activos asociados a este cliente.</p></div>
-      </div>
+      <div><h2 id="motos-cliente" class="h4">Motos</h2><p>Vehículos activos asociados a este cliente.</p></div>
       {% if cliente.activo %}<a class="btn btn-primary" href="{% url 'motos:create' %}?cliente={{ cliente.pk }}">{% include "shared/icon.html" with name="plus" %}Agregar moto</a>{% endif %}
     </div>
 
@@ -77,9 +78,8 @@
               <div class="moto-card-body">
                 <div class="moto-card-copy">
                   <span class="plate-chip align-self-start">{{ moto.patente|default:"Sin patente" }}</span>
-                  <h3>{{ moto.marca }} {{ moto.modelo }}</h3>
+                  <h3><a class="stretched-link moto-card-link" href="{% url 'motos:detail' moto.pk %}">{{ moto.marca }} {{ moto.modelo }}</a></h3>
                   <p>{% if moto.kilometraje_actual != None %}{{ moto.kilometraje_actual|miles }} km{% else %}Kilometraje sin registrar{% endif %}</p>
-                  <div class="moto-card-actions"><a class="btn btn-sm btn-primary" href="{% url 'motos:detail' moto.pk %}">Ver moto</a></div>
                 </div>
               </div>
             </article>

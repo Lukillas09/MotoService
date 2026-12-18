@@ -10,18 +10,16 @@
                 <span class="plate-chip">{{ moto.patente|default:"Sin patente" }}</span>
                 {% if not moto.activo %}<span class="status-badge status-neutral">Archivada</span>{% endif %}
               </div>
-              <h2>{{ moto.marca }} {{ moto.modelo }}</h2>
+              <h2><a class="stretched-link moto-card-link" href="{% url 'motos:detail' moto.pk %}">{{ moto.marca }} {{ moto.modelo }}</a></h2>
               <p>{{ moto.cliente.nombre_completo }}</p>
               <p>{% if moto.kilometraje_actual != None %}{{ moto.kilometraje_actual|miles }} km{% else %}Kilometraje sin registrar{% endif %}</p>
-              <div class="moto-card-actions">
-                <a class="btn btn-sm btn-primary" href="{% url 'motos:detail' moto.pk %}">Ver moto</a>
-                <a class="btn btn-sm btn-outline-secondary" href="{% url 'motos:update' moto.pk %}">Editar</a>
-                {% if not moto.activo %}
+              {% if not moto.activo %}
+                <div class="moto-card-actions">
                   <form method="post" action="{% url 'motos:restore' moto.pk %}">
                     {% csrf_token %}<button class="btn btn-sm btn-success" type="submit">Restaurar</button>
                   </form>
-                {% endif %}
-              </div>
+                </div>
+              {% endif %}
             </div>
           </div>
         </article>

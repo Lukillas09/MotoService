@@ -5,13 +5,13 @@
 <ol>
   <li>Entrá en <strong>Mantenimientos</strong> (en el celular, <strong>Más</strong> → <strong>Mantenimientos</strong>). Se abre <strong>Alertas de mantenimiento</strong>.</li>
   <li>Al entrar ves solo las que <strong>Requieren atención</strong>.</li>
-  <li>Para achicar la lista, elegí <strong>Todos</strong>, <strong>Vencidos</strong> o <strong>Próximos</strong>, filtrá por <strong>Mantenimiento</strong> o buscá en <strong>Patente, moto, cliente o teléfono</strong>.</li>
-  <li>Según lo que ya hablaste con el cliente, podés ver <strong>Todos</strong>, <strong>Contactados</strong>, <strong>Pospuestos</strong>, <strong>Con turno</strong> o <strong>No interesados</strong>.</li>
-  <li>En cada alerta, tocá <strong>Gestionar</strong> para <a href="{% url 'core:guia_tema' 'seguimiento' %}#whatsapp">contactar al cliente</a> o <strong>Ver moto</strong> para abrir su ficha.</li>
+  <li>Para achicar la lista, tocá <strong>Todos</strong>, <strong>Vencidos</strong> o <strong>Próximos</strong> (<strong>Estado técnico</strong>). Después, si querés, elegí un <strong>Mantenimiento</strong> o buscá en <strong>Patente, moto, cliente o teléfono</strong>. Al buscar se conserva lo que elegiste arriba.</li>
+  <li>Según lo que ya hablaste con el cliente (<strong>Estado de seguimiento</strong>), podés ver <strong>Todos</strong>, <strong>Contactados</strong>, <strong>Pospuestos</strong>, <strong>Con turno</strong> o <strong>No interesados</strong>.</li>
+  <li>En cada alerta, tocá <strong>Gestionar</strong> para <a href="{% url 'core:guia_tema' 'seguimiento' %}#whatsapp">contactar al cliente</a>. Para abrir la ficha de la moto, tocá el mantenimiento, la moto o la patente.</li>
 </ol>
 <p>Cuando la moto venga, tocá <strong>Registrar servicio</strong>. La alerta se actualiza cuando el servicio queda <strong>Finalizado</strong>.</p>
 {% if es_propietario_actual %}
-<p>Vos además tenés las pestañas <strong>Alertas</strong> y <strong>Configuración</strong>, y el botón <strong>Configurar reglas</strong>.</p>
+<p>Vos además tenés las pestañas <strong>Alertas</strong> y <strong>Configuración</strong>. Las reglas se abren desde <strong>Configuración</strong>.</p>
 {% endif %}
 
 <h2>Cómo se calcula la próxima visita</h2>
@@ -33,6 +33,7 @@
   <dt><span class="badge {{ 'SIN_REGISTRO'|mantenimiento_badge }}">Sin registro</span></dt><dd>Esa moto no tiene ese mantenimiento anotado en un servicio.</dd>
   <dt><span class="badge {{ 'DATOS_INSUFICIENTES'|mantenimiento_badge }}">Datos insuficientes</span></dt><dd>Falta un dato para calcular. Por ejemplo, la regla es solo por kilómetros y no hay kilometraje anotado.</dd>
 </dl>
+<p><strong>Vencido</strong> y <strong>Próximo</strong> se ven como carteles de color (rojo y ámbar) porque son los que hay que atender. <strong>Al día</strong> (punto verde), <strong>Sin registro</strong> y <strong>Datos insuficientes</strong> (punto gris) son texto apagado con un punto de color, sin cartel: no piden nada.</p>
 <p>La lista de alertas muestra solo <strong>Vencido</strong> y <strong>Próximo</strong>. Los demás estados se ven en la <a href="{% url 'core:guia_tema' 'motos' %}#ficha">ficha de la moto</a>. Al cargar un servicio, el panel <a href="{% url 'core:guia_tema' 'servicios' %}#proximos-cambios"><strong>Próximos cambios</strong></a> te dice cuánto falta.</p>
 {% include "guia/_screenshot.html" with captura=capturas.mantenimientos %}
 
@@ -40,7 +41,7 @@
 <p>MotoService trae 11 tipos de mantenimiento, como <strong>Cambio de aceite</strong> o <strong>Filtro de aceite</strong>, sin intervalos ni alertas: se ven como <strong>Sin alertas</strong>. Hasta que se configuren, no avisan.</p>
 {% if es_propietario_actual %}
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Entrá en Mantenimientos" texto="Tocá <strong>Configurar reglas</strong> para abrir <strong>Reglas de mantenimiento</strong>." %}
+  {% include "guia/_step.html" with numero=1 titulo="Entrá en Mantenimientos" texto="Tocá la pestaña <strong>Configuración</strong> para abrir <strong>Reglas de mantenimiento</strong>." %}
   {% include "guia/_step.html" with numero=2 titulo="Elegí el mantenimiento" texto="Tocá <strong>Editar</strong>. Si te falta un trabajo, agregalo con <strong>Nuevo tipo</strong>." %}
   {% include "guia/_step.html" with numero=3 titulo="Activá el recordatorio" texto="Dejá marcado <strong>Activo</strong> y marcá <strong>Participa en alertas de mantenimiento</strong>." %}
   {% include "guia/_step.html" with numero=4 titulo="Configurá el intervalo" texto="Completá <strong>Cada cuántos meses</strong>, <strong>Cada cuántos kilómetros</strong> o los dos." %}
@@ -62,7 +63,7 @@
   <li>El cliente y la moto no están archivados.</li>
   <li>Puede que todavía no sea el momento y la moto esté <strong>Al día</strong>.</li>
   <li>Si la regla es solo por kilómetros y falta el kilometraje, queda en <strong>Datos insuficientes</strong>.</li>
-  <li>Un filtro puede estar escondiéndola: en seguimiento elegí <strong>Todos</strong> y borrá la búsqueda.</li>
+  <li>Un filtro puede estar escondiéndola: en <strong>Estado de seguimiento</strong> elegí <strong>Todos</strong> y borrá la búsqueda.</li>
 </ul>
 <p>Si la pantalla dice <strong>Configurá la primera regla</strong> o <strong>Todavía no hay reglas de mantenimiento</strong>, ninguna regla tiene las alertas activadas.</p>
 <div class="d-flex flex-wrap gap-2">

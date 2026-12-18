@@ -63,10 +63,22 @@
   content: "";
 }
 
-/* Las tarjetas de listado tienen botones adentro: tocar «Ver» o «Contactar» no las hunde. */
-.record-card:active:not(:has(a:active, button:active)),
+/* Las tarjetas de listado tienen botones adentro: tocar «Contactar» no las hunde. El enlace que
+   cubre toda la tarjeta (.stretched-link) sí: tocar la tarjeta es tocar ese enlace. */
+.record-card:active:not(:has(a:not(.stretched-link):active, button:active)),
 .interactive-card:active {
   scale: 0.985;
+}
+
+/* Con un enlace que cubre la tarjeta, el foco por teclado se dibuja en la tarjeta entera: el
+   contorno del enlace quedaría recortado por el título (overflow: hidden). */
+.record-card .stretched-link:focus-visible {
+  outline: none;
+}
+
+.record-card:has(.stretched-link:focus-visible) {
+  outline: 0.16rem solid var(--focus-ring);
+  outline-offset: 0.16rem;
 }
 
 /* Una tarjeta elevada no tapa el menú abierto de su vecina. */
@@ -186,6 +198,21 @@
   --bs-btn-hover-border-color: var(--color-danger);
   --bs-btn-active-bg: var(--color-danger-soft);
   --bs-btn-active-color: var(--color-danger-strong);
+}
+
+/* Archivar: acción destructiva discreta (texto rojo sin borde), separada de las principales.
+   Subrayado sólo al apuntarla o enfocarla; 44 px de alto para el dedo. */
+.btn-archivar {
+  --bs-btn-color: var(--color-danger-strong);
+  --bs-btn-hover-color: var(--color-danger-strong);
+  --bs-btn-active-color: var(--color-danger-strong);
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.btn-archivar:hover,
+.btn-archivar:focus-visible {
+  text-decoration: underline;
 }
 
 .btn-success {
@@ -496,6 +523,29 @@ legend {
   border-color: var(--color-neutral-border);
 }
 
+/* Estado técnico sin urgencia (al día, sin registro, datos insuficientes): texto calmo
+   con el punto del estado, sin caja, para que solo Vencido y Próximo se lean primero. */
+.status-calm {
+  min-height: 1.6rem;
+  padding-inline: 0;
+  color: var(--color-muted);
+  background: transparent;
+  border-color: transparent;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.status-calm.status-success::before {
+  background: var(--color-success);
+}
+
+.status-calm.status-neutral::before {
+  background: var(--color-text-soft);
+}
+
 /* Patente Mercosur: placa blanca con franja azul superior, letras negras espaciadas.
    Es la cara de cada moto: no hay fotos. */
 .plate-chip {
@@ -667,7 +717,10 @@ legend {
   white-space: nowrap;
 }
 
+/* Por encima del enlace que cubre la tarjeta, para que Restaurar no abra la ficha. */
 .moto-card-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   margin-top: auto;
   padding-top: 0.7rem;
@@ -675,10 +728,22 @@ legend {
   gap: 0.45rem;
 }
 
+/* Enlace que cubre toda la tarjeta de moto (lista de motos y ficha del cliente). */
+.moto-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .record-card:hover .person-card-link,
+  .record-card:hover .moto-card-link {
+    color: var(--color-primary);
+  }
+}
+
 .person-card {
   display: flex;
-  min-height: 8.5rem;
-  padding: 1rem;
+  padding: 0.9rem 1rem;
   align-items: flex-start;
   gap: 0.85rem;
 }
@@ -704,11 +769,26 @@ legend {
   font-size: 1.35rem;
 }
 
+/* Texto a la izquierda y acciones a la derecha. Si Contactar no entra al lado, baja debajo del
+   texto, alineado con él (no con el avatar). */
 .person-card-content {
   display: flex;
   min-width: 0;
   flex: 1;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+
+.person-card-text {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+/* Toda la tarjeta es el enlace a la ficha (.stretched-link); las acciones quedan por encima. */
+.person-card-link {
+  color: inherit;
+  text-decoration: none;
 }
 
 .person-card-content h2,
@@ -724,9 +804,10 @@ legend {
 }
 
 .person-card-meta {
-  display: grid;
-  margin-top: 0.4rem;
-  gap: 0.25rem;
+  display: flex;
+  margin-top: 0.3rem;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
   color: var(--color-muted);
   font-size: 0.9rem;
 }
@@ -743,9 +824,10 @@ legend {
 }
 
 .person-card-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
-  margin-top: auto;
-  padding-top: 0.75rem;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
@@ -871,6 +953,11 @@ legend {
   background: var(--surface-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
+}
+
+/* Bloque de dos datos (ficha de moto: Año y Kilometraje). */
+.detail-stat-grid-dos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .detail-stat {

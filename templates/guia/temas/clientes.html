@@ -11,7 +11,7 @@
 {% include "guia/_screenshot.html" with captura=capturas.clientes %}
 
 <h3 class="h5">Cómo encontrar un cliente</h3>
-<p>Elegí <strong>Activos</strong> o <strong>Archivados</strong> y escribí en <strong>Nombre, apellido, teléfono o email</strong>. Tocá <strong>Ver cliente</strong> para abrir la ficha.</p>
+<p>Elegí <strong>Activos</strong> o <strong>Archivados</strong> y escribí en <strong>Nombre, apellido, teléfono o email</strong>. Tocá el nombre o la tarjeta del cliente para abrir su ficha. En la ficha, tocá una de sus motos para abrir la ficha de esa moto.</p>
 
 <h2 id="contacto-rapido">Contacto rápido</h2>
 <ol class="guide-steps">
@@ -24,11 +24,12 @@
 
 <h2 id="editar">Editar datos</h2>
 <p>Abrí la ficha y tocá <strong>Editar</strong>. Corregí y tocá <strong>Guardar cambios</strong>. Vas a ver <strong>Cliente actualizado correctamente.</strong></p>
+<p>En la ficha, <strong>Datos de contacto</strong> muestra solo lo que cargaste. Si falta algo, tocá <strong>Completar datos</strong>.</p>
 
 <h2 id="archivar">Archivar y restaurar</h2>
 <p>Los clientes no se borran. Si alguien ya no viene, archivalo: <strong>archivar no elimina el historial</strong>.</p>
 <ol class="guide-steps">
-  {% include "guia/_step.html" with numero=1 titulo="Tocá Archivar en la ficha" texto="Aparece <strong>¿Archivar este cliente?</strong>" %}
+  {% include "guia/_step.html" with numero=1 titulo="Tocá Archivar en la ficha" texto="Es el texto rojo, aparte de los otros botones. Aparece <strong>¿Archivar este cliente?</strong>" %}
   {% include "guia/_step.html" with numero=2 titulo="Tocá Archivar cliente" texto="Vas a ver <strong>Cliente archivado. Sus motos conservaron su estado actual.</strong>" %}
   {% include "guia/_step.html" with numero=3 titulo="Para recuperarlo, entrá en Archivados" texto="En el listado tocá <strong>Restaurar</strong>. En su ficha, <strong>Restaurar cliente</strong>." %}
 </ol>
@@ -37,7 +38,7 @@
 <h2>Si algo no sale</h2>
 <dl>
   <dt>Ingresá el nombre del cliente.</dt><dd>Falta el <strong>Nombre</strong>. Completalo y guardá de nuevo.</dd>
-  <dt>No puedo llamar o mandar WhatsApp</dt><dd>Tocá <strong>Editar</strong> y revisá el teléfono. Cargá un solo número, con código de área. Sin letras ni aclaraciones.</dd>
+  <dt>No puedo llamar o mandar WhatsApp</dt><dd>Abrí la ficha, tocá <strong>Editar</strong> y revisá el teléfono. Cargá un solo número, con código de área. Sin letras ni aclaraciones.</dd>
   <dt>No encuentro un cliente</dt><dd>Probá también en <strong>Archivados</strong>. Más en <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#busqueda">cómo buscar</a>.</dd>
   <dt>No puedo agregarle una moto</dt><dd>Está archivado: no tiene <strong>Agregar moto</strong> ni aparece en <strong>Propietario</strong>. Tocá <strong>Restaurar cliente</strong>.</dd>
 </dl>

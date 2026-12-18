@@ -20,16 +20,20 @@ No se usó Supabase ni información del entorno habitual. Antes de incorporarlas
 
 Método: Playwright con Chromium, modo claro, ventana de 1383 px de ancho (el área de contenido queda de 1120 px), recorte de 1120×872 y conversión a WebP con `canvas`. `08-seguimiento.webp` es el panel lateral, de 496×1000, recortado desde debajo de la barra superior.
 
-`01-dashboard.webp` se volvió a tomar el 17/12/2026 sobre la versión 1.3.4, con el mismo método, porque Inicio cambió (tira de tres indicadores, «por resolver» y «en espera»). Usa otra base SQLite temporal, también con datos ficticios y distintos de los de las demás capturas: usuario `Operador`, seis clientes con nombres inventados (por ejemplo «Ramón Acosta», «Marcela Ríos» y «Sofía Benítez»), patentes ficticias (`A123BCD`, `AB123CD`, `AD789GH`…), sin teléfonos reales y una alerta pospuesta para que se vea la línea «en espera».
+`01-dashboard.webp` se volvió a tomar el 17/12/2026 sobre la versión 1.3.4, con el mismo método, porque Inicio cambió (tira de tres indicadores, «por resolver» y «en espera»). Se retomó el 18/12/2026 sobre la versión 1.3.5 (el cartel pasó junto al título y toda la zona de patente, moto y cliente de cada fila es un enlace), con los mismos datos ficticios. Usa otra base SQLite temporal, también con datos ficticios y distintos de los de las demás capturas: usuario `Operador`, seis clientes con nombres inventados (por ejemplo «Ramón Acosta», «Marcela Ríos» y «Sofía Benítez»), patentes ficticias (`A123BCD`, `AB123CD`, `AD789GH`…), sin teléfonos reales y una alerta pospuesta para que se vea la línea «en espera».
+
+`04-moto-ficha.webp` y `06-mantenimientos.webp` se rehicieron el 18/12/2026 para la versión 1.3.6, con el mismo método, porque la ficha de la moto (grilla con Año y Kilometraje, «Archivar» discreto, «Completar datos» en Información de la moto) y las alertas (filtros solo con píldoras, sin «Configurar reglas» en el encabezado, bloque de la moto enlazado) cambiaron. Usan los mismos datos ficticios de la segunda base temporal de `01-dashboard.webp` (por ejemplo, la moto `AB123CD` de «Marcela Ríos» y la alerta de `A123BCD` de «Ramón Acosta»), así que ya no muestran la moto `DEMO01`.
+
+`04-moto-ficha.webp` se rehízo de nuevo el 18/12/2026 para la versión 1.3.8, con el mismo método y los mismos datos ficticios, porque la ficha de la moto cambió (estado técnico en texto con punto, sin cuadraditos de ícono en los títulos de sección, historial que se abre tocando la visita).
 
 Assets:
 
-- `01-dashboard.webp`: Inicio, indicadores y Requieren atención con el medidor (retomada en la 1.3.4);
+- `01-dashboard.webp`: Inicio, indicadores y Requieren atención con el medidor (retomada en la 1.3.5);
 - `02-clientes-nuevo.webp`: formulario Nuevo cliente;
 - `03-moto-nueva.webp`: formulario Nueva moto;
-- `04-moto-ficha.webp`: ficha, Registrar servicio y Estado de mantenimientos;
+- `04-moto-ficha.webp`: ficha, Registrar servicio y Estado de mantenimientos (retomada en la 1.3.8);
 - `05-servicio-nuevo.webp`: Nuevo servicio con Próximos cambios (se conserva la de la versión 1.3.0: la pantalla no cambió);
-- `06-mantenimientos.webp`: alertas, filtros y estado técnico;
+- `06-mantenimientos.webp`: alertas, filtros y estado técnico (retomada en la 1.3.6);
 - `07-configuracion.webp`: regla de mantenimiento;
 - `08-seguimiento.webp`: panel de seguimiento;
 - `09-exportaciones.webp`: CSV, Excel y backup;
