@@ -331,6 +331,18 @@ class SeguimientoViewTests(TestCase):
         self.assertIn('name="q"', formulario)
         self.assertRegex(formulario, r'<select[^>]*name="tipo"')
 
+    def test_pildoras_combinan_estado_tecnico_y_seguimiento(self):
+        html = self.pagina_alertas(estado="VENCIDO", seguimiento="todos")
+
+        # Sin los desplegables, cada grupo de píldoras conserva lo elegido en el otro.
+        self.assertIn("?seguimiento=contactados&estado=VENCIDO", html)
+        self.assertIn("?estado=PROXIMO&seguimiento=todos", html)
+
+    def test_pildoras_de_seguimiento_sin_estado_no_agregan_el_parametro(self):
+        html = self.pagina_alertas()
+
+        self.assertIn('?seguimiento=contactados"', html)
+
     def test_formulario_sin_filtros_arranca_en_requieren_atencion_y_todos_los_estados(self):
         formulario = self.formulario_de_alertas(self.pagina_alertas())
 
