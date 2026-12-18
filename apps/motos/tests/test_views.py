@@ -192,6 +192,115 @@ class MotoViewTests(TestCase):
         self.assertContains(response, "32.450 km")
         self.assertContains(response, "Todavía no hay servicios registrados.")
 
+    def test_detalle_no_repite_la_patente_en_la_grilla_de_datos(self):
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertContains(response, "AF123XY")
+        self.assertNotContains(response, "<span>Patente</span>")
+        self.assertContains(response, "<span>Año</span>")
+        self.assertContains(response, "<span>Kilometraje</span>")
+        self.assertContains(response, "detail-stat-grid detail-stat-grid-dos")
+
+    def test_detalle_no_muestra_badge_activa_y_si_archivada(self):
+        activa = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+        archivada = self.client.get(
+            reverse("motos:detail", args=(self.moto_archivada.pk,))
+        )
+
+        self.assertNotContains(activa, 'status-success">Activa</span>')
+        self.assertNotContains(activa, 'status-neutral">Archivada</span>')
+        self.assertContains(archivada, 'status-neutral">Archivada</span>')
+        self.assertContains(archivada, "Restaurar moto")
+
+    def test_detalle_archivar_es_un_enlace_discreto_que_conserva_la_confirmacion(self):
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertContains(
+            response,
+            f'action="{reverse("motos:archive", args=(self.moto.pk,))}"',
+        )
+        self.assertContains(response, 'method="post"')
+        self.assertContains(response, 'data-confirm-tone="danger"')
+        self.assertContains(response, 'class="btn btn-link btn-archivar" type="submit"')
+
+    def test_detalle_sin_datos_opcionales_invita_a_completarlos(self):
+        moto = Moto.objects.create(
+            cliente=self.cliente, patente="AB111CD", marca="Zanella", modelo="ZB"
+        )
+
+        response = self.client.get(reverse("motos:detail", args=(moto.pk,)))
+
+        self.assertContains(
+            response,
+            "Todavía no cargaste cilindrada, color, chasis, motor ni observaciones.",
+        )
+        self.assertContains(response, "Completar datos")
+        self.assertContains(
+            response, f'href="{reverse("motos:update", args=(moto.pk,))}"'
+        )
+        self.assertNotContains(response, "<dt>Cilindrada</dt>")
+
+    def test_detalle_muestra_solo_los_datos_cargados(self):
+        moto = Moto.objects.create(
+            cliente=self.cliente,
+            patente="AB222CD",
+            marca="Zanella",
+            modelo="ZB",
+            color="Rojo",
+        )
+
+        response = self.client.get(reverse("motos:detail", args=(moto.pk,)))
+
+        self.assertContains(response, "<dt>Color</dt><dd>Rojo</dd>")
+        self.assertContains(response, "Rojo</span>")
+        self.assertNotContains(response, "· Rojo")
+        self.assertNotContains(response, "<dt>Número de chasis</dt>")
+        self.assertNotContains(response, "Todavía no cargaste")
+        self.assertContains(response, "Completar datos")
+
+    def test_detalle_con_todos_los_datos_no_ofrece_completarlos(self):
+        moto = Moto.objects.create(
+            cliente=self.cliente,
+            patente="AB333CD",
+            marca="Zanella",
+            modelo="ZB",
+            cilindrada_cc=110,
+            color="Azul",
+            numero_chasis="CH-1",
+            numero_motor="MO-1",
+            observaciones="Sin novedades",
+        )
+
+        response = self.client.get(reverse("motos:detail", args=(moto.pk,)))
+
+        self.assertContains(response, "· Azul")
+        self.assertContains(response, "<dt>Observaciones</dt>")
+        self.assertNotContains(response, "Completar datos")
+
+    def test_historial_muestra_badge_solo_si_el_servicio_no_esta_finalizado(self):
+        Servicio.objects.create(
+            moto=self.moto,
+            fecha=timezone.localdate(),
+            estado=Servicio.Estado.FINALIZADO,
+        )
+        Servicio.objects.create(
+            moto=self.moto,
+            fecha=timezone.localdate(),
+            estado=Servicio.Estado.ABIERTO,
+        )
+
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertNotContains(response, ">Finalizado</span>")
+        self.assertContains(response, ">Abierto</span>")
+
+    def test_historial_acorta_el_boton_nuevo_servicio_en_celular(self):
+        response = self.client.get(reverse("motos:detail", args=(self.moto.pk,)))
+
+        self.assertContains(response, "text-nowrap")
+        self.assertContains(response, '<span class="d-none d-sm-inline">Nuevo servicio</span>')
+        self.assertContains(response, '<span class="d-sm-none">Servicio</span>')
+
     def test_detalle_muestra_estados_de_todas_las_reglas_activas(self):
         aceite = TipoMantenimiento.objects.get(nombre="Cambio de aceite")
         aceite.genera_recordatorio = True
@@ -221,6 +330,8 @@ class MotoViewTests(TestCase):
         self.assertEqual(estados["Cambio de aceite"], EstadoMantenimiento.PROXIMO)
         self.assertEqual(estados["Filtro de aire"], EstadoMantenimiento.SIN_REGISTRO)
         self.assertContains(response, "Estado de mantenimientos")
+        self.assertContains(response, 'class="maintenance-state-head" aria-hidden="true"')
+        self.assertContains(response, "alert-cell-label maintenance-state-label")
         self.assertContains(response, "33.000 km")
         self.assertContains(response, "Sin registro")
         self.assertContains(response, "https://wa.me/")

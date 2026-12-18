@@ -65,6 +65,38 @@ class ClienteViewTests(TestCase):
         self.assertContains(response, "1 moto activa")
         self.assertNotContains(response, "Martín")
 
+    def test_listado_enlaza_toda_la_tarjeta_a_la_ficha_sin_ver_ni_editar(self):
+        response = self.client.get(reverse("clientes:list"))
+
+        detalle = reverse("clientes:detail", args=(self.cliente.pk,))
+        self.assertContains(
+            response,
+            f'<a class="stretched-link person-card-link" href="{detalle}">Carlos González</a>',
+        )
+        self.assertNotContains(response, "Ver cliente")
+        self.assertNotContains(
+            response, reverse("clientes:update", args=(self.cliente.pk,))
+        )
+        self.assertContains(response, 'aria-label="Contactar a Carlos González"')
+        self.assertNotContains(response, "Restaurar")
+
+    def test_listado_de_archivados_conserva_restaurar_y_enlaza_a_la_ficha(self):
+        response = self.client.get(
+            reverse("clientes:list"), {"estado": "archivados"}
+        )
+
+        detalle = reverse("clientes:detail", args=(self.archivado.pk,))
+        self.assertContains(response, f'class="stretched-link person-card-link" href="{detalle}"')
+        self.assertContains(response, 'status-neutral">Archivado</span>')
+        self.assertContains(
+            response,
+            f'action="{reverse("clientes:restore", args=(self.archivado.pk,))}"',
+        )
+        self.assertNotContains(response, "Ver cliente")
+        self.assertNotContains(
+            response, reverse("clientes:update", args=(self.archivado.pk,))
+        )
+
     def test_listado_muestra_contacto_rapido_sin_crear_seguimiento(self):
         response = self.client.get(reverse("clientes:list"))
 
@@ -172,6 +204,93 @@ class ClienteViewTests(TestCase):
         )
         self.assertContains(response, 'target="_blank"')
         self.assertContains(response, 'rel="noopener noreferrer"')
+
+    def test_detalle_no_muestra_badge_activo_y_si_archivado(self):
+        activo = self.client.get(reverse("clientes:detail", args=(self.cliente.pk,)))
+        archivado = self.client.get(
+            reverse("clientes:detail", args=(self.archivado.pk,))
+        )
+
+        self.assertNotContains(activo, 'status-success">Activo</span>')
+        self.assertNotContains(activo, 'status-neutral">Archivado</span>')
+        self.assertContains(archivado, 'status-neutral">Archivado</span>')
+        self.assertNotContains(archivado, 'status-success">Activo</span>')
+
+    def test_detalle_archivar_es_un_enlace_discreto_que_conserva_la_confirmacion(self):
+        response = self.client.get(
+            reverse("clientes:detail", args=(self.cliente.pk,))
+        )
+
+        self.assertContains(
+            response,
+            f'action="{reverse("clientes:archive", args=(self.cliente.pk,))}"',
+        )
+        self.assertContains(response, 'data-confirm-tone="danger"')
+        self.assertContains(response, 'class="btn btn-link btn-archivar" type="submit"')
+
+    def test_detalle_sin_datos_opcionales_invita_a_completarlos(self):
+        cliente = Cliente.objects.create(nombre="Ana")
+
+        response = self.client.get(
+            reverse("clientes:detail", args=(cliente.pk,))
+        )
+
+        self.assertContains(
+            response,
+            "Todavía no cargaste teléfono, email, dirección ni observaciones.",
+        )
+        self.assertContains(response, "Completar datos")
+        self.assertContains(
+            response, f'href="{reverse("clientes:update", args=(cliente.pk,))}"'
+        )
+        self.assertNotContains(response, "<dt>Teléfono</dt>")
+        self.assertNotContains(response, "Sin registrar")
+
+    def test_detalle_muestra_solo_los_datos_cargados(self):
+        cliente = Cliente.objects.create(
+            nombre="Ana", telefono="260 4999999", email="ana@example.com"
+        )
+
+        response = self.client.get(
+            reverse("clientes:detail", args=(cliente.pk,))
+        )
+
+        self.assertContains(response, '<dt>Email</dt><dd class="text-break">ana@example.com</dd>')
+        self.assertContains(response, "<dt>Teléfono</dt>")
+        self.assertNotContains(response, "<dt>Dirección</dt>")
+        self.assertNotContains(response, "<dt>Observaciones</dt>")
+        self.assertNotContains(response, "Sin registrar")
+        self.assertNotContains(response, "Todavía no cargaste")
+        self.assertContains(response, "Completar datos")
+
+    def test_detalle_con_todos_los_datos_no_ofrece_completarlos(self):
+        cliente = Cliente.objects.create(
+            nombre="Ana",
+            telefono="260 4999999",
+            email="ana@example.com",
+            direccion="Calle 1",
+            observaciones="Prefiere llamadas por la tarde.",
+        )
+
+        response = self.client.get(
+            reverse("clientes:detail", args=(cliente.pk,))
+        )
+
+        self.assertContains(response, "<dt>Dirección</dt>")
+        self.assertContains(response, "<dt>Observaciones</dt>")
+        self.assertNotContains(response, "Completar datos")
+
+    def test_detalle_enlaza_toda_la_tarjeta_de_moto_sin_boton_ver_moto(self):
+        response = self.client.get(
+            reverse("clientes:detail", args=(self.cliente.pk,))
+        )
+
+        detalle_moto = reverse("motos:detail", args=(self.moto_activa.pk,))
+        self.assertContains(
+            response,
+            f'<a class="stretched-link moto-card-link" href="{detalle_moto}">Honda Tornado XR250</a>',
+        )
+        self.assertNotContains(response, "Ver moto")
 
     def test_editar_cliente(self):
         response = self.client.post(

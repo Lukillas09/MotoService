@@ -1,42 +1,47 @@
 {% load formato %}
 {% if servicios %}
-  <div class="d-grid gap-3 stagger">
-    {% for servicio in servicios %}
-      <article style="--i: {{ forloop.counter0 }}" class="card record-card service-list-card {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
-        <div class="card-body">
-          <div class="service-cell service-primary-cell">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span>
-              <time class="small text-secondary">{{ servicio.fecha|date:"d/m/Y" }}</time>
-            </div>
-            <strong class="d-block">{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong>
-            <span class="plate-chip mt-1">{{ servicio.moto.patente|default:"Sin patente" }}</span>
-          </div>
-          <div class="service-cell">
-            <span class="service-cell-label">Cliente</span>
-            <strong>{{ servicio.cliente.nombre_completo }}</strong>
-            {% if servicio.cliente_id != servicio.moto.cliente_id %}<small class="d-block text-secondary">Cliente histórico</small>{% endif %}
-          </div>
-          <div class="service-cell">
-            <span class="service-cell-label">Trabajos realizados</span>
-            {% for realizado in servicio.mantenimientos_realizados.all %}
-              {% if forloop.first %}<strong>{{ realizado.tipo_mantenimiento.nombre }}</strong>{% else %}<small class="text-secondary"> · {{ realizado.tipo_mantenimiento.nombre }}</small>{% endif %}
-            {% empty %}
-              {% if not servicio.trabajos_adicionales %}<span class="text-secondary">Sin trabajos detallados</span>{% endif %}
-            {% endfor %}
-            {% if servicio.trabajos_adicionales %}<small class="d-block text-secondary">Otro: {{ servicio.trabajos_adicionales|truncatechars:72 }}</small>{% endif %}
-          </div>
-          <div class="service-cell service-price-cell">
-            <span class="service-cell-label">Kilometraje / precio</span>
-            <strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Sin registrar{% endif %}</strong>
-            {% if servicio.precio_total != None %}<small class="d-block text-secondary">{{ servicio.precio_total|dinero }}</small>{% endif %}
-          </div>
-          <div class="service-actions-cell d-flex justify-content-end">
-            <a class="btn btn-outline-primary" href="{% url 'servicios:detail' servicio.pk %}">Ver servicio</a>
-          </div>
-        </div>
-      </article>
-    {% endfor %}
+  {# Una sola card; cada fila es el enlace al servicio. El encabezado nombra las columnas solo en escritorio. #}
+  <div class="card service-list">
+    <div class="service-table-head" aria-hidden="true">
+      <span>Fecha</span>
+      <span>Moto</span>
+      <span>Cliente</span>
+      <span>Trabajos</span>
+      <span class="service-col-km">Km / precio</span>
+      <span>Estado</span>
+    </div>
+    <div class="stagger">
+      {% for servicio in servicios %}
+        <a style="--i: {{ forloop.counter0 }}" class="service-row {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}" href="{% url 'servicios:detail' servicio.pk %}">
+          <time class="recent-service-date service-row-date" datetime="{{ servicio.fecha|date:'Y-m-d' }}"><strong>{{ servicio.fecha|date:"d" }}</strong><span>{{ servicio.fecha|date:"M" }}</span><small>{{ servicio.fecha|date:"Y" }}</small></time>
+          <span class="recent-service-title service-row-moto"><strong>{{ servicio.moto.marca }} {{ servicio.moto.modelo }}</strong><span class="plate-chip">{{ servicio.moto.patente|default:"Sin patente" }}</span></span>
+          <span class="service-row-cliente">
+            <span class="service-row-label">Cliente</span>
+            {% if servicio.estado != 'FINALIZADO' %}<span class="d-sm-none">{{ servicio.get_estado_display }} · </span>{% endif %}
+            <span class="service-row-nombre">{{ servicio.cliente.nombre_completo }}</span>
+            {% if servicio.cliente_id != servicio.moto.cliente_id %}<small class="service-row-historico">Cliente histórico</small>{% endif %}
+          </span>
+          <span class="service-row-detalle">
+            <span class="service-row-trabajos">
+              <span class="service-row-label">Trabajos realizados</span>
+              {% with tipos=servicio.mantenimientos_realizados.all %}
+                {% for realizado in tipos %}{% if not forloop.first %} · {% endif %}{{ realizado.tipo_mantenimiento.nombre }}{% endfor %}
+                {% if servicio.trabajos_adicionales %}{% if tipos %} · {% endif %}Otro: {{ servicio.trabajos_adicionales|truncatechars:72 }}{% elif not tipos %}Sin trabajos detallados{% endif %}
+              {% endwith %}
+            </span>
+            <span class="service-row-sep" aria-hidden="true">·</span>
+            <span class="service-row-km tabular">
+              <span class="service-row-label">Kilometraje / precio</span>
+              <strong>{% if servicio.kilometraje != None %}{{ servicio.kilometraje|miles }} km{% else %}Km sin registrar{% endif %}</strong>
+              {% if servicio.precio_total != None %}<small class="service-row-precio">{{ servicio.precio_total|dinero }}</small>{% endif %}
+            </span>
+          </span>
+          {% if servicio.estado != 'FINALIZADO' %}
+            <span class="service-row-estado"><span class="badge {{ servicio.estado|estado_badge }}">{{ servicio.get_estado_display }}</span></span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
   </div>
   {% include "shared/paginacion.html" with objetivo="#servicios-resultados" etiqueta="Páginas de servicios" %}
 {% else %}

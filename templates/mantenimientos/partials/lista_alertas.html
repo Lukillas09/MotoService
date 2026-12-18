@@ -7,14 +7,12 @@
         <article class="card maintenance-alert-card" style="--i: {{ forloop.counter0 }}">
           <div class="card-body">
             <div class="maintenance-alert-grid">
-              <div class="alert-moto-cell">
-                <div class="min-width-0">
-                  <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
-                  <strong class="d-block text-truncate mt-2 text-ink">{{ tecnica.tipo_mantenimiento.nombre }}</strong>
-                  <span class="small d-block text-truncate">{{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}</span>
-                  <span class="plate-chip mt-1">{{ tecnica.moto.patente|default:"Sin patente" }}</span>
-                </div>
-              </div>
+              <a class="alert-moto-link" href="{% url 'motos:detail' tecnica.moto.pk %}">
+                <span class="badge {{ tecnica.estado|mantenimiento_badge }}">{{ tecnica.estado_label }}</span>
+                <strong class="d-block text-truncate mt-2 text-ink">{{ tecnica.tipo_mantenimiento.nombre }}</strong>
+                <span class="small d-block text-truncate">{{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}</span>
+                <span class="plate-chip mt-1">{{ tecnica.moto.patente|default:"Sin patente" }}</span>
+              </a>
 
               <div class="alert-cell">
                 <span class="alert-cell-label">Cliente</span>
@@ -39,7 +37,7 @@
                 {% include "shared/medidor_service.html" with alerta=tecnica %}
               </div>
 
-              <div class="alert-cell">
+              <div class="alert-cell alert-follow-cell">
                 <span class="alert-cell-label">Seguimiento</span>
                 <span class="badge {{ alerta.estado_seguimiento|seguimiento_badge }}">{{ alerta.estado_seguimiento_label }}</span>
                 {% if alerta.posposicion_vencida %}<small class="text-danger fw-semibold">La posposición venció.</small>{% endif %}
@@ -47,12 +45,10 @@
                 {% if seguimiento and seguimiento.estado == 'POSPUESTO' %}<small>Hasta {{ seguimiento.pospuesto_hasta|date:"d/m/Y" }}</small>{% endif %}
                 {% if seguimiento and seguimiento.estado == 'TURNO_ACORDADO' %}<small>{{ seguimiento.turno_para|date:"d/m/Y H:i" }}</small>{% endif %}
               </div>
-
-              <div class="alert-actions">
-                {% if alerta.whatsapp_url %}<a class="btn btn-sm btn-success" href="{{ alerta.whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp para {{ tecnica.moto.cliente.nombre_completo }}">{% include "shared/icon.html" with name="whatsapp" %}WhatsApp</a>{% endif %}
-                <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#followUp-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" aria-controls="followUp-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Gestionar</button>
-                <a class="btn btn-sm btn-outline-primary alert-view-action" href="{% url 'motos:detail' tecnica.moto.pk %}" aria-label="Ver {{ tecnica.moto.marca }} {{ tecnica.moto.modelo }}">{% include "shared/icon.html" with name="moto-solid" %}<span class="alert-view-label">Ver moto</span></a>
-              </div>
+            </div>
+            <div class="alert-actions">
+              {% if alerta.whatsapp_url %}<a class="btn btn-sm btn-success" href="{{ alerta.whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp para {{ tecnica.moto.cliente.nombre_completo }}">{% include "shared/icon.html" with name="whatsapp" %}WhatsApp</a>{% endif %}
+              <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#followUp-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}" aria-controls="followUp-{{ tecnica.moto.pk }}-{{ tecnica.tipo_mantenimiento.pk }}">Gestionar</button>
             </div>
           </div>
         </article>

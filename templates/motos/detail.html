@@ -15,15 +15,14 @@
           <div class="min-width-0">
             <h1 id="moto-title">{{ moto.marca }} {{ moto.modelo }}</h1>
             <div class="d-flex flex-wrap align-items-center gap-2">
-              {% if moto.activo %}<span class="status-badge status-success">Activa</span>{% else %}<span class="status-badge status-neutral">Archivada</span>{% endif %}
+              {% if not moto.activo %}<span class="status-badge status-neutral">Archivada</span>{% endif %}
               {% if moto.cilindrada_cc != None %}<span class="text-secondary">{{ moto.cilindrada_cc|miles }} cc</span>{% endif %}
-              {% if moto.color %}<span class="text-secondary">· {{ moto.color }}</span>{% endif %}
+              {% if moto.color %}<span class="text-secondary">{% if moto.cilindrada_cc != None %}· {% endif %}{{ moto.color }}</span>{% endif %}
             </div>
           </div>
         </div>
 
-        <div class="detail-stat-grid">
-          <div class="detail-stat"><span>Patente</span><strong>{{ moto.patente|default:"Sin registrar" }}</strong></div>
+        <div class="detail-stat-grid detail-stat-grid-dos">
           <div class="detail-stat"><span>Año</span><strong>{{ moto.anio|default:"Sin registrar" }}</strong></div>
           <div class="detail-stat"><span>Kilometraje</span><strong>{% if moto.kilometraje_actual != None %}{{ moto.kilometraje_actual|miles }} km{% else %}Sin registrar{% endif %}</strong></div>
         </div>
@@ -43,7 +42,7 @@
           {% if whatsapp_url %}<a class="btn btn-success" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">{% include "shared/icon.html" with name="whatsapp" %}WhatsApp</a>{% endif %}
           <a class="btn btn-outline-primary" href="{% url 'motos:update' moto.pk %}">{% include "shared/icon.html" with name="edit" %}Editar moto</a>
           {% if moto.activo %}
-            <form method="post" action="{% url 'motos:archive' moto.pk %}" data-confirm-title="¿Archivar esta moto?" data-confirm-message="La moto deja de aparecer en los listados, en la búsqueda y en las alertas de mantenimiento. Su historial de servicios se conserva y podés restaurarla después." data-confirm-button="Archivar moto" data-confirm-tone="danger">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Archivar</button></form>
+            <form class="ms-lg-auto" method="post" action="{% url 'motos:archive' moto.pk %}" data-confirm-title="¿Archivar esta moto?" data-confirm-message="La moto deja de aparecer en los listados, en la búsqueda y en las alertas de mantenimiento. Su historial de servicios se conserva y podés restaurarla después." data-confirm-button="Archivar moto" data-confirm-tone="danger">{% csrf_token %}<button class="btn btn-link btn-archivar" type="submit">{% include "shared/icon.html" with name="archive" %}Archivar</button></form>
           {% else %}
             <form method="post" action="{% url 'motos:restore' moto.pk %}">{% csrf_token %}<button class="btn btn-success" type="submit">Restaurar moto</button></form>
           {% endif %}
@@ -57,13 +56,20 @@
       <div class="section-heading">
         <div class="d-flex align-items-center gap-2"><span class="section-icon">{% include "shared/icon.html" with name="info" %}</span><div><h2 id="datos-moto" class="h5">Información de la moto</h2><p>Datos técnicos y observaciones registradas.</p></div></div>
       </div>
-      <dl class="row detail-grid mb-0 g-3">
-        <div class="col-6 col-md-3"><dt>Cilindrada</dt><dd>{% if moto.cilindrada_cc != None %}{{ moto.cilindrada_cc|miles }} cc{% else %}Sin registrar{% endif %}</dd></div>
-        <div class="col-6 col-md-3"><dt>Color</dt><dd>{{ moto.color|default:"Sin registrar" }}</dd></div>
-        <div class="col-12 col-md-3"><dt>Número de chasis</dt><dd class="text-break">{{ moto.numero_chasis|default:"Sin registrar" }}</dd></div>
-        <div class="col-12 col-md-3"><dt>Número de motor</dt><dd class="text-break">{{ moto.numero_motor|default:"Sin registrar" }}</dd></div>
-        <div class="col-12"><dt>Observaciones</dt><dd class="preserve-lines">{{ moto.observaciones|default:"Sin observaciones" }}</dd></div>
-      </dl>
+      {% if moto.cilindrada_cc != None or moto.color or moto.numero_chasis or moto.numero_motor or moto.observaciones %}
+        <dl class="row detail-grid mb-0 g-3">
+          {% if moto.cilindrada_cc != None %}<div class="col-6 col-md-3"><dt>Cilindrada</dt><dd>{{ moto.cilindrada_cc|miles }} cc</dd></div>{% endif %}
+          {% if moto.color %}<div class="col-6 col-md-3"><dt>Color</dt><dd>{{ moto.color }}</dd></div>{% endif %}
+          {% if moto.numero_chasis %}<div class="col-12 col-md-3"><dt>Número de chasis</dt><dd class="text-break">{{ moto.numero_chasis }}</dd></div>{% endif %}
+          {% if moto.numero_motor %}<div class="col-12 col-md-3"><dt>Número de motor</dt><dd class="text-break">{{ moto.numero_motor }}</dd></div>{% endif %}
+          {% if moto.observaciones %}<div class="col-12"><dt>Observaciones</dt><dd class="preserve-lines">{{ moto.observaciones }}</dd></div>{% endif %}
+        </dl>
+      {% else %}
+        <p class="text-secondary mb-0">Todavía no cargaste cilindrada, color, chasis, motor ni observaciones.</p>
+      {% endif %}
+      {% if moto.cilindrada_cc == None or not moto.color or not moto.numero_chasis or not moto.numero_motor or not moto.observaciones %}
+        <a class="btn btn-link px-0 mt-2" href="{% url 'motos:update' moto.pk %}">Completar datos</a>
+      {% endif %}
     </div>
   </section>
 
@@ -76,6 +82,13 @@
 
       {% if estados_mantenimiento %}
         <div class="maintenance-state-list stagger">
+          <div class="maintenance-state-head" aria-hidden="true">
+            <span>Mantenimiento</span>
+            <span>Estado técnico</span>
+            <span>Próximo límite</span>
+            <span>Avance</span>
+            <span class="d-none d-xl-block">Seguimiento</span>
+          </div>
           {% for item in estados_mantenimiento %}
             {% with estado=item.estado_tecnico seguimiento=item.alerta_seguimiento %}
             <article class="maintenance-state-row" style="--i: {{ forloop.counter0 }}">
@@ -87,9 +100,9 @@
                   {% if estado.tipo_mantenimiento.intervalo_meses %}cada {{ estado.tipo_mantenimiento.intervalo_meses }} mes{{ estado.tipo_mantenimiento.intervalo_meses|pluralize:"es" }}{% endif %}
                 </small>
               </div>
-              <div><span class="alert-cell-label">Estado técnico</span><span class="badge {{ estado.estado|mantenimiento_badge }}">{{ estado.estado_label }}</span></div>
+              <div><span class="alert-cell-label maintenance-state-label">Estado técnico</span><span class="badge {{ estado.estado|mantenimiento_badge }}">{{ estado.estado_label }}</span></div>
               <div>
-                <span class="alert-cell-label">Próximo límite</span>
+                <span class="alert-cell-label maintenance-state-label">Próximo límite</span>
                 {% if estado.proxima_fecha %}<strong class="d-block">{{ estado.proxima_fecha|date:"d/m/Y" }}</strong>{% endif %}
                 {% if estado.proximo_km != None %}<small class="text-secondary">{{ estado.proximo_km|miles }} km</small>{% endif %}
                 {% if not estado.proxima_fecha and estado.proximo_km == None %}<strong>Sin registro</strong>{% endif %}
@@ -128,14 +141,14 @@
     <div class="card-body p-4">
       <div class="section-heading">
         <div class="d-flex align-items-center gap-2"><span class="section-icon">{% include "shared/icon.html" with name="history" %}</span><div><h2 id="historial-moto" class="h5">Historial de servicios</h2><p>Visitas y trabajos realizados sobre esta moto.</p></div></div>
-        {% if moto.activo and moto.cliente.activo %}<a class="btn btn-sm btn-primary" href="{% url 'servicios:create' %}?moto={{ moto.pk }}">{% include "shared/icon.html" with name="plus" %}Nuevo servicio</a>{% endif %}
+        {% if moto.activo and moto.cliente.activo %}<a class="btn btn-sm btn-primary text-nowrap" href="{% url 'servicios:create' %}?moto={{ moto.pk }}" aria-label="Nuevo servicio">{% include "shared/icon.html" with name="plus" %}<span class="d-none d-sm-inline">Nuevo servicio</span><span class="d-sm-none">Servicio</span></a>{% endif %}
       </div>
 
       {% if moto.historial_servicios %}
         <ol class="service-history-list libreta">
           {% for servicio in moto.historial_servicios %}
             <li class="service-history-row {% if servicio.estado == 'CANCELADO' %}service-card-cancelled{% endif %}">
-              <div class="libreta-sello"><span class="service-cell-label">Fecha</span><strong>{{ servicio.fecha|date:"d/m/Y" }}</strong><span class="badge {{ servicio.estado|estado_badge }} mt-1">{{ servicio.get_estado_display }}</span></div>
+              <div class="libreta-sello"><span class="service-cell-label">Fecha</span><strong>{{ servicio.fecha|date:"d/m/Y" }}</strong>{% if servicio.estado != 'FINALIZADO' %}<span class="badge {{ servicio.estado|estado_badge }} mt-1">{{ servicio.get_estado_display }}</span>{% endif %}</div>
               <div class="service-history-main">
                 {% with tipos=servicio.mantenimientos_realizados.all %}
                 {% if tipos %}

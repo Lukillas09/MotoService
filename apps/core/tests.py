@@ -73,7 +73,7 @@ KEYFRAMES_DE_BUCLE = {"loading-bar", "punto-vivo"}
 
 class VersionConfigurationTests(SimpleTestCase):
     def test_app_version_oficial(self):
-        self.assertEqual(APP_VERSION, "1.3.5")
+        self.assertEqual(APP_VERSION, "1.3.6")
 
     def test_context_processor_expone_version(self):
         request = RequestFactory().get("/")
@@ -95,18 +95,18 @@ class VersionRenderingTests(TestCase):
         response = self.client.get(reverse("core:dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.5", count=1)
+        self.assertContains(response, "MotoService · v1.3.6", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(
             response,
-            'aria-label="Versión de MotoService 1.3.5"',
+            'aria-label="Versión de MotoService 1.3.6"',
         )
 
     def test_login_publico_muestra_version(self):
         response = self.client.get(reverse("login"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.5", count=1)
+        self.assertContains(response, "MotoService · v1.3.6", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(response, 'class="app-public')
         self.assertNotContains(response, 'class="mobile-bottom-nav"')
@@ -273,6 +273,34 @@ class DashboardTests(TestCase):
 
         # Va antes del nombre: la línea se recorta con elipsis por el final.
         self.assertContains(response, '<span class="d-sm-none">Abierto · </span>Carlos')
+
+    def test_dashboard_no_marca_el_estado_de_un_servicio_finalizado(self):
+        cliente = Cliente.objects.create(nombre="Carlos")
+        moto = Moto.objects.create(cliente=cliente, marca="Honda", modelo="Wave")
+        Servicio.objects.create(moto=moto)
+        self.client.force_login(self.usuario)
+
+        response = self.client.get(reverse("core:dashboard"))
+
+        # Sin estado que mostrar no se dibuja la columna lateral de la fila.
+        self.assertContains(response, 'class="recent-service ')
+        self.assertNotContains(response, "recent-service-side")
+        self.assertNotContains(response, ">Finalizado</span>")
+
+    def test_dashboard_marca_solo_los_servicios_abiertos_y_cancelados(self):
+        cliente = Cliente.objects.create(nombre="Carlos")
+        moto = Moto.objects.create(cliente=cliente, marca="Honda", modelo="Wave")
+        Servicio.objects.create(moto=moto)
+        Servicio.objects.create(moto=moto, estado=Servicio.Estado.ABIERTO)
+        Servicio.objects.create(moto=moto, estado=Servicio.Estado.CANCELADO)
+        self.client.force_login(self.usuario)
+
+        html = self.client.get(reverse("core:dashboard")).content.decode()
+
+        self.assertEqual(html.count('class="recent-service-side"'), 2)
+        self.assertIn(">Abierto</span>", html)
+        self.assertIn(">Cancelado</span>", html)
+        self.assertNotIn(">Finalizado</span>", html)
 
     def test_dashboard_muestra_solo_los_ultimos_cinco_servicios(self):
         cliente = Cliente.objects.create(nombre="Carlos")
