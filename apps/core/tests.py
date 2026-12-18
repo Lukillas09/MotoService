@@ -73,7 +73,7 @@ KEYFRAMES_DE_BUCLE = {"loading-bar", "punto-vivo"}
 
 class VersionConfigurationTests(SimpleTestCase):
     def test_app_version_oficial(self):
-        self.assertEqual(APP_VERSION, "1.3.4")
+        self.assertEqual(APP_VERSION, "1.3.5")
 
     def test_context_processor_expone_version(self):
         request = RequestFactory().get("/")
@@ -95,18 +95,18 @@ class VersionRenderingTests(TestCase):
         response = self.client.get(reverse("core:dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.4", count=1)
+        self.assertContains(response, "MotoService · v1.3.5", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(
             response,
-            'aria-label="Versión de MotoService 1.3.4"',
+            'aria-label="Versión de MotoService 1.3.5"',
         )
 
     def test_login_publico_muestra_version(self):
         response = self.client.get(reverse("login"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MotoService · v1.3.4", count=1)
+        self.assertContains(response, "MotoService · v1.3.5", count=1)
         self.assertContains(response, 'class="app-version"', count=1)
         self.assertContains(response, 'class="app-public')
         self.assertNotContains(response, 'class="mobile-bottom-nav"')
@@ -223,6 +223,18 @@ class DashboardTests(TestCase):
         self.assertNotIn("moto-generic", contenido)
         self.assertFalse((settings.BASE_DIR / "static" / "images").exists())
         self.assertContains(response, "icons/motoservice-mark-96.png")
+
+    def test_barra_inferior_muestra_la_palabra_del_boton_de_servicio(self):
+        self.client.force_login(self.usuario)
+
+        contenido = self.client.get(reverse("core:dashboard")).content.decode("utf-8")
+        inicio = contenido.index('<a class="mobile-nav-action"')
+        accion = contenido[inicio : contenido.index("</a>", inicio)]
+
+        self.assertIn('aria-label="Nuevo servicio"', accion)
+        self.assertIn('<span class="mobile-nav-action-pill" aria-hidden="true">', accion)
+        self.assertIn("<span>Servicio</span>", accion)
+        self.assertNotIn("visually-hidden", accion)
 
     def test_busqueda_global_encuentra_clientes_y_motos(self):
         cliente = Cliente.objects.create(

@@ -7,8 +7,8 @@
   <a class="mobile-nav-link {% if namespace == 'clientes' %}active{% endif %}" href="{% url 'clientes:list' %}" {% if namespace == 'clientes' %}aria-current="page"{% endif %}>
     <span class="mobile-nav-indicator" aria-hidden="true"></span>{% include "shared/icon.html" with name="users" %}<span>Clientes</span>
   </a>
-  <a class="mobile-nav-action" href="{% url 'servicios:create' %}" aria-label="Registrar nuevo servicio">
-    {% include "shared/icon.html" with name="plus" %}<span class="visually-hidden">Nuevo servicio</span>
+  <a class="mobile-nav-action" href="{% url 'servicios:create' %}" aria-label="Nuevo servicio">
+    <span class="mobile-nav-action-pill" aria-hidden="true">{% include "shared/icon.html" with name="plus" %}</span><span>Servicio</span>
   </a>
   <a class="mobile-nav-link {% if namespace == 'motos' %}active{% endif %}" href="{% url 'motos:list' %}" {% if namespace == 'motos' %}aria-current="page"{% endif %}>
     <span class="mobile-nav-indicator" aria-hidden="true"></span>{% include "shared/icon.html" with name="moto-solid" %}<span>Motos</span>

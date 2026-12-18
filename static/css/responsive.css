@@ -241,21 +241,40 @@
   }
 
   .mobile-nav-action {
+    display: flex;
+    min-width: 0;
+    min-height: 3.4rem;
+    padding: 0.3rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--rail-text);
+    background: transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* La píldora ocupa el alto del ícono de los otros ítems (1.3rem) y sobresale hacia arriba:
+     así la etiqueta «Servicio» queda a la misma altura que «Inicio» o «Clientes». */
+  .mobile-nav-action-pill {
     display: grid;
-    width: 3.5rem;
-    height: 3.5rem;
-    margin: -1.5rem auto 0;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: calc(1.3rem - 3.25rem);
     place-items: center;
     color: #fff;
     background: var(--rail-pill);
     border: 0.25rem solid var(--rail-bg);
     border-radius: var(--radius-lg);
     box-shadow: 0 10px 22px -8px rgba(7, 94, 229, 0.8);
-    -webkit-tap-highlight-color: transparent;
     transition: scale var(--dur-press) var(--ease-out);
   }
 
-  .mobile-nav-action:active {
+  .mobile-nav-action:active .mobile-nav-action-pill {
     scale: 0.94;
   }
 
@@ -538,8 +557,8 @@
   }
 
   .topbar-icon-link {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .app-content {
@@ -562,6 +581,33 @@
   /* La fecha queda sola bajo el título. */
   .dashboard-greeting {
     display: none;
+  }
+
+  /* El cartel va al lado del título y el subtítulo se va: sube la primera alerta. */
+  .attention-subtitle {
+    display: none;
+  }
+
+  /* Un escalón menos de aire en Inicio para que, a 360×740, los botones de la primera alerta
+     queden sobre la barra inferior aunque el cartel («12 por resolver») baje de línea. */
+  .dashboard-header,
+  .quick-search-card {
+    margin-bottom: var(--space-4);
+  }
+
+  .attention-section .section-heading {
+    margin-bottom: var(--space-3);
+  }
+
+  .attention-row {
+    padding-block: var(--space-3);
+  }
+
+  /* Título arriba y los dos estados juntos debajo, sin uno solo en una segunda línea. */
+  .attention-row-job-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
   }
 
   .btn-lg,

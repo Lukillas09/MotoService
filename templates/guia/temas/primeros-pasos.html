@@ -14,7 +14,7 @@
   {% include "guia/_step.html" with numero=1 titulo="Mirá los indicadores" texto="Tocá cualquiera para abrir su listado." %}
   {% include "guia/_step.html" with numero=2 titulo="Revisá Requieren atención" texto="Arriba está lo más urgente." %}
   {% include "guia/_step.html" with numero=3 titulo="Contactá al cliente" texto="En la fila tenés <strong>WhatsApp</strong> y <strong>Seguimiento</strong>." %}
-  {% include "guia/_step.html" with numero=4 titulo="Cargá lo que entra" texto="En pantallas grandes tenés <strong>Nuevo cliente</strong> y <strong>Registrar servicio</strong>. En el celular, escribí en <strong>Patente, cliente o moto</strong> y tocá <strong>Buscar</strong>. El botón <strong>+</strong> de abajo abre <strong>Nuevo servicio</strong>." %}
+  {% include "guia/_step.html" with numero=4 titulo="Cargá lo que entra" texto="En pantallas grandes tenés <strong>Nuevo cliente</strong> y <strong>Registrar servicio</strong>. En el celular, escribí en <strong>Patente, cliente o moto</strong> y tocá <strong>Buscar</strong>. El botón <strong>+</strong> de la barra de abajo, con la palabra <strong>Servicio</strong>, abre <strong>Nuevo servicio</strong>." %}
 </ol>
 {% include "guia/_screenshot.html" with captura=capturas.dashboard %}
 
@@ -27,9 +27,9 @@
 <p>En el celular los nombres se acortan a <strong>Vencidos</strong>, <strong>Próximos</strong> y <strong>En el taller</strong>, y los tres quedan en una sola fila. Clientes y Motos tienen su lugar en el menú.</p>
 
 <h3 class="h5">Requieren atención</h3>
-<p><strong>Lo que hay que resolver, lo más urgente primero.</strong> Muestra hasta 5. El cartel <strong>N por resolver</strong> cuenta todos los pendientes y <strong>Ver todas las alertas</strong> abre la lista completa.</p>
-<p>Si hay alertas pospuestas, con turno o de clientes no interesados, debajo del subtítulo aparece la línea <strong>M en espera (pospuestos, con turno o no interesados)</strong>, con un enlace a <strong>Alertas</strong> con todas. Esas alertas no hay que contactarlas por ahora, así que no cuentan como por resolver. <strong>Por resolver</strong> más <strong>en espera</strong> da lo mismo que <strong>Mantenimientos vencidos</strong> más <strong>Próximos mantenimientos</strong>.</p>
-<p>Cada fila trae la patente (o <strong>Sin patente</strong>), marca y modelo, cliente, mantenimiento, estados y <a href="#medidor">medidor</a>. Tiene dos botones:</p>
+<p><strong>Lo que hay que resolver, lo más urgente primero.</strong> Este subtítulo no se ve en el celular. La lista muestra hasta 5. El cartel <strong>N por resolver</strong>, al lado del título, cuenta todos los pendientes y <strong>Ver todas las alertas</strong> abre la lista completa.</p>
+<p>Si hay alertas pospuestas, con turno o de clientes no interesados, debajo del título aparece la línea <strong>M en espera (pospuestos, con turno o no interesados)</strong>, con un enlace a <strong>Alertas</strong> con todas. Esas alertas no hay que contactarlas por ahora, así que no cuentan como por resolver. <strong>Por resolver</strong> más <strong>en espera</strong> da lo mismo que <strong>Mantenimientos vencidos</strong> más <strong>Próximos mantenimientos</strong>.</p>
+<p>Cada fila trae la patente (o <strong>Sin patente</strong>), marca y modelo, cliente, mantenimiento, estados y <a href="#medidor">medidor</a>. Tocá la patente, la moto o el nombre del cliente para abrir la <a href="{% url 'core:guia_tema' 'motos' %}#ficha">ficha de la moto</a>. Además tiene dos botones:</p>
 <ul>
   <li><strong>WhatsApp</strong>: abre el chat con un mensaje ya escrito. Vos decidís si lo mandás. Si el teléfono no sirve, ves <strong>Sin teléfono</strong>, apagado.</li>
   <li><strong>Seguimiento</strong>: abre esa alerta para anotar qué pasó. Más en <a href="{% url 'core:guia_tema' 'seguimiento' %}">Seguimiento y WhatsApp</a>.</li>
@@ -71,7 +71,7 @@
   <li><strong>Mi cuenta</strong>, <strong>Guía de uso</strong> y <strong>Salir</strong>.</li>
 </ul>
 <h3 class="h5">En el celular</h3>
-<p>Abajo tenés <strong>Inicio</strong>, <strong>Clientes</strong>, el botón <strong>+</strong> (abre <strong>Nuevo servicio</strong>), <strong>Motos</strong> y <strong>Más</strong>.</p>
+<p>Abajo tenés <strong>Inicio</strong>, <strong>Clientes</strong>, el botón <strong>+</strong>, con la palabra <strong>Servicio</strong> (abre <strong>Nuevo servicio</strong>), <strong>Motos</strong> y <strong>Más</strong>.</p>
 <p>En <strong>Más</strong> están <strong>Servicios</strong>, <strong>Mantenimientos</strong>, <strong>Mi cuenta</strong>, <strong>Guía de uso</strong>, <strong>Búsqueda global</strong>, <a href="{% url 'core:guia_tema' 'buscar-y-apariencia' %}#tema">Tema</a> y <strong>Salir</strong>.</p>
 {% if es_propietario_actual %}
   <p>Como Propietario también ves <a href="{% url 'exportaciones:index' %}">Exportaciones</a> y <a href="{% url 'usuarios:list' %}">Usuarios</a>. En <strong>Más</strong> tenés además <strong>Configurar reglas</strong>.</p>
@@ -82,7 +82,7 @@
 
 <h2>Si algo no sale</h2>
 <dl>
-  <dt>El indicador marca más vencidos o próximos que la lista</dt><dd>Los indicadores cuentan cada mantenimiento vencido o próximo. En <strong>Requieren atención</strong> la diferencia está en la línea <strong>en espera</strong>: son los pospuestos, con turno o no interesados, que no hay que contactar todavía. Además, la lista muestra hasta 5; <strong>N por resolver</strong> cuenta todos los pendientes.</dd>
+  <dt>El indicador marca más vencidos o próximos que la lista</dt><dd>Los indicadores cuentan cada mantenimiento vencido o próximo. En <strong>Requieren atención</strong> la diferencia está en la línea <strong>en espera</strong>: son los pospuestos, con turno o no interesados, que no hay que contactar todavía. Además, la lista muestra hasta 5; <strong>N por resolver</strong>, junto al título, cuenta todos los pendientes.</dd>
   <dt>No aparece ninguna alerta</dt><dd>Revisá que haya <a href="{% url 'core:guia_tema' 'mantenimientos' %}#reglas">reglas activas</a> y que el servicio anterior esté <strong>Finalizado</strong>.</dd>
   <dt>La pantalla no carga</dt><dd>MotoService necesita internet. Mirá <a href="{% url 'core:guia_tema' 'instalar' %}#sin-conexion">qué hacer sin conexión</a>.</dd>
 </dl>
