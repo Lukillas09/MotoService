@@ -23,8 +23,16 @@ Todas usan clientes, motos y patentes ficticios.
 | ![Alertas de mantenimiento con filtros por estado](docs/capturas/alertas.webp) | ![Formulario de servicio que calcula qué mantenimiento está vencido](docs/capturas/nuevo-servicio.webp) |
 | **Ficha de la moto** | **Historial de servicios** |
 | ![Ficha con patente, propietario y estado de mantenimientos](docs/capturas/ficha-moto.webp) | ![Lista de servicios con filtros](docs/capturas/servicios.webp) |
-| **Modo oscuro** | **En el celular** |
-| ![Inicio en modo oscuro](docs/capturas/inicio-oscuro.webp) | <img src="docs/capturas/inicio-celular.webp" alt="Inicio en un celular" width="200"> <img src="docs/capturas/ficha-moto-celular.webp" alt="Ficha de una moto en un celular" width="200"> |
+
+### Modo oscuro
+
+![Inicio en modo oscuro](docs/capturas/inicio-oscuro.webp)
+
+### En el celular
+
+| Inicio | Ficha de la moto | Alertas |
+| --- | --- | --- |
+| <img src="docs/capturas/inicio-celular.webp" alt="Inicio en un celular" width="240"> | <img src="docs/capturas/ficha-moto-celular.webp" alt="Ficha de una moto en un celular" width="240"> | <img src="docs/capturas/alertas-celular.webp" alt="Alertas en un celular" width="240"> |
 
 ## Qué hace
 
